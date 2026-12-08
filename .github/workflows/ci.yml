@@ -190,7 +190,9 @@ jobs:
     if: github.event_name != 'schedule'
     needs: [build]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 23 specs + `playwright install --with-deps` superaban 15m y provocaban
+    # timeout intermitente. Alineado con el job `e2e` (25m) para dar holgura.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
