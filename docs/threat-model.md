@@ -84,7 +84,7 @@ publicado (PR-E). No hay superficie de amenaza activa; las redirecciones histór
 Residuales aceptados del expediente `20261007-085704`, tras los parches de la misma línea. Cada entrada de `osv-scanner.toml` lleva `ignoreUntil` (90 días); al caducar hay que re-triar o retirar la excepción.
 
 - Solo build o CI, fuera del runtime de Vercel: `extract-zip`, `tmp` 0.0.33 (vía `inquirer > external-editor`) y `uuid`. No hay versión corregida en la misma línea, o el padre no admite el salto. No se fuerza un major. Allowlist en `osv-scanner.toml` con caducidad 2027-02-16.
-- Oleada 3 (2026-12-08): `cross-spawn` 7.1.1, `minimatch` 11.0.10 y `glob` 14.0.6 por override. `glob@7.2.3` desaparece al subir `chrome-launcher` 0.13.4 → 1.2.1 y `tmp` 0.1.0 → 0.2.5 (consumidores de `rimraf` 2/3); ambas APIs usadas por `@lhci/cli` son compatibles. Sin ignores nuevos.
+- Oleada 3 (2026-12-08): `cross-spawn` 7.1.1, `minimatch` 11.0.10 y `glob` 14.0.6 por override. `glob@7.2.3` desaparece al subir `chrome-launcher` 0.13.4 → 1.2.1 y `tmp` 0.1.0 → 0.2.7 (consumidores de `rimraf` 2/3); ambas APIs usadas por `@lhci/cli` son compatibles. Sin ignores nuevos.
 - `handlebars` (cadena semantic-release / `conventional-changelog-writer`): override `pnpm` a `4.7.10` (cierra GHSA-p8wg-vrv2-v86f y hermanas). Sigue siendo solo toolchain.
 - Copia de `vite` que arrastra Vitest: override a `>= 8.2.4` en la línea 8.2 (Astro ya resuelve `8.3.3+`). Cierra las alertas de `launch-editor` embebido.
 - Parches de misma línea (2026-10-25): `vitest` ≥5.0.5, `nodemailer` ≥10.1.4, `zod` ≥4.6.6 (directo + override 4.x), `body-parser` 1.20.9, `undici` 6.29.1/7.30.1/8.12.2, `ip-address` 10.7.4, `fast-uri` 3.1.9. Residual `zod` 3.x de Playwright (`chromium-bidi`) en allowlist OSV.
