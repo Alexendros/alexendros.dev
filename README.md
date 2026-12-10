@@ -4,10 +4,15 @@ Sitio profesional de [alexendros.dev](https://alexendros.dev): sitios web, integ
 
 ## Servicios y colaboración técnica
 
-| Servicio                                                                                     | Para quién                                                                               |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [Sitio web profesional](https://alexendros.dev/servicios/#portal-heading)                    | Profesionales y negocios locales que necesitan una web clara lista para captar consultas |
-| [Colaboración en proyectos de software](https://alexendros.dev/servicios/software-a-medida/) | Refuerzo técnico por fases en proyectos grandes con más compañeros                       |
+Tres vías para empezar un encargo, según lo que ya exista:
+
+| Vía                            | Para quién                                                                                                         | Enlace                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Revisar lo que ya existe       | Negocios con un sitio publicado que necesitan un informe con los fallos ordenados por impacto y un plan de mejoras | [Ver servicios](https://alexendros.dev/servicios/)               |
+| Crear una web o una tienda     | Negocios que necesitan un sitio nuevo, con catálogo y cobro cuando el negocio lo necesita                          | [Ver servicios](https://alexendros.dev/servicios/)               |
+| Sumar un programador al equipo | Equipos con un encargo en marcha que necesitan refuerzo por fases                                                  | [Ver ficha](https://alexendros.dev/servicios/software-a-medida/) |
+
+«Sitio web profesional» es el módulo base del portal dentro de «Crear una web o una tienda»; no se publica como ficha independiente.
 
 Más detalle y solicitud de propuesta en [Servicios](https://alexendros.dev/servicios/). Metodología en [Metodología](https://alexendros.dev/metodologia/). Referencias en [Referencias](https://alexendros.dev/referencias/).
 
