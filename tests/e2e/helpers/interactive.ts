@@ -41,8 +41,27 @@ export async function waitForHeaderReady(page: Page): Promise<void> {
 
 /** axe WCAG: cero violaciones o fallo con detalle. */
 export async function axeZero(page: Page, label: string): Promise<void> {
-  const results = await // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  new AxeBuilder({ page: page as any }).analyze();
+  // La página puede estar a mitad de navegación (menú, CMP): si axe analiza un
+  // documento aún sin `main`, inventa violaciones de landmark y h1. Se espera a
+  // que el documento analizado sea el real y, si aun así cambia, se reintenta.
+  await expect(page.locator('main')).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('main h1, main h2').first()).toBeAttached({ timeout: 15_000 });
+
+  const analyze = () =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    new AxeBuilder({ page: page as any }).analyze();
+
+  let results;
+  try {
+    results = await analyze();
+  } catch (error) {
+    if (!/Execution context was destroyed|Target closed|navigation/i.test(String(error))) {
+      throw error;
+    }
+    await page.waitForLoadState('domcontentloaded');
+    results = await analyze();
+  }
+
   expect(results.violations, `${label}: ${JSON.stringify(results.violations, null, 2)}`).toEqual(
     []
   );
