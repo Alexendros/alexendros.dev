@@ -1,8 +1,8 @@
 # Matriz de accesibilidad WCAG 2.2 AA
 
-Fecha: 2026-10-29. Commit: `e9beb82` + cambios de esta PR. Muestra: inicio, servicios y sus cuatro fichas, proyectos y una ficha, metodología, sobre mí, contacto, identidad, privacidad, cookies y accesibilidad.
+Fecha: 2026-12-11. Commit: `main` tras #274. Muestra: inicio, servicios y sus fichas, referencias y sus fichas, metodología, experiencia, contacto, identidad, privacidad, cookies, accesibilidad, artículos y design system.
 
-Métodos: `axe-core` (12 rutas), comprobaciones instrumentadas con Playwright sobre el build de publicación, recorridos de teclado de los E2E existentes y revisión del código.
+Métodos: `axe-core` (20 rutas × 2 temas), comprobaciones instrumentadas con Playwright sobre el build de publicación, recorridos de teclado de los E2E existentes, revisión del código y matriz de motores: **Chromium (CI) y Firefox** (78 pruebas, `scripts/audit/browser-matrix.sh firefox`). WebKit queda pendiente de dependencias del host.
 
 Estados: **cumple** · **cumple con nota** · **no evaluado** · **no aplica**.
 
@@ -52,11 +52,11 @@ Estados: **cumple** · **cumple con nota** · **no evaluado** · **no aplica**.
 
 ## No evaluado
 
-| Criterio                                       | Motivo                                                             |
-| ---------------------------------------------- | ------------------------------------------------------------------ |
-| 1.4.4 y 1.4.10 en navegador real de escritorio | Solo se comprobó el equivalente con viewport y `deviceScaleFactor` |
-| 2.4.7 con lector de pantalla                   | No se ejecutó NVDA ni VoiceOver                                    |
-| 1.4.13 y 2.5.7 en dispositivos táctiles reales | Sin dispositivo físico                                             |
+| Criterio                                       | Motivo                                                                                                                                                                      |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WebKit (Safari)                                | El motor falla al arrancar en el host: faltan `libicu74`, `libxml2` y `libflite1` y su instalación exige `sudo`. Reproducible con `scripts/audit/browser-matrix.sh webkit`. |
+| 2.4.7 con lector de pantalla                   | No se ejecutó NVDA ni VoiceOver                                                                                                                                             |
+| 1.4.13 y 2.5.7 en dispositivos táctiles reales | Sin dispositivo físico                                                                                                                                                      |
 
 ## Incidencias conocidas y decisiones
 
