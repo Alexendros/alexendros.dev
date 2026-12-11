@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
+import { extractInternalLinks, validateLinks } from './markdown-links.mjs';
 const DIST = process.argv[2] ?? 'dist',
   ORIGIN = 'https://alexendros.dev';
 const norm = (s) => (s.length > 1 ? s.replace(/\/$/, '') : s);
@@ -58,5 +59,22 @@ for (const [from, href] of links) {
     warns++;
   }
 }
-console.log({ pages: ids.size, links: links.length, errors, warns });
+// Enlaces internos de la documentación Markdown (README y contribución).
+// MARKDOWN_FILES permite acotar o sustituir la lista, separada por comas.
+const MARKDOWN_FILES = (process.env.MARKDOWN_FILES ?? 'README.md,AGENTS.md,CONTRIBUTING.md')
+  .split(',')
+  .map((file) => file.trim())
+  .filter(Boolean);
+let markdownLinks = 0;
+for (const file of MARKDOWN_FILES) {
+  const filePath = isAbsolute(file) ? file : join(process.cwd(), file);
+  if (!existsSync(filePath)) continue;
+  const fileLinks = extractInternalLinks(readFileSync(filePath, 'utf8'), ORIGIN);
+  markdownLinks += fileLinks.length;
+  for (const failure of validateLinks(fileLinks, ids)) {
+    console.error(`ERROR ${failure.reason} inexistente en ${file}  -> ${failure.href}`);
+    errors++;
+  }
+}
+console.log({ pages: ids.size, links: links.length, errors, warns, markdownLinks });
 process.exitCode = errors ? 1 : 0;
