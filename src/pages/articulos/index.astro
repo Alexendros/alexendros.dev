@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Link from '../../components/Link.astro';
+import PageHead from '../../components/PageHead.astro';
+import { articles } from '../../content/articles';
+import { seoForPath } from '../../content/seo';
+import { breadcrumbFromHome } from '../../lib/breadcrumb';
+
+const seo = seoForPath('/articulos/');
+
+// Fechas ISO del contenido, formateadas en español y sin desfase por zona horaria.
+const fechaLarga = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<Layout
+  title={seo.title}
+  description={seo.description}
+  ogImage="/og/default.png"
+  ogImageAlt="Artículos de Alexendros"
+  jsonLd={breadcrumbFromHome({ name: 'Artículos', path: '/articulos/' })}
+>
+  <div class="page-shell">
+    <PageHead>
+      Notas sobre presupuesto y alcance,{' '}
+      <span class="title-accent">escritas antes de firmar.</span>
+      <p slot="description" class="mx-auto mt-3 max-w-3xl text-muted">
+        Dos lecturas breves para ordenar la conversación previa a un encargo: qué debe contener un
+        presupuesto y cuándo conviene una página web o una herramienta a medida.
+      </p>
+    </PageHead>
+
+    <ul class="stack-block grid gap-6 md:grid-cols-2">
+      {
+        articles.map((article) => (
+          <li class="surface-panel radius-surface p-6">
+            <h2 class="text-step-1 font-bold leading-tight">
+              <Link
+                href={`/articulos/${article.slug}/`}
+                variant="arrow"
+                class="inline-flex min-h-11 items-center gap-1"
+              >
+                {article.title}
+              </Link>
+            </h2>
+            <p class="mt-3 text-step--1 text-muted">{article.description}</p>
+            <p class="mt-3 text-step--1 text-muted">
+              <time datetime={article.published}>
+                {fechaLarga.format(new Date(article.published))}
+              </time>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>

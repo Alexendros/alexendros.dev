@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 const routes = [
   '/',
   '/accesibilidad/',
+  '/articulos/',
   '/articulos/presupuesto-web/',
   '/articulos/web-o-app-a-medida/',
   '/contacto/',
