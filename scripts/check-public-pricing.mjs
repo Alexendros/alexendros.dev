@@ -5,6 +5,14 @@ import { pathToFileURL } from 'node:url';
 const PAQUETES_FILE = 'src/content/paquetes.ts';
 const SOURCE_ENTRIES = ['src', 'public', 'README.md', 'docs/standards'];
 const BUILD_ENTRY = '.vercel/output/static';
+
+/**
+ * Copias vendidas de terceros: bytes inmutables verificados por hash
+ * (`src/styles/vendor/visualmanual`). Sus comentarios contienen «desde 0.2.0»
+ * como número de versión, no como importe, y no se pueden editar sin romper
+ * la verificación de integridad.
+ */
+const VENDOR_PREFIXES = ['src/styles/vendor/'];
 const TEXT_EXTENSIONS = new Set([
   '.astro',
   '.css',
@@ -102,8 +110,9 @@ export function scanPublicPricing(root, { requireBuild = false } = {}) {
       continue;
     }
     for (const file of walkTextFiles(absolute)) {
-      scannedFiles += 1;
       const path = relative(root, file).replaceAll('\\', '/');
+      if (VENDOR_PREFIXES.some((prefix) => path.startsWith(prefix))) continue;
+      scannedFiles += 1;
       const raw = readFileSync(file, 'utf8');
       // Con los paquetes publicados se vacían sus huecos marcados; si no, cualquier cifra cuenta.
       const content =

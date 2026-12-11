@@ -141,6 +141,8 @@ if (textAccentUsage.length > 0) {
 
 const strayOklch = sourceFiles(join(root, 'src')).filter((file) => {
   if (!/\.(?:astro|css|ts)$/.test(file) || file.endsWith('src/styles/global.css')) return false;
+  // Copias vendidas: bytes inmutables de terceros, verificados por hash (issue 251).
+  if (file.includes('/src/styles/vendor/')) return false;
   return readFileSync(file, 'utf8').includes('oklch(');
 });
 if (strayOklch.length > 0) {

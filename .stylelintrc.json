@@ -1,6 +1,13 @@
 {
   "extends": ["stylelint-config-standard"],
-  "ignoreFiles": ["node_modules/**", ".vercel/**", "dist/**", ".astro/**", "coverage/**"],
+  "ignoreFiles": [
+    ".astro/**",
+    ".vercel/**",
+    "coverage/**",
+    "dist/**",
+    "node_modules/**",
+    "src/styles/vendor/**"
+  ],
   "rules": {
     "at-rule-no-unknown": [
       true,
@@ -28,7 +35,12 @@
     "media-feature-range-notation": null,
     "value-keyword-case": null,
     "declaration-no-important": true,
-    "color-named": ["never", { "ignore": ["inside-function"] }],
+    "color-named": [
+      "never",
+      {
+        "ignore": ["inside-function"]
+      }
+    ],
     "declaration-property-value-disallowed-list": [
       {
         "color": ["/#(?:[0-9a-f]{3,8})/i", "/^rgba?\\(/i", "/^oklch\\(/i"],

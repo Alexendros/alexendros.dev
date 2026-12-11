@@ -12,3 +12,4 @@ public/og
 *.svg
 CHANGELOG.md
 docs/design/mock-v4-singlepage.html
+src/styles/vendor
