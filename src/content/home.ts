@@ -2,8 +2,6 @@
 import { commitments } from './commitments';
 
 export const homeHero = {
-  prompt: '~/alexendros $',
-  command: 'nuevo-encargo',
   title: 'Auditoría, diseño y construcción de páginas web, tiendas y herramientas para negocios.',
   lead: 'Desde Valencia y en remoto. Cada encargo empieza con alcance, plazo y condiciones por escrito.',
   primaryCta: {
