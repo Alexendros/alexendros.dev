@@ -39,3 +39,16 @@ test('DIS-05: /servicios/ no repite encabezados ni párrafos principales de port
   );
   expect(duplicated).toEqual([]);
 });
+
+test('DIS-05: /servicios/ enlaza la ficha publicada y el enlace mide 44 px de alto', async ({
+  page
+}) => {
+  await page.goto('/servicios/');
+  const link = page.getByRole('link', {
+    name: 'Conocer más sobre Colaboración en proyectos de programación',
+    exact: true
+  });
+  await expect(link).toHaveAttribute('href', '/servicios/software-a-medida/');
+  const { height } = await link.evaluate((node) => node.getBoundingClientRect());
+  expect(height).toBeGreaterThanOrEqual(44);
+});

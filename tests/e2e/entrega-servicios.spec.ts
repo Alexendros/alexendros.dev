@@ -15,7 +15,10 @@ test.describe('F02 F03 F10 servicios y selector de necesidades', () => {
       await expect(page.getByRole('heading', { name: item.titulo })).toBeVisible();
     }
     for (const product of products) {
-      await expect(page.getByRole('heading', { name: product.title })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: product.title })).toHaveCount(1);
+      await expect(
+        page.getByRole('link', { name: `Conocer más sobre ${product.title}` })
+      ).toHaveAttribute('href', `/servicios/${product.slug}/`);
     }
     const body = await page.locator('main').innerText();
     expect(body).not.toMatch(/€|\bEUR\b|\+\s*IVA\b/i);

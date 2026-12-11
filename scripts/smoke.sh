@@ -89,4 +89,10 @@ for path in "${routes[@]}"; do
   echo "HTTP 200 ${path}"
 done
 
+if ! grep -q 'href="/servicios/software-a-medida/"' "${ROOT}/servicios/index.html"; then
+  echo "error: /servicios/ no enlaza la ficha software-a-medida" >&2
+  exit 1
+fi
+echo "/servicios/ enlaza la ficha software-a-medida OK"
+
 echo "smoke OK"
