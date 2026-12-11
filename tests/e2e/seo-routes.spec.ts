@@ -259,3 +259,40 @@ test('ROUTE-07: robots.txt permite indexación y apunta al sitemap apex', async 
   expect(body).toContain('Sitemap: https://alexendros.dev/sitemap-index.xml');
   expect(body, 'no debe bloquear todo el sitio').not.toMatch(/Disallow:\s*\/\s*$/m);
 });
+
+/** Semilla S1 (#241): el tipo de Open Graph distingue portadas de contenidos. */
+const OG_TYPE_CASES = [
+  { path: '/', type: 'website' },
+  { path: '/servicios/', type: 'website' },
+  { path: '/articulos/presupuesto-web/', type: 'article' },
+  { path: '/articulos/web-o-app-a-medida/', type: 'article' },
+  { path: '/referencias/front-valencia/', type: 'article' },
+  { path: '/servicios/software-a-medida/', type: 'article' }
+] as const;
+
+test('ROUTE-08: og:type y og:site_name describen cada tipo de página', async ({ page }) => {
+  for (const { path, type } of OG_TYPE_CASES) {
+    await page.goto(path);
+    const ogType = await page.locator('meta[property="og:type"]').getAttribute('content');
+    expect(ogType, `${path}: og:type`).toBe(type);
+
+    const siteName = await page.locator('meta[property="og:site_name"]').getAttribute('content');
+    expect(siteName, `${path}: og:site_name`).toBe('Alexendros');
+  }
+});
+
+test('ROUTE-09: solo el artículo anuncia article:published_time', async ({ page }) => {
+  await page.goto('/articulos/presupuesto-web/');
+  const published = await page
+    .locator('meta[property="article:published_time"]')
+    .getAttribute('content');
+  expect(published).toBe('2026-10-18');
+
+  for (const path of ['/', '/servicios/', '/referencias/front-valencia/']) {
+    await page.goto(path);
+    await expect(
+      page.locator('meta[property="article:published_time"]'),
+      `${path} no debe emitir article:published_time`
+    ).toHaveCount(0);
+  }
+});

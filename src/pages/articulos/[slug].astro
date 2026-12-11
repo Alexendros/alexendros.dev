@@ -21,6 +21,8 @@ const seo = seoForArticle(article.slug);
 <Layout
   title={seo.title}
   description={seo.description}
+  ogType="article"
+  publishedTime={article.published}
   jsonLd={breadcrumbFromHome({ name: article.title, path: `/articulos/${article.slug}/` })}
 >
   <div class="page-shell page-shell-narrow">
