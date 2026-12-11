@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { OFERTA } from './oferta';
 
 const nonEmptyTrimmed = z.string().trim().min(1);
 
@@ -35,15 +36,18 @@ export type CatalogoItem = z.infer<typeof catalogoItemSchema>;
 const contacto = (origen: string, via: 'revisar' | 'crear' | 'colaborar') =>
   `/contacto/?motivo=propuestaComercial&origen=${origen}&via=${via}` as const;
 
+const [revisar, crear, colaborar] = OFERTA;
+
 /**
  * Catálogo promocional de `/servicios/`.
  * Tres vías ya autorizadas (revisar, crear, colaborar), con copy distinto al de portada.
+ * Los títulos son los nombres canónicos de `oferta.ts` (decisión 0042).
  * `precioOpcional` existe en el tipo y no se publica.
  */
 export const catalogoPromocional: readonly CatalogoItem[] = [
   {
     id: 'revision',
-    titulo: 'Diagnóstico del sitio publicado',
+    titulo: revisar.nombre,
     descripcion:
       'El encargo parte del sitio que ya funciona. Se ordenan los fallos por impacto y se deja un plan de mejoras por escrito.',
     ctaOpcional: {
@@ -53,7 +57,7 @@ export const catalogoPromocional: readonly CatalogoItem[] = [
   },
   {
     id: 'construccion',
-    titulo: 'Sitio o tienda a medida',
+    titulo: crear.nombre,
     descripcion:
       'Se diseña y se publica un sitio profesional, con catálogo y cobro cuando el negocio lo necesita, junto con la documentación de la entrega.',
     ctaOpcional: {
@@ -63,7 +67,7 @@ export const catalogoPromocional: readonly CatalogoItem[] = [
   },
   {
     id: 'colaboracion',
-    titulo: 'Refuerzo por fases',
+    titulo: colaborar.nombre,
     descripcion:
       'Se incorpora capacidad a un equipo con un encargo ya en marcha. Cada fase lleva alcance y plazo escritos antes de empezar.',
     ctaOpcional: {

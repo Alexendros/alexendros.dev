@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { OFERTA } from '../../src/content/oferta';
 
 const retiredSlugs = ['informe-comercial', 'cumplimiento-normativo', 'ciberseguridad'];
 
@@ -30,6 +31,11 @@ test('DIS-05: /servicios/ no repite encabezados ni párrafos principales de port
   page
 }) => {
   const homeText = new Set(await mainText(page, '/'));
-  const duplicated = (await mainText(page, '/servicios/')).filter((text) => homeText.has(text));
+  // Los nombres canónicos de las tres vías se comparten a propósito entre portada y
+  // catálogo (decisión 0042): no son duplicación de contenido, sino la misma taxonomía.
+  const nombresCanonicos = new Set<string>(OFERTA.map((item) => item.nombre));
+  const duplicated = (await mainText(page, '/servicios/')).filter(
+    (text) => homeText.has(text) && !nombresCanonicos.has(text)
+  );
   expect(duplicated).toEqual([]);
 });

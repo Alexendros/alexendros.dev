@@ -616,6 +616,21 @@
       "context": "Auditoría de remediación (H-03): no había SBOM. packageManager sigue en pnpm@9.15.9, que no expone el subcomando sbom.",
       "decision": "Script pnpm run sbom:gen (scripts/gen-sbom.mjs) genera CycloneDX de producción con --prod --lockfile-only --sbom-type application invocando pnpm@12.16.1 vía npm exec sobre un manifiesto temporal sin pin packageManager. scripts/check-sbom.mjs valida bomFormat, tipo application y las dependencias de package.json#dependencies. El job build sube el artefacto sbom; release.yml genera el fichero antes de semantic-release; .releaserc.json lo adjunta con etiqueta CycloneDX SBOM. sbom.cdx.json está en .gitignore. Sin @cyclonedx/cyclonedx-npm y sin cosign.",
       "consequences": "Cada build de CI publica el artefacto sbom. El asset en GitHub Release aparece cuando el merge dispara un release (tipos chore/docs/content/feat/fix; no ci/test). Instalar o firmar el SBOM exige otra decisión."
+    },
+    {
+      "id": "0042",
+      "sequence": 42,
+      "timestamp": "2026-12-10T16:52:39Z",
+      "active": true,
+      "title": "Retirada de las fichas de revisión técnica y oferta canónica de tres vías",
+      "summary": "La oferta canónica son tres vías (revisar, crear, colaborar) más la ficha software-a-medida; «Sitio web profesional» queda como módulo del portal.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "T7 retiró informe-comercial, cumplimiento-normativo y ciberseguridad (301 a /servicios/) sin registrar decisión, y AGENTS/README seguían citando cuatro fichas.",
+      "decision": "Mantener la retirada; fijar los nombres de las tres vías en src/content/oferta.ts como fuente única y reflejarlo en README y AGENTS.md. portal-inicio sigue sin ficha (0019).",
+      "consequences": "El catálogo promocional usa los nombres canónicos; un test de coherencia impide divergencias. La comprobación DIS-05 de /servicios/ sigue detectando duplicación de contenido y excluye solo esos tres nombres, que ahora se comparten a propósito. No hay cambios de URL ni de redirecciones."
     }
   ]
 }
