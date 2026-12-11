@@ -67,6 +67,11 @@ export function setupFunnelTracking(): void {
       track('contact_click', { channel, path: window.location.pathname });
       return;
     }
+    const ctaLabel = anchor.getAttribute('data-track-cta')?.trim() ?? '';
+    if (ctaLabel) {
+      track('cta_click', { href, label: ctaLabel });
+      return;
+    }
     if (href.startsWith('/contacto')) {
       track('cta_click', { href, label: anchor.textContent?.trim().slice(0, 80) ?? '' });
     }

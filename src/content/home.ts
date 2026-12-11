@@ -16,6 +16,7 @@ export const homeHero = {
 export const homeVias = [
   {
     id: 'revisar',
+    href: '/contacto/?motivo=propuestaComercial&origen=home&via=revisar',
     badge: 'Revisión',
     title: 'Revisar lo que ya existe',
     short:
@@ -27,6 +28,7 @@ export const homeVias = [
   },
   {
     id: 'crear',
+    href: '/contacto/?motivo=propuestaComercial&origen=home&via=crear',
     badge: 'Construcción',
     title: 'Crear una web o una tienda',
     short:
@@ -38,6 +40,7 @@ export const homeVias = [
   },
   {
     id: 'colaborar',
+    href: '/servicios/software-a-medida/',
     badge: 'Colaboración',
     title: 'Sumar un programador al equipo',
     short: 'Trabajo por fases en herramientas internas, automatismos o integraciones ya en marcha.',
