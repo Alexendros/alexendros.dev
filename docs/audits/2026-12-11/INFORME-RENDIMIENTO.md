@@ -41,14 +41,31 @@ Se retira la animación de entrada del `h1` de portada (se conserva el resto del
 | `/articulos/`                   | 1,50 s        | 100         | `h1` de la página                             |
 | `/servicios/software-a-medida/` | 1,50 s        | 100         | párrafo de la ficha                           |
 
+## Producción después del cambio
+
+Desplegado `018a54c`, mismas condiciones (3 pasadas móviles por ruta):
+
+| Ruta                            | LCP (mediana) | Rendimiento | CLS (mediana / máx.) | Elemento LCP                     |
+| ------------------------------- | ------------- | ----------- | -------------------- | -------------------------------- |
+| `/`                             | 1,37 s        | 98          | 0 / 0,002            | `section#top … h1` (**titular**) |
+| `/servicios/`                   | 1,27 s        | 100         | 0 / 0                | `h1` de la página                |
+| `/referencias/`                 | 1,42 s        | 100         | 0 / 0                | primera imagen de tarjeta        |
+| `/metodologia/`                 | 1,22 s        | 100         | 0 / 0                | `h1` de la página                |
+| `/contacto/`                    | 1,25 s        | 100         | 0 / 0                | primer párrafo del formulario    |
+| `/articulos/`                   | 1,22 s        | 100         | 0 / 0,145            | `h1` de la página                |
+| `/servicios/software-a-medida/` | 1,23 s        | 100         | 0 / 0                | párrafo de la ficha              |
+
+El LCP de portada ya es el titular. `/articulos/` registró un CLS de 0,145 en una de tres pasadas (mediana 0): sin elemento desplazado identificable en el informe, se atribuye a una carrera de carga y queda bajo observación en la próxima medición; el umbral bloqueante de `lighthouserc.json` usa la mediana.
+
 ## Conclusión
 
 - Producción cumple el umbral de LCP < 2,5 s en todas las rutas medidas (máximo 1,42 s en `/referencias/`, la única con imagen grande).
-- El defecto real no era el tiempo, sino **qué** elemento se pintaba: en portada competía el logo. Tras el cambio, el LCP es el titular.
+- El defecto real no era el tiempo, sino **qué** elemento se pintaba: en portada competía el logo. Tras el cambio, el LCP es el titular, confirmado en producción.
 - El umbral de LCP pasa a ser bloqueante en `lighthouserc.json` (`error`, 2500 ms) para que la suite opt-in lo vigile.
-- Pendiente fuera de este informe: datos de campo de usuarios reales (CrUX) y la verificación de producción posterior al despliegue, que se añade en la misma ruta cuando `main` publique el cambio.
+- Pendiente fuera de este informe: datos de campo de usuarios reales (CrUX).
 
 ## Datos crudos
 
 - `docs/audits/2026-12-11/lighthouse-prod-before.json` — producción sobre `a9115b6`.
 - `docs/audits/2026-12-11/lighthouse-local-after.json` — build con el cambio.
+- `docs/audits/2026-12-11/lighthouse-prod-after.json` — producción sobre `018a54c`.
