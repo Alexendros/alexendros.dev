@@ -9,7 +9,7 @@
 ## 1. Principios
 
 1. **Fuente única.** La paleta iris y melocotón, en claro y en oscuro, vive en `src/styles/global.css` (`@theme`, `@layer theme` y `@layer components`). El selector sigue ciclando sistema, `alexlight` y `alexdark`.
-2. **Tokens en una capa.** La paleta iris y melocotón, en claro y en oscuro, vive en `@layer theme` de `src/styles/global.css`. Tailwind solo referencia semánticos (`--bg`, `--fg`, `--fg-muted`, `--brand`, `--brand-hover`, `--brand-fg`, `--brand-soft`, `--peach`, `--border-color`, `--card`, `--danger`, `--success`, `--bg-subtle`, `--scrim`, `--focus-ring`, `--shadow-*`). `--border` es el grosor (`1px`); `--color-border` referencia `--border-color`. `--color-accent` es el melocotón y solo se usa en subrayados decorativos.
+2. **Tokens en una capa.** La paleta iris y melocotón, en claro y en oscuro, vive en `@layer theme` de `src/styles/global.css`. Tailwind solo referencia semánticos (`--bg`, `--fg`, `--fg-muted`, `--brand`, `--brand-hover`, `--brand-fg`, `--brand-soft`, `--peach`, `--border-color`, `--border-card`, `--border-strong`, `--card`, `--danger`, `--success`, `--bg-subtle`, `--scrim`, `--focus-ring`, `--shadow-*`). `--border` es el grosor (`1px`); `--color-border` referencia `--border-color`, `--color-border-card` referencia `--border-card` y `--color-border-strong` referencia `--border-strong`. `--color-accent` es el melocotón y solo se usa en subrayados decorativos.
 3. **Reglas duras.** Sin `!important` fuera de la excepción de impresión, `transition: all`, colores literales fuera de las capas autorizadas, sombras Tailwind prohibidas por `check:classes` ni `font-size` literal donde exista `--step-*`.
 4. **Temas coherentes.** El selector avanza sistema → `alexlight` → `alexdark` y salta cualquier paso que no cambie el aspecto (p. ej. `alexdark` → sistema con OS oscuro), para que ningún clic sea nulo. Persiste en `localStorage` y el script inline de `src/scripts/theme-init.js` (inyectado en `Layout.astro`) evita el parpadeo. Las variantes oscuras por media query y `data-theme` deben contener los mismos valores; `check:contrast` las compara.
 5. **Accesibilidad medible.** Contraste ≥4.5:1 para texto y ≥3:1 para foco e indicadores no textuales necesarios, objetivos táctiles ≥44px en acciones de contenido y reduced motion en todo movimiento.
@@ -41,6 +41,16 @@
 - `--surface-header` / `--surface-header-glass`: alias del velo.
 - `--gradient-section`: gradiente del cierre de contacto, derivado de `bg`, `bg-subtle` y `card`.
 - `--scrim`: overlay del diálogo y del aviso de cookies.
+
+### Bordes
+
+Jerarquía de tres niveles, con un token por función; no se reutiliza el mismo borde para todo.
+
+- `--border-color`: separador sutil. Dibuja divisiones de cabecera, pie, FAQ y bordes de imágenes. Deliberadamente por debajo de 3:1, porque no delimita un control ni una superficie enfocable.
+- `--border-card`: borde de tarjeta, ≥3:1 contra `--card` y contra `--bg` (regla de VisualManual, issue #252). Lo consumen `.surface-card`, `.surface-raised`, `.surface-panel` y `.surface-inset`; `check:contrast` valida los dos pares.
+- `--border-strong`: borde de control (inputs, checkbox, variante secondary), ≥3:1 contra `--card` y `--bg`.
+
+Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 sobre fondo); oscuro `--border-card: oklch(52% 0.02 280)` (3,28:1 sobre card, 3,53:1 sobre fondo). Las dos variantes oscuras (`@media (prefers-color-scheme: dark)` y `:root[data-theme='alexdark']`) llevan el mismo valor.
 
 ## 3. Componentes y patrones
 

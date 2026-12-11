@@ -152,7 +152,7 @@ test('home: cuatro encabezados compartidos conservan su relación accesible', as
 });
 
 for (const theme of ['alexlight', 'alexdark'] as const) {
-  test(`color de borde separado del grosor en ${theme}`, async ({ page }) => {
+  test(`color del borde de tarjeta separado del grosor en ${theme}`, async ({ page }) => {
     await page.addInitScript((selectedTheme) => {
       localStorage.setItem('theme', selectedTheme);
     }, theme);
@@ -164,13 +164,13 @@ for (const theme of ['alexlight', 'alexdark'] as const) {
       .evaluate((el) => {
         const root = getComputedStyle(document.documentElement);
         const probe = document.createElement('span');
-        probe.style.color = 'var(--border-color)';
+        probe.style.color = 'var(--border-card)';
         document.body.append(probe);
         const expected = getComputedStyle(probe).color;
         probe.remove();
         return {
           widthToken: root.getPropertyValue('--border').trim(),
-          colorToken: root.getPropertyValue('--border-color').trim(),
+          colorToken: root.getPropertyValue('--border-card').trim(),
           expected,
           actual: getComputedStyle(el).borderColor
         };
