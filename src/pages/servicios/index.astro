@@ -7,10 +7,29 @@ import PageHead from '../../components/PageHead.astro';
 import { catalogoPromocional } from '../../content/catalogo';
 import { paquetesPublicados } from '../../content/paquetes';
 import { seoForPath } from '../../content/seo';
+import { site } from '../../content/site';
 import { SERVICE_PRODUCT_CTA, serviceProducts } from '../../content/services';
 import { breadcrumbFromHome } from '../../lib/breadcrumb';
+import { serviceListJsonLd } from '../../lib/structuredData';
 
 const seo = seoForPath('/servicios/');
+
+// La vía de colaboración enlaza a su ficha; el resto se queda en este índice.
+const fichaColaboracion = serviceProducts.find((product) => product.slug === 'software-a-medida');
+if (!fichaColaboracion) {
+  throw new Error('El catálogo de fichas no incluye la vía de colaboración');
+}
+const catalogoUrl = new URL('/servicios/', site.url).href;
+const jsonLd = [
+  ...serviceListJsonLd(
+    catalogoPromocional.map((item) => ({
+      name: item.titulo,
+      description: item.descripcion,
+      url: item.id === 'colaboracion' ? new URL(fichaColaboracion.href, site.url).href : catalogoUrl
+    }))
+  ),
+  breadcrumbFromHome({ name: 'Servicios', path: '/servicios/' })
+];
 ---
 
 <Layout
@@ -18,7 +37,7 @@ const seo = seoForPath('/servicios/');
   description={seo.description}
   ogImage="/og/servicios.png"
   ogImageAlt="Servicios profesionales de Alexendros.dev"
-  jsonLd={breadcrumbFromHome({ name: 'Servicios', path: '/servicios/' })}
+  jsonLd={jsonLd}
 >
   <div class="page-shell">
     <PageHead wide>
