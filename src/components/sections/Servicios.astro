@@ -20,13 +20,13 @@ import { paquetesPublicados } from '../../content/paquetes';
       <div class="stack-block grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
         {homeVias.map((via) => (
           <article
-            class="surface-card group relative flex h-full flex-col radius-surface min-w-0 p-6"
+            class="ds-card group relative flex h-full flex-col radius-surface min-w-0 p-6"
             data-via
           >
             <span class="icon-tile mb-4">
               <Icon name="layers" />
             </span>
-            <span class="badge badge-brand">{via.badge}</span>
+            <span class="ds-badge badge-brand">{via.badge}</span>
             <h3 class="mt-3 font-display text-step-1 font-bold leading-tight group-hover:text-primary">
               <a
                 href={via.href}
@@ -40,7 +40,7 @@ import { paquetesPublicados } from '../../content/paquetes';
             <ul class="mt-4 flex flex-wrap gap-2" aria-label="Ámbitos">
               {via.tags.map((tag) => (
                 <li>
-                  <span class="badge badge-ghost badge-sm text-muted">{tag}</span>
+                  <span class="ds-badge badge-ghost badge-sm text-muted">{tag}</span>
                 </li>
               ))}
             </ul>

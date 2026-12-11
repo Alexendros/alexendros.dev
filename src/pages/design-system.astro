@@ -146,6 +146,74 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
       </div>
     </section>
 
+    <section class="section-shell" aria-labelledby="ds-campos-migrados">
+      <h2 id="ds-campos-migrados" class="text-step-2 font-bold">Campos migrados (ds-*)</h2>
+      <p class="mt-2 max-w-2xl text-step--1 text-muted">
+        <code>ds-input</code> y <code>ds-textarea</code> conservan el borde
+        <code>--border-strong</code>, el radio de control de 10px, el fondo <code>--card</code> y la altura
+        mínima de 44px del input. El foco es un único outline de 2px con
+        <code>--focus-color</code>.
+      </p>
+      <div class="mt-6 grid gap-4 md:grid-cols-2" data-ds-field-matrix>
+        <label class="grid gap-1 text-step--1">
+          <span class="font-medium">Nombre</span>
+          <input class="ds-input" type="text" placeholder="Nombre y apellidos" />
+        </label>
+        <label class="grid gap-1 text-step--1">
+          <span class="font-medium">Correo electrónico</span>
+          <input class="ds-input" type="email" placeholder="nombre@dominio.test" />
+        </label>
+        <label class="grid gap-1 text-step--1 md:col-span-2">
+          <span class="font-medium">Mensaje</span>
+          <textarea class="ds-textarea" rows="4" placeholder="Qué se necesita y para cuándo."
+          ></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="section-shell" aria-labelledby="ds-badges-migrados">
+      <h2 id="ds-badges-migrados" class="text-step-2 font-bold">Insignias migradas (ds-*)</h2>
+      <p class="mt-2 max-w-2xl text-step--1 text-muted">
+        <code>ds-badge</code> mantiene los modificadores de siempre (<code>badge-brand</code>,
+        <code>badge-ghost</code>, <code>badge-outline</code> y <code>badge-peach</code>) definidos
+        en la capa de paridad de <code>alexendros.css</code>. <code>badge-sm</code> y
+        <code>badge-xs</code> siguen sin reglas propias: nunca las tuvieron.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-3" data-ds-badge-matrix>
+        <span class="ds-badge badge-brand">Categoría</span>
+        <span class="ds-badge badge-ghost badge-sm text-muted">Atributo</span>
+        <span class="ds-badge badge-outline badge-sm font-mono font-normal text-muted">
+          Tipología
+        </span>
+        <span class="ds-badge badge-peach">Melocotón</span>
+      </div>
+    </section>
+
+    <section class="section-shell" aria-labelledby="ds-ficha-migrada">
+      <h2 id="ds-ficha-migrada" class="text-step-2 font-bold">Ficha migrada (ds-*)</h2>
+      <p class="mt-2 max-w-2xl text-step--1 text-muted">
+        <code>ds-card</code> reproduce <code>.surface-card</code>: borde
+        <code>--border-card</code>, fondo <code>--card</code> y sombra <code>--shadow-1</code>, con
+        <code>--shadow-2</code> al pasar el puntero. Las variantes <code>surface-raised</code>,
+        <code>surface-panel</code> y <code>surface-inset</code> no se migran.
+      </p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2" data-ds-card-matrix>
+        <article class="ds-card group relative flex h-full flex-col radius-surface p-6">
+          <h3 class="text-step-1 font-bold leading-tight">Ficha enlazable</h3>
+          <p class="mt-2 text-step--1 text-muted">
+            El enlace del título se estira con <code>::after</code>; el CTA visual va oculto a
+            lectores de pantalla.
+          </p>
+        </article>
+        <article class="ds-card group relative flex h-full flex-col radius-surface p-6">
+          <h3 class="text-step-1 font-bold leading-tight">Misma superficie</h3>
+          <p class="mt-2 text-step--1 text-muted">
+            Sin escala de imagen ni cambios de color: solo la sombra responde al puntero.
+          </p>
+        </article>
+      </div>
+    </section>
+
     <section class="section-shell" aria-labelledby="ds-link">
       <h2 id="ds-link" class="text-step-2 font-bold">Link</h2>
       <ul class="mt-6 space-y-3 text-step-0">

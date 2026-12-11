@@ -47,7 +47,7 @@
 Jerarquía de tres niveles, con un token por función; no se reutiliza el mismo borde para todo.
 
 - `--border-color`: separador sutil. Dibuja divisiones de cabecera, pie, FAQ y bordes de imágenes. Deliberadamente por debajo de 3:1, porque no delimita un control ni una superficie enfocable.
-- `--border-card`: borde de tarjeta, ≥3:1 contra `--card` y contra `--bg` (regla de VisualManual, issue #252). Lo consumen `.surface-card`, `.surface-raised`, `.surface-panel` y `.surface-inset`; `check:contrast` valida los dos pares.
+- `--border-card`: borde de tarjeta, ≥3:1 contra `--card` y contra `--bg` (regla de VisualManual, issue #252). Lo consumen `.ds-card`, `.surface-raised`, `.surface-panel` y `.surface-inset`; `check:contrast` valida los dos pares.
 - `--border-strong`: borde de control (inputs, checkbox, variante secondary), ≥3:1 contra `--card` y `--bg`.
 
 Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 sobre fondo); oscuro `--border-card: oklch(52% 0.02 280)` (3,28:1 sobre card, 3,53:1 sobre fondo). Las dos variantes oscuras (`@media (prefers-color-scheme: dark)` y `:root[data-theme='alexdark']`) llevan el mismo valor.
@@ -57,7 +57,7 @@ Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 
 - **Versión:** 2.0.1, licencia MIT. Copia byte a byte en `src/styles/vendor/visualmanual/` (`tokens.css`, `components.css`, fuentes Geist, `LICENSE`, `sri.json` y `manifest.json` con versión y `sha256`).
 - **Carga:** `Layout.astro` importa `tokens.css` **antes** de `global.css`, de modo que los tokens `--ds-*` existen y la paleta propia puede mapearlos. `components.css` entra por `src/styles/vendor-components.css` con `@import … layer(vendor)`, también antes de `global.css`: la capa `vendor` se declara en `src/lib/cspInline.ts` después de `base` y antes de `components`/`utilities`, de modo que el reset de Tailwind no anula los componentes y lo propio y las utilidades ganan sin `!important`.
 - **Alcance:** el sitio no adopta la identidad de VisualManual. Geist y el acento violeta no se usan: `--ds-font-sans`, `--ds-accent` y el resto se puentean a la paleta y tipografía propias en la capa de personalización.
-- **Capa propia:** `src/styles/alexendros.css` se importa **después** de `global.css` y mapea los `--ds-*` a los tokens del sitio: superficies y texto (`--bg`, `--bg-subtle`, `--fg`, `--fg-muted`, `--card`, `--border-card`, `--border-strong`, `--focus-color`), marca (`--brand`, `--brand-hover`, `--brand-fg`, `--bg-subtle`, `--fg`), escala tipográfica (`--step-*`) y radios (`--radius-surface`, `--radius-control`). En VisualManual `--ds-muted` es una superficie, no un color de texto: se mapea a `--bg-subtle`, y el texto secundario queda en `--ds-muted-foreground` → `--fg-muted`. No edita los ficheros de `vendor/visualmanual/`, que siguen intactos byte a byte, y conserva la regla dura de objetivos táctiles en 44px (`--ds-control-height: 2.75rem`).
+- **Capa propia:** `src/styles/alexendros.css` se importa **después** de `global.css` y mapea los `--ds-*` a los tokens del sitio: superficies y texto (`--bg`, `--bg-subtle`, `--fg`, `--fg-muted`, `--card`, `--border-card`, `--border-strong`, `--focus-color`), marca (`--brand`, `--brand-hover`, `--brand-fg`, `--bg-subtle`, `--fg`), escala tipográfica (`--step-*`) y radios (`--radius-surface`, `--radius-control`). En VisualManual `--ds-muted` es una superficie, no un color de texto: se mapea a `--bg-subtle`, y el texto secundario queda en `--ds-muted-foreground` → `--fg-muted`. Las fases 2-4 añaden `--ds-card-foreground` → `--fg`, `--ds-shadow` → `--shadow-1` y `--ds-destructive` → `--danger`. No edita los ficheros de `vendor/visualmanual/`, que siguen intactos byte a byte, y conserva la regla dura de objetivos táctiles en 44px (`--ds-control-height: 2.75rem`).
 - **Actualización:** subir de versión exige sustituir los ficheros, recalcular `sha256` y `sri` del `manifest.json` y pasar `pnpm check:visualmanual`, que ejecuta el build. Nunca se enlaza la raíz del CDN ni se sirve la hoja externa: la CSP solo admite `style-src 'self'`.
 
 ## 3. Componentes y patrones
@@ -82,6 +82,73 @@ Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 
 - **Gate:** `pnpm check:classes` escanea solo el markup fuente de `Hero.astro` y `ContactCta.astro`. No escanea `Button.astro` ni la vitrina `/design-system` (el componente emite `btn*` internamente).
 - **Lista blanca (sin gate; idéntica a `BTN_WHITELIST_EXCEPTIONS` en `check-classes.mjs`):** `Header.astro` (CTA Contacto de chrome), `SkipLink.astro`, submit de `ContactForm.astro`, `Paquetes.astro`, enlaces «más» de listados en home (`Servicios.astro`, `Referencias.astro`, `Metodo.astro`).
 
+### Inputs y textarea (issue #254, fase 2)
+
+`ContactForm.astro` emite `ds-input` y `ds-textarea` conservando `validator`, `w-full` y `h-32`. La base la aporta la capa `vendor`; el bloque de paridad sin capa de `alexendros.css` recupera el aspecto de `.input`/`.textarea`.
+
+| Propiedad        | Antes (`.input` / `.textarea`)          | Después (`ds-input` / `ds-textarea`)   |
+| ---------------- | --------------------------------------- | -------------------------------------- |
+| `width`          | `100%`                                  | `100%`                                 |
+| `min-height`     | input `2.75rem`; textarea sin tope      | igual (`min-height: auto` en textarea) |
+| `padding`        | `0.5rem 0.75rem`                        | igual                                  |
+| `border`         | `1px solid --border-strong`             | igual                                  |
+| `border-radius`  | `--radius-control` (10px)               | igual                                  |
+| `background`     | `--card`                                | igual                                  |
+| `color`          | `--fg`                                  | igual                                  |
+| `font-size`      | heredado (16px)                         | heredado (`inherit`)                   |
+| `line-height`    | heredado (25,6px)                       | heredado (`inherit`)                   |
+| `::placeholder`  | `currentColor` al 50 %                  | igual                                  |
+| `:focus-visible` | outline 2px `--focus-color`, offset 2px | igual                                  |
+| `:user-invalid`  | outline 2px `--danger`, offset 1px      | igual                                  |
+
+Divergencias conservadas (y por qué):
+
+- El vendor pinta el fondo con `--ds-background` y el radio con `--ds-radius` (12px), y su textarea fija `min-height: 6.5rem`: el alto del mensaje sigue viniendo de `h-32`.
+- El vendor tiñe el borde con `--ds-danger` cuando el script marca `aria-invalid`; el aviso previo era solo el contorno de `:user-invalid`, así que el borde se devuelve a `--border-strong`. Con el campo inválido **enfocado** gana `:focus-visible` (marca el color de foco), igual que antes.
+- El vendor pinta el placeholder opaco con `--ds-muted-foreground`; se conserva el 50 % de `currentColor` de Tailwind.
+- El vendor añade una transición de 180ms a `background-color`, `color` y `border-color`. Al cambiar de tema esos tres valores ahora se funden en vez de saltar; es la única diferencia perceptible y solo dura la transición.
+- El checkbox de consentimiento **no se migra**: `ds-checkbox` es un contenedor flex con un `input` hijo de 1,5rem, mientras que `.checkbox` es el propio control con `appearance: none`, la marca SVG dibujada, 1,25rem y el objetivo táctil del label. No hay equivalencia exacta.
+
+### Badges (issue #254, fase 3)
+
+La base pasa de `badge` a `ds-badge` en `Hero.astro`, `ContactCta.astro`, `Servicios.astro` y `ProjectCard.astro`. Los modificadores (`badge-brand`, `badge-ghost`, `badge-outline`, `badge-peach`, `badge-sm`, `badge-xs`) se mantienen en el markup y viven con la base en el bloque de paridad.
+
+| Propiedad       | Antes (`.badge`)                                   | Después (`ds-badge`) |
+| --------------- | -------------------------------------------------- | -------------------- |
+| `display`       | `inline-flex`                                      | igual                |
+| `align-items`   | `center`                                           | igual                |
+| `border`        | `1px solid transparent`                            | igual                |
+| `border-radius` | `999px`                                            | igual                |
+| `padding`       | `0.125rem 0.75rem`                                 | igual                |
+| `font-size`     | `0.75rem`                                          | igual                |
+| `font-weight`   | `500` (utilidad `font-normal` puede bajarlo a 400) | igual                |
+| `line-height`   | `1.4`                                              | igual                |
+| `min-height`    | `auto`                                             | igual                |
+| `background`    | transparente salvo modificador                     | igual                |
+
+El vendor mide 24px de alto, usa `--ds-text-sm` (hasta 16px), interlineado 1 y fondo `--ds-secondary`; todo eso se revierte. `badge-sm` y `badge-xs` no tienen reglas propias: nunca las tuvieron y se conservan como marcadores inertes. No se reescriben `color` ni `font-weight` en la base para que `text-muted` y `font-normal` sigan ganando como antes.
+
+### Cards (issue #254, fase 4)
+
+`ProjectCard.astro`, `ServiceCard.astro` y la cuadrícula de `Servicios.astro` pasan de `surface-card` a `ds-card`, conservando `group relative flex h-full flex-col radius-surface` y (`p-6` / `min-w-0`). `.surface-raised`, `.surface-panel` y `.surface-inset` no se migran: tienen sombras, padding o radios propios.
+
+| Propiedad                           | Antes (`.surface-card`)                 | Después (`ds-card`)   |
+| ----------------------------------- | --------------------------------------- | --------------------- |
+| `border`                            | `1px solid --border-card`               | igual                 |
+| `background`                        | `--card`                                | igual                 |
+| `box-shadow`                        | `--shadow-1`                            | igual                 |
+| `hover` (puntero)                   | `--shadow-2`                            | igual                 |
+| `border-radius`                     | del consumidor (`radius-surface`, 12px) | igual                 |
+| `padding`                           | del consumidor (`p-6`)                  | igual                 |
+| `max-width`                         | sin límite                              | sin límite (`none`)   |
+| `color`, `font-size`, `line-height` | heredados                               | heredados (`inherit`) |
+
+El vendor limita el ancho a 24rem, añade `padding: 1.5rem`, usa `--ds-shadow` (literal de `tokens.css`) y fija `--ds-card-foreground`. Por eso la ficha se declara en `@layer components` —el mismo sitio que tenía `.surface-card`— y no sin capa: así `p-6` y `radius-surface` de las utilidades siguen ganando y la capa `components` ya está por encima de `vendor` en el orden declarado, sin `!important`. Es la única pieza que no va en el bloque sin capa, y es deliberado.
+
+### Fuera de alcance
+
+El diálogo del banner de cookies no se migra: su DOM y su CSS los genera `vanilla-cookieconsent` (`cookieBanner.css`), no expone clases `ds-*` y la CSP solo admite estilos propios. Se mantiene tal cual.
+
 ### Link
 
 - **API:** `href`, `variant: 'inline'|'nav'|'arrow'`, `current?` y atributos nativos.
@@ -90,7 +157,7 @@ Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 
 
 ### Badges y eyebrows
 
-- Los badges son clases de `global.css`. Categoría de home: `badge-brand`. Atributos y condiciones: `badge-ghost` con `text-muted`. Tipología de referencias: `badge-outline`.
+- La base es `ds-badge` y los modificadores siguen en `alexendros.css` (bloque de paridad). Categoría de home: `badge-brand`. Atributos y condiciones: `badge-ghost` con `text-muted`. Tipología de referencias: `badge-outline`.
 - No usar badges como enlaces.
 - `.eyebrow` es mono, en minúsculas y en color de marca. El texto ya trae el prefijo; la clase no añade otro. No existe un componente `Eyebrow.astro`.
 
@@ -116,7 +183,7 @@ Primer foco de la página, salta a `#main`, visible con teclado y por encima de 
 ### Cards y elevación
 
 - `.surface-raised`: borde, `--card` y `--shadow-1` para bloques informativos. Los bloques no interactivos no simulan un hover de enlace.
-- `.surface-card`: la misma superficie en fichas enlazables. El hover solo cambia la sombra. La imagen de una referencia no se escala.
+- `.ds-card`: la misma superficie en fichas enlazables (antes `.surface-card`). El hover solo cambia la sombra. La imagen de una referencia no se escala.
 - **Card-link:** el `<article>` no es un enlace; el enlace del título se estira con `::after`. El nombre accesible es el título y el CTA visual es `aria-hidden`.
 - Dentro de card-link no puede haber otro interactivo. Si hace falta un segundo enlace o texto seleccionable, usar enlaces explícitos en vez de este patrón.
 - Las imágenes mantienen dimensiones, `srcset`, lazy/eager y prioridad LCP según posición.
@@ -127,7 +194,7 @@ Primer foco de la página, salta a `#main`, visible con teclado y por encima de 
 
 La sección vive dentro del `.page-shell` de la página y no anida `.section-shell`, para no duplicar padding ni max-width. Las tarjetas usan `.surface-raised`, `.radius-surface` y tokens de texto (`text-step-*`, `text-muted`). El ámbar no se usa como color de texto. No hay hover que simule un enlace. Si `items` llega vacío, se muestra un párrafo de estado vacío y el build no se rompe.
 
-`ServiceCard` no cubre este catálogo: es la ficha enlazable de un solo producto publicado (`surface-card` y card-link), y el índice conserva exactamente esa ficha. `Paquetes` tampoco: permanece oculto mientras `paquetesPublicados` es falso y su marcado incluye importes. El catálogo promocional es una composición aparte.
+`ServiceCard` no cubre este catálogo: es la ficha enlazable de un solo producto publicado (`ds-card` y card-link), y el índice conserva exactamente esa ficha. `Paquetes` tampoco: permanece oculto mientras `paquetesPublicados` es falso y su marcado incluye importes. El catálogo promocional es una composición aparte.
 
 ### Proceso
 
@@ -158,5 +225,6 @@ No introducir nuevas excepciones sin justificarlas aquí.
 - `pnpm check:contrast`: pares WCAG en claro/oscuro, consistencia de variantes y guardrails de fuente única.
 - `pnpm lint:css` + `pnpm check:classes`: prohibiciones de color, movimiento, sombras y markup.
 - `tests/e2e/visual-system.spec.ts`: fuentes, preload, tokens, hero, cards, reduced motion, glass, foco, proceso y CTA.
+- `tests/e2e/ds-form-badge-card.spec.ts`: paridad medida en Chromium de campos, insignias y fichas migrados (borde, radio, fondo, altura, foco y sombras).
 - `tests/e2e/ui-matrix.spec.ts` y axe: reflow, objetivos, CMP y accesibilidad automática.
 - `pnpm audit:css` y LHCI sobre el build final: consumo de tokens, regresiones CSS y rendimiento.

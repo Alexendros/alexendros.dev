@@ -85,7 +85,7 @@ test('referencias: tipología visible y zoom sutil condicionado por movimiento',
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/referencias/');
 
-  const card = page.locator('#main .surface-card').first();
+  const card = page.locator('#main .ds-card').first();
   await expect(card.locator('[data-project-type]')).toHaveClass(/badge-outline/);
   await card.hover();
   expect(await card.locator('img').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
@@ -132,7 +132,7 @@ test('badges: categoría sólida y atributos neutrales', async ({ page }) => {
 
   const card = page.locator('#servicios article').first();
   const category = card.locator('.badge-brand');
-  const attribute = card.locator('ul[aria-label="Ámbitos"] .badge').first();
+  const attribute = card.locator('ul[aria-label="Ámbitos"] .ds-badge').first();
   await expect(category).toHaveClass(/badge-brand/);
   await expect(category).not.toHaveClass(/badge-outline/);
   await expect(attribute).toHaveClass(/badge-ghost/);
