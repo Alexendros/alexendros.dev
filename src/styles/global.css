@@ -284,23 +284,11 @@
     text-underline-offset: 0.16em;
   }
 
-  .surface-card {
-    border: 1px solid var(--border-card);
-    background-color: var(--card);
-    box-shadow: var(--shadow-1);
-  }
-
   /* Inset: radio + borde + fondo de card (padding lo aporta el consumidor). */
   .surface-inset {
     border: 1px solid var(--border-card);
     border-radius: var(--radius-surface);
     background-color: var(--card);
-  }
-
-  @media (hover: hover) {
-    .surface-card:hover {
-      box-shadow: var(--shadow-2);
-    }
   }
 
   /* Títulos de card en home: el hit táctil 44 px lo aporta el ::after; el enlace no se hincha. */
@@ -409,49 +397,6 @@
 
   .btn-block {
     width: 100%;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    padding: 0.125rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.4;
-  }
-
-  .badge-accent,
-  .badge-brand {
-    background: var(--brand-soft);
-    color: var(--accent-fg);
-  }
-
-  .badge-peach {
-    background: var(--peach-soft);
-    color: var(--fg);
-  }
-
-  .badge-ghost,
-  .badge-outline {
-    border-color: var(--border-color);
-    background: transparent;
-    color: var(--fg-muted);
-  }
-
-  .input,
-  .textarea {
-    width: 100%;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
-    background: var(--card);
-    color: var(--fg);
-    padding: 0.5rem 0.75rem;
-  }
-
-  .input {
-    min-height: 2.75rem;
   }
 
   .menu {
@@ -757,8 +702,6 @@
     overflow: hidden;
   }
 
-  .input:user-invalid,
-  .textarea:user-invalid,
   .checkbox:user-invalid {
     outline: 2px solid var(--color-danger);
     outline-offset: 1px;
@@ -1036,12 +979,6 @@ html:not(.js) .js-only {
   .link.link-hover:focus-visible {
     text-decoration-line: underline;
   }
-
-  .input:focus-visible,
-  .textarea:focus-visible {
-    outline: 2px solid var(--focus-color);
-    outline-offset: 2px;
-  }
 }
 
 /* Tablas legales (cookies): scroll horizontal dentro del bloque, nunca de
@@ -1054,10 +991,11 @@ html:not(.js) .js-only {
 
 @media (forced-colors: active) {
   .card,
-  .badge,
+  .ds-card,
+  .ds-badge,
   .btn,
-  .input,
-  .textarea,
+  .ds-input,
+  .ds-textarea,
   .checkbox,
   dialog,
   details {

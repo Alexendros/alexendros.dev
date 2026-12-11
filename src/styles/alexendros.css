@@ -48,10 +48,12 @@
   --ds-muted: var(--bg-subtle);
   --ds-muted-foreground: var(--fg-muted);
   --ds-card: var(--card);
+  --ds-card-foreground: var(--fg);
   --ds-surface: var(--card);
   --ds-border: var(--border-card);
   --ds-input: var(--border-strong);
   --ds-ring: var(--focus-color);
+  --ds-shadow: var(--shadow-1);
 
   /* Primario y secundario de marca: el sitio no adopta el negro/gris de
      VisualManual. Alimentan .ds-button y futuros componentes ds-*. */
@@ -68,6 +70,7 @@
 
   /* Semánticos de estado. */
   --ds-danger: var(--danger);
+  --ds-destructive: var(--danger);
   --ds-success: var(--success);
 }
 
@@ -83,10 +86,12 @@
     --ds-muted: var(--bg-subtle);
     --ds-muted-foreground: var(--fg-muted);
     --ds-card: var(--card);
+    --ds-card-foreground: var(--fg);
     --ds-surface: var(--card);
     --ds-border: var(--border-card);
     --ds-input: var(--border-strong);
     --ds-ring: var(--focus-color);
+    --ds-shadow: var(--shadow-1);
     --ds-primary: var(--brand);
     --ds-primary-hover: var(--brand-hover);
     --ds-primary-foreground: var(--brand-fg);
@@ -96,6 +101,7 @@
     --ds-accent-foreground: var(--brand-fg);
     --ds-accent-soft: var(--brand-soft);
     --ds-danger: var(--danger);
+    --ds-destructive: var(--danger);
     --ds-success: var(--success);
   }
 }
@@ -200,3 +206,124 @@
   cursor: progress;
 }
 /* stylelint-enable selector-class-pattern */
+
+/* ---------------------------------------------------------------------------
+   Paridad de campos, insignias y fichas migrados (issue #254, fases 2-4).
+   Mismo criterio que el botón: sin `!important` y solo tokens del sitio. Los
+   campos y las insignias van sin capa para ganar a `layer(vendor)`; la ficha
+   va en `@layer components` (ver su comentario) para no aplastar utilidades.
+   --------------------------------------------------------------------------- */
+
+/* Campo de texto. El vendor usa `--ds-radius` (12px), `--ds-background`,
+   padding horizontal escueto, altura mínima uniforme y la escala `--ds-text-base`
+   (17,92px en escritorio); aquí se recupera el radio de control (10px), el
+   fondo de tarjeta, el padding 8/12 y la tipografía heredada de 16px. */
+.ds-input,
+.ds-textarea {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--fg);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* El input medía 44px; el textarea no fijaba mínimo y tomaba su alto de `h-32`. */
+.ds-input {
+  min-height: 2.75rem;
+}
+
+.ds-textarea {
+  min-height: 0;
+}
+
+/* Tailwind preflight dejaba el placeholder al 50 % del texto; el vendor lo
+   pinta opaco con `--ds-muted-foreground`. Se conserva el tono previo. */
+.ds-input::placeholder,
+.ds-textarea::placeholder {
+  color: color-mix(in oklab, currentColor 50%, transparent);
+  opacity: 1;
+}
+
+/* `aria-invalid` no cambiaba el borde: el aviso previo era solo el contorno
+   de `:user-invalid`, teñido con `--danger`. Va antes del foco para que
+   `:focus-visible` gane cuando el campo inválido sigue enfocado, como antes. */
+.ds-input[aria-invalid='true'],
+.ds-textarea[aria-invalid='true'] {
+  border-color: var(--border-strong);
+}
+
+.ds-input:user-invalid,
+.ds-textarea:user-invalid {
+  outline: 2px solid var(--danger);
+  outline-offset: 1px;
+}
+
+.ds-input:focus-visible,
+.ds-textarea:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+/* Insignia. El vendor mide 24px de alto, usa `--ds-text-sm` (hasta 16px) y
+   pinta fondo secundario; el aspecto previo era 12px, interlineado 1.4,
+   padding 2/12 y sin relleno por defecto. No se reescriben `color` ni
+   `font-weight`: sus valores previos coinciden con los del vendor (--fg y
+   500) y las utilidades `text-muted` / `font-normal` deben seguir ganando. */
+.ds-badge {
+  gap: normal;
+  min-height: auto;
+  padding: 0.125rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Los modificadores viven en `@layer components`; como la base ya no está en
+   capa, hay que redeclararlos aquí para que el fondo transparente no los anule.
+   `badge-sm` y `badge-xs` siguen sin reglas propias: nunca las tuvieron. */
+.ds-badge.badge-accent,
+.ds-badge.badge-brand {
+  background: var(--brand-soft);
+  color: var(--accent-fg);
+}
+
+.ds-badge.badge-peach {
+  background: var(--peach-soft);
+  color: var(--fg);
+}
+
+.ds-badge.badge-ghost,
+.ds-badge.badge-outline {
+  border-color: var(--border-color);
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+/* Ficha enlazable. El vendor limita el ancho a 24rem, añade padding de 1.5rem
+   y usa `--ds-shadow` (literal de tokens.css). Va en `@layer components` —el
+   mismo sitio que `.surface-card`— porque `p-6` y `radius-surface` de las
+   utilidades deben seguir ganando; la capa `components` ya está por encima de
+   `vendor` en el orden declarado, así que no hace falta `!important`. */
+@layer components {
+  .ds-card {
+    max-width: none;
+    padding: 0;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-surface);
+    background: var(--card);
+    box-shadow: var(--shadow-1);
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  @media (hover: hover) {
+    .ds-card:hover {
+      box-shadow: var(--shadow-2);
+    }
+  }
+}
