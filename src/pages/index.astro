@@ -6,9 +6,15 @@ import Referencias from '../components/sections/Referencias.astro';
 import Metodo from '../components/sections/Metodo.astro';
 import Faq from '../components/sections/Faq.astro';
 import ContactCta from '../components/sections/ContactCta.astro';
+import { homeFaq } from '../content/home';
+import { faqPageJsonLd } from '../lib/structuredData';
 ---
 
-<Layout ogImage="/og/home.png" ogImageAlt="Alexendros.dev — auditoría, diseño y construcción">
+<Layout
+  ogImage="/og/home.png"
+  ogImageAlt="Alexendros.dev — auditoría, diseño y construcción"
+  jsonLd={faqPageJsonLd(homeFaq)}
+>
   <Hero />
   <Servicios />
   <Referencias />
