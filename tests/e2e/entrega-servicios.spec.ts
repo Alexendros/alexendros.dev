@@ -32,7 +32,7 @@ test.describe('F02 F03 F10 servicios y selector de necesidades', () => {
     await page.goto('/servicios/');
     const item = page.locator(`[data-catalogo-item="${first.id}"]`);
     const cta = item.getByRole('link', { name: first.ctaOpcional.label });
-    await expect(cta).toHaveClass(/btn-primary/);
+    await expect(cta).toHaveClass(/ds-button/);
     await cta.click();
 
     const target = new URL(first.ctaOpcional.href, 'https://alexendros.dev');

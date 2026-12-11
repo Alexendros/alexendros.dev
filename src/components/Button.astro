@@ -1,10 +1,12 @@
 ---
-// Botón del design system. Con `href` renderiza <a>; sin él, <button>.
-// - variant: primary (bg-brand/texto sobre brand), secondary (borde +
-//   texto brand sobre transparente), ghost (solo texto).
-// - size: sm (36px, solo contextos densos como el banner), md/lg
-//   (objetivo táctil ≥ 44×44px). Los tamaños usan min-h-*: el ancho
-//   depende del contenido, nunca menor que el objetivo táctil.
+// Botón del design system sobre VisualManual (issue #254). Con `href` renderiza
+// <a>; sin él, <button>.
+// - variant: primary (fondo --brand y texto --brand-fg), secondary
+//   (ds-button--outline: borde --border-strong + texto --fg sobre --bg),
+//   ghost (solo texto atenuado).
+// - size: sm/md/lg. El tamaño se emite como data-size y la capa de paridad
+//   (alexendros.css) fija el padding y la tipografía; la altura mínima es
+//   44px en los tres, también en contextos densos.
 // - loading (solo <button>): spinner desde Button.module.css y aria-busy;
 //   el botón queda deshabilitado mientras carga.
 // - disabled: en <button> usa el atributo; en <a> usa aria-disabled y
@@ -32,19 +34,13 @@ const {
   class: className = '',
   ...attrs
 } = Astro.props;
-const sizes = {
-  sm: 'min-h-9 px-4 py-1.5 text-step--1',
-  md: 'min-h-11 px-6 py-3',
-  lg: 'min-h-11 px-8 py-3.5 text-step-1'
-};
 const variants = {
-  primary: 'btn-primary',
-  secondary: 'btn-outline',
-  ghost: 'btn-ghost'
+  primary: '',
+  secondary: 'ds-button--outline',
+  ghost: 'ds-button--ghost'
 };
 const classes = [
-  'btn focus-ring inline-flex items-center justify-center gap-2 font-medium select-none',
-  sizes[size],
+  'ds-button focus-ring select-none',
   variants[variant],
   disabled && 'opacity-50 pointer-events-none',
   className
@@ -56,6 +52,7 @@ const classes = [
     <a
       {...attrs}
       href={href}
+      data-size={size}
       class:list={classes}
       aria-disabled={disabled || undefined}
       tabindex={disabled ? -1 : undefined}
@@ -68,6 +65,7 @@ const classes = [
     <button
       {...attrs}
       type={type}
+      data-size={size}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       class:list={classes}
