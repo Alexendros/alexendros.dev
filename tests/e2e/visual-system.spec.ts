@@ -224,7 +224,8 @@ for (const theme of ['alexlight', 'alexdark'] as const) {
       return { background: styles.backgroundColor, foreground: styles.color };
     });
     const primary = await page
-      .locator('#top .btn-primary')
+      .locator('#top .ds-button')
+      .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(marker.background).toBe(primary);
     expect(marker.foreground).not.toBe(marker.background);

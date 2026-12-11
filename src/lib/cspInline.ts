@@ -1,6 +1,10 @@
 /** Contenidos inline estables usados por Layout y por la CSP (hashes). */
 
-export const LAYER_ORDER_STYLE = '@layer properties, reset, theme, base, components, utilities;';
+// `vendor` va después de `base` (para que el reset de Tailwind no anule los
+// componentes) y antes de `components`/`utilities` (para que lo propio y las
+// utilidades ganen sin !important).
+export const LAYER_ORDER_STYLE =
+  '@layer properties, reset, theme, base, vendor, components, utilities;';
 
 /** Debe coincidir byte a byte con src/scripts/theme-init.js. */
 export const THEME_INIT_SOURCE = `(function () {

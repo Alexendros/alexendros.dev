@@ -1,0 +1,6 @@
+/* Componentes de VisualManual 2.0.1 (copia vendida, MIT) en la capa `vendor`
+   (issue #254). La capa se declara en cspInline.ts después de `base` y antes
+   de `components`/`utilities`: el reset de Tailwind no anula los componentes y
+   las utilidades y la capa propia ganan sin `!important`. No se edita nada
+   dentro de `vendor/visualmanual/`. */
+@import './vendor/visualmanual/components.css' layer(vendor);

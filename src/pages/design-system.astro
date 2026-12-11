@@ -27,6 +27,9 @@ const typeSteps = [
   { name: 'step-0', cls: 'text-step-0' },
   { name: 'step--1', cls: 'text-step--1' }
 ] as const;
+
+const dsVariants = ['primary', 'secondary', 'ghost'] as const;
+const dsSizes = ['sm', 'md', 'lg'] as const;
 ---
 
 <Layout
@@ -117,6 +120,29 @@ const typeSteps = [
         <Button href="/contacto/?motivo=propuestaComercial" variant="primary" size="lg">
           Enlace primary
         </Button>
+      </div>
+    </section>
+
+    <section class="section-shell" aria-labelledby="ds-boton-migrado">
+      <h2 id="ds-boton-migrado" class="text-step-2 font-bold">Botón migrado (ds-*)</h2>
+      <p class="mt-2 max-w-2xl text-step--1 text-muted">
+        <code>Button.astro</code> emite <code>ds-button</code> (secondary como
+        <code>ds-button--outline</code>) y <code>data-size</code>. La paridad de aspecto vive en
+        <code>alexendros.css</code>, sin <code>!important</code>.
+      </p>
+      <div class="mt-6 space-y-4" data-ds-button-matrix>
+        {
+          dsVariants.map((variant) => (
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="w-24 font-mono text-step--1 text-muted">{variant}</span>
+              {dsSizes.map((size) => (
+                <Button variant={variant} size={size}>
+                  {`${variant} ${size}`}
+                </Button>
+              ))}
+            </div>
+          ))
+        }
       </div>
     </section>
 
