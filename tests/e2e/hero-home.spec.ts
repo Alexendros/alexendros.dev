@@ -36,3 +36,17 @@ test('Hero home: copy, CTAs, metadatos y sin cadenas antiguas', async ({ page })
     expect(bodyText, `cadena antigua presente: ${old}`).not.toContain(old);
   }
 });
+
+test('Hero home: el titular se pinta sin animación de opacidad (LCP en #245)', async ({ page }) => {
+  await page.goto('/');
+  const h1 = page.locator('#top h1');
+
+  const style = await h1.evaluate((element) => {
+    const computed = getComputedStyle(element);
+    return { opacity: computed.opacity, animationName: computed.animationName };
+  });
+
+  // Con `rise` la opacidad arranca en 0 y el LCP se desplaza al logo de cabecera.
+  expect(style.opacity).toBe('1');
+  expect(style.animationName).toBe('none');
+});

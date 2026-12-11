@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-11",
+  "tool": "@lhci/cli",
+  "form_factor": "mobile",
+  "viewport": "360x640",
+  "runs": 3,
+  "local_after": {
+    "http://127.0.0.1:4331/": {
+      "runs": 3,
+      "lcp_ms_median": 1579,
+      "lcp_element": "section#top > div.relative > div.flex > h1.text-balance",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    },
+    "http://127.0.0.1:4331/articulos/": {
+      "runs": 3,
+      "lcp_ms_median": 1504,
+      "lcp_element": "main#main > div.page-shell > div._centered_1todz_2 > h1._title_1todz_6",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    },
+    "http://127.0.0.1:4331/contacto/": {
+      "runs": 3,
+      "lcp_ms_median": 1505,
+      "lcp_element": "main#main > div.page-shell > div > p.mt-2",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    },
+    "http://127.0.0.1:4331/metodologia/": {
+      "runs": 3,
+      "lcp_ms_median": 1504,
+      "lcp_element": "div.page-shell > div._lead_1ezrs_9 > div._centered_1todz_2 > h1#metodologia-hero-title",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    },
+    "http://127.0.0.1:4331/referencias/": {
+      "runs": 3,
+      "lcp_ms_median": 1653,
+      "lcp_element": "div.h-full > article.surface-card > div.overflow-hidden > img.card-img",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    },
+    "http://127.0.0.1:4331/servicios/": {
+      "runs": 3,
+      "lcp_ms_median": 1504,
+      "lcp_element": "main#main > div.page-shell > div._centered_1todz_2 > h1._title_1todz_6",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    },
+    "http://127.0.0.1:4331/servicios/software-a-medida/": {
+      "runs": 3,
+      "lcp_ms_median": 1504,
+      "lcp_element": "main#main > div.page-shell > article > p.mt-4",
+      "cls": 0,
+      "tbt_ms": 0,
+      "perf": 100
+    }
+  }
+}
