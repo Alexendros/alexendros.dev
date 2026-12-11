@@ -38,7 +38,9 @@
     "test:e2e": "playwright test",
     "lhci": "lhci autorun --config=./lighthouserc.json",
     "sbom:gen": "node scripts/gen-sbom.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:matrix:firefox": "bash scripts/audit/browser-matrix.sh firefox",
+    "test:matrix:webkit": "bash scripts/audit/browser-matrix.sh webkit"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
