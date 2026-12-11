@@ -18,6 +18,7 @@ const seo = seoForProject(project.slug);
   description={seo.description}
   ogImage={`/og/proyectos/${project.slug}.png`}
   ogImageAlt={`Ficha de ${project.title}`}
+  ogType="article"
   jsonLd={breadcrumbFromHome(
     { name: 'Referencias', path: '/referencias/' },
     { name: project.title, path: `/referencias/${project.slug}/` }
