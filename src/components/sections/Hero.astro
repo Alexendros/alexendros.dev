@@ -11,8 +11,12 @@ import FlowDiagram from './FlowDiagram.astro';
   >
     <div class="flex min-w-0 flex-col items-start">
       <p class="badge badge-brand mb-5">Propuesta por escrito</p>
+      {
+        /* Sin animación de entrada: con opacidad 0 inicial el LCP pasa al logo de
+          la cabecera (issue #245). El titular debe pintarse en el primer frame. */
+      }
       <h1
-        class="rise rise-2 text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
+        class="text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
       >
         {homeHero.title}
       </h1>
