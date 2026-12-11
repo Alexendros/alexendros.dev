@@ -125,4 +125,19 @@ describe('check-public-pricing', () => {
     expect(result.stderr).toContain('src/content/paquetes.ts:3 importe inicial');
     expect(result.stderr).toContain('src/otro.ts:1 importe inicial');
   });
+
+  it('ignora las copias vendidas verificadas por hash y sigue mirando el resto de src', () => {
+    const root = tree();
+    mkdirSync(join(root, 'src/styles/vendor/visualmanual'), { recursive: true });
+    writeFileSync(
+      join(root, 'src/styles/vendor/visualmanual/components.css'),
+      '/* PIEZA: revelar · desde 0.2.0 · clases: details */\n'
+    );
+    writeFileSync(join(root, 'src/otro.ts'), "const t = 'desde 0.2.0';\n");
+
+    const result = run(root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).not.toContain('vendor/visualmanual');
+    expect(result.stderr).toContain('src/otro.ts:1 importe inicial');
+  });
 });

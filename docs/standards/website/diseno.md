@@ -52,6 +52,13 @@ Jerarquía de tres niveles, con un token por función; no se reutiliza el mismo 
 
 Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 sobre fondo); oscuro `--border-card: oklch(52% 0.02 280)` (3,28:1 sobre card, 3,53:1 sobre fondo). Las dos variantes oscuras (`@media (prefers-color-scheme: dark)` y `:root[data-theme='alexdark']`) llevan el mismo valor.
 
+### Sistema base: VisualManual (copia vendida)
+
+- **Versión:** 2.0.1, licencia MIT. Copia byte a byte en `src/styles/vendor/visualmanual/` (`tokens.css`, `components.css`, fuentes Geist, `LICENSE`, `sri.json` y `manifest.json` con versión y `sha256`).
+- **Carga:** `Layout.astro` importa `tokens.css` **antes** de `global.css`, de modo que los tokens `--ds-*` existen y la paleta propia puede mapearlos. `components.css` se importa al migrar componentes a clases `ds-*` (issue #254), no antes: sus clases no se usan todavía y sumarían ~3,5 KB gzip de CSS muerto, contra la decisión 0030.
+- **Alcance:** el sitio no adopta la identidad de VisualManual. Geist y el acento violeta no se usan: `--ds-font-sans`, `--ds-accent` y el resto se puentean a la paleta y tipografía propias en la capa de personalización.
+- **Actualización:** subir de versión exige sustituir los ficheros, recalcular `sha256` y `sri` del `manifest.json` y pasar la verificación de integridad de CI (issue #255). Nunca se enlaza la raíz del CDN ni se sirve la hoja externa: la CSP solo admite `style-src 'self'`.
+
 ## 3. Componentes y patrones
 
 ### Foco
