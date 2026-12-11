@@ -45,6 +45,7 @@
   --color-accent: var(--peach);
   --color-muted: var(--fg-muted);
   --color-border: var(--border-color);
+  --color-border-card: var(--border-card);
   --color-border-strong: var(--border-strong);
   --color-card: var(--card);
   --color-ink: var(--brand-fg);
@@ -89,6 +90,9 @@
     --accent-fg: oklch(32% 0.09 281);
     --border-color: oklch(86% 0.012 280);
     --border-strong: oklch(45% 0.03 277);
+
+    /* Borde de tarjeta: ≥3:1 contra --card (regla de VisualManual, issue #252). */
+    --border-card: oklch(66% 0.012 280);
     --card: oklch(100% 0 0);
     --danger: oklch(48% 0.18 27);
     --success: oklch(42% 0.11 155);
@@ -157,6 +161,7 @@
       --peach-soft: oklch(32% 0.05 40);
       --accent-fg: oklch(92% 0.04 281);
       --border-color: oklch(40% 0.02 280);
+      --border-card: oklch(52% 0.02 280);
       --border-strong: oklch(72% 0.02 280);
       --card: oklch(20% 0.022 280);
       --danger: oklch(78% 0.14 22);
@@ -181,6 +186,7 @@
     --peach-soft: oklch(32% 0.05 40);
     --accent-fg: oklch(92% 0.04 281);
     --border-color: oklch(40% 0.02 280);
+    --border-card: oklch(52% 0.02 280);
     --border-strong: oklch(72% 0.02 280);
     --card: oklch(20% 0.022 280);
     --danger: oklch(78% 0.14 22);
@@ -247,7 +253,7 @@
 
 @layer components {
   .surface-raised {
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-card);
     background-color: var(--card);
     box-shadow: var(--shadow-1);
   }
@@ -257,7 +263,7 @@
     width: 100%;
     padding-block: 1.5rem;
     padding-inline: 1rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-card);
     border-radius: var(--radius-surface);
     background-color: var(--card);
     box-shadow: var(--shadow-1);
@@ -279,14 +285,14 @@
   }
 
   .surface-card {
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-card);
     background-color: var(--card);
     box-shadow: var(--shadow-1);
   }
 
   /* Inset: radio + borde + fondo de card (padding lo aporta el consumidor). */
   .surface-inset {
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-card);
     border-radius: var(--radius-surface);
     background-color: var(--card);
   }

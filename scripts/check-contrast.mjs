@@ -19,6 +19,7 @@ const SEMANTIC = [
   'brand-soft',
   'accent-fg',
   'border-color',
+  'border-card',
   'border-strong',
   'card',
   'danger',
@@ -49,7 +50,9 @@ const PAIRS = [
   ['success/bg (confirmación)', 'success', 'bg', 4.5],
   ['success/card (confirmación en tarjetas)', 'success', 'card', 4.5],
   ['border-strong/card (frontera de inputs)', 'border-strong', 'card', 3.0],
-  ['border-strong/bg (frontera de inputs)', 'border-strong', 'bg', 3.0]
+  ['border-strong/bg (frontera de inputs)', 'border-strong', 'bg', 3.0],
+  ['border-card/card (borde de tarjeta)', 'border-card', 'card', 3.0],
+  ['border-card/bg (borde de tarjeta sobre fondo)', 'border-card', 'bg', 3.0]
 ];
 
 let failed = 0;

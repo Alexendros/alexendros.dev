@@ -18,7 +18,7 @@ Estados: **cumple** · **cumple con nota** · **no evaluado** · **no aplica**.
 | 1.4.3 Contraste de texto                   | AA    | 30 pares de tokens en claro y oscuro (incluye los dos de la rejilla del fondo)   | `check:contrast`                          | Cumple          |
 | 1.4.4 Cambio de tamaño del texto           | AA    | Reflujo a 320 CSS px y zoom 200 %                                                | Instrumentado                             | Cumple          |
 | 1.4.10 Reflujo                             | AA    | Sin scroll horizontal a 320 px en 5 rutas densas                                 | Instrumentado                             | Cumple          |
-| 1.4.11 Contraste de elementos no textuales | AA    | Bordes de control y anillo de foco ≥ 3:1                                         | `check:contrast`                          | Cumple          |
+| 1.4.11 Contraste de elementos no textuales | AA    | Bordes de control y de tarjeta, y anillo de foco ≥ 3:1                           | `check:contrast`                          | Cumple          |
 | 1.4.12 Espaciado del texto                 | AA    | Interlineado 1.5, `letter-spacing` 0.12em, `word-spacing` 0.16em sin recorte     | Instrumentado                             | Cumple          |
 | 1.4.13 Contenido al pasar el cursor        | AA    | Sin tooltips dependientes de hover                                               | Revisión de código                        | No aplica       |
 | 2.1.1 Teclado                              | A     | Menú, diálogos, CMP y formulario operables con teclado                           | E2E `cp09`, `skip-link`, `detail-island`  | Cumple          |
