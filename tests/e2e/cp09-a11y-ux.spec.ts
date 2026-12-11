@@ -214,6 +214,51 @@ test.describe('CP-09 reflow 320 y zoom 200%', () => {
   });
 });
 
+test.describe('CP-09 foco visible — enlaces que cubren tarjeta', () => {
+  // El anillo debe dibujarlo el propio enlace del título (`.focus-ring`), no el
+  // contenedor: un único patrón de foco en todo el sistema (issue #231).
+  const cards = [
+    { path: '/', card: '[data-via]', label: 'home · vías' },
+    { path: '/referencias/', card: '[data-ref-grid] article', label: 'referencias · ficha' }
+  ] as const;
+
+  for (const { path, card, label } of cards) {
+    test(`${label}: outline 2px solid en el enlace del título`, async ({ page }) => {
+      await page.goto(path);
+      // El CMP atrapa el foco mientras sigue abierto.
+      const banner = page.locator('#cc-main .cm');
+      if (await banner.isVisible().catch(() => false)) {
+        await banner.getByRole('button', { name: 'Rechazar opcionales' }).click();
+        await expect(banner).toBeHidden({ timeout: 10_000 });
+      }
+
+      const link = page.locator(`${card} a[href]`).first();
+      await expect(link).toBeVisible();
+      // Enfocar por script no siempre activa :focus-visible; se llega con teclado
+      // (Tab y Shift+Tab sobre el propio enlace) para no depender del orden global.
+      await link.focus();
+      await expect(link).toBeFocused();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      await expect(link).toBeFocused();
+
+      const ring = await link.evaluate((el) => {
+        const styles = getComputedStyle(el);
+        return {
+          width: styles.outlineWidth,
+          style: styles.outlineStyle,
+          offset: styles.outlineOffset,
+          matchesFocusVisible: el.matches(':focus-visible')
+        };
+      });
+      expect(ring.matchesFocusVisible).toBe(true);
+      expect(ring.style).toBe('solid');
+      expect(ring.width).toBe('2px');
+      expect(ring.offset).toBe('2px');
+    });
+  }
+});
+
 test.describe('CP-09 axe estados', () => {
   test('axe home tras rechazar opcionales', async ({ page }) => {
     await page.addInitScript(() => {
