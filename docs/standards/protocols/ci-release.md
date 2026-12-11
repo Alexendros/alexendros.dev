@@ -10,19 +10,27 @@
 
 Workflow: `.github/workflows/ci.yml`. El estado operativo se consulta en los registros tipados (`docs/audits/{decisions,events}.json`) y en los jobs de este workflow; este protocolo solo documenta la operación.
 
-| Job            | Bloquea PR      | Notas                                                                  |
-| -------------- | --------------- | ---------------------------------------------------------------------- |
-| `quality`      | Sí              | Tipos, lint, formato, CSS, cookies, registros, copy y contraste        |
-| `test`         | Sí              | Vitest                                                                 |
-| `build`        | Sí              | Build, anti-importes, `check:links`, artefactos `site-static` y `sbom` |
-| `smoke`        | Sí              | Depende de `build`                                                     |
-| `e2e-critical` | Sí              | Home, contacto, consent deny-by-default                                |
-| `csp` / `axe`  | Sí              | Informe CSP y accesibilidad automatizada                               |
-| `ci-gate`      | Sí              | Agrega calidad, build, E2E y seguridad                                 |
-| `e2e` / `lhci` | Solo si se pide | Label `e2e` o input `e2e` en `workflow_dispatch`                       |
-| `pr-mergeable` | Sí              | Falla si el PR tiene conflictos con la base                            |
+| Job            | Bloquea PR      | Notas                                                               |
+| -------------- | --------------- | ------------------------------------------------------------------- |
+| `quality`      | Sí              | Tipos, lint, formato, CSS, cookies, registros, copy y contraste     |
+| `test`         | Sí              | Vitest                                                              |
+| `build`        | Sí              | Integridad del vendor, build, anti-importes, `check:links` y `sbom` |
+| `smoke`        | Sí              | Depende de `build`                                                  |
+| `e2e-critical` | Sí              | Home, contacto, consent deny-by-default                             |
+| `csp` / `axe`  | Sí              | Informe CSP y accesibilidad automatizada                            |
+| `ci-gate`      | Sí              | Agrega calidad, build, E2E y seguridad                              |
+| `e2e` / `lhci` | Solo si se pide | Label `e2e` o input `e2e` en `workflow_dispatch`                    |
+| `pr-mergeable` | Sí              | Falla si el PR tiene conflictos con la base                         |
 
 `e2e` ejecuta solo Playwright con IDs ficticios confinados al build de pruebas. `lhci` ejecuta solo Lighthouse sobre el artefacto production-like de `build`; ninguno reutiliza la salida del otro. Los informes HTML de Playwright y Lighthouse son artefactos obligatorios. `pr-mergeable` falla también si GitHub mantiene un estado desconocido tras los reintentos.
+
+El job `build` empieza por el gate `check:visualmanual` (`scripts/check-visualmanual.mjs`): recolecta `sha256` y `sri` de cada fichero de `src/styles/vendor/visualmanual/`, los compara con `manifest.json` y `sri.json`, exige la licencia MIT y la versión fijada (2.0.1). Un byte alterado o un manifiesto desfasado detiene el build antes de `astro check`.
+
+### Actualizar la copia vendida de VisualManual
+
+1. Sustituir los ficheros en `src/styles/vendor/visualmanual/` (CSS y fuentes) por los de la versión nueva.
+2. Recalcular `sha256` y `sri` (`sha384` en base64) de cada fichero y actualizarlos en `manifest.json`; si el CDN publica `sri.json`, copiarlo y verificar que coincide con el manifiesto. Actualizar también `version`, `source` y `LICENSE` si cambian.
+3. Ejecutar `pnpm check:visualmanual`, después `pnpm test` (incluye `scripts/check-visualmanual.test.ts`) y `pnpm build`.
 
 `release.yml` queda aparte (semantic-release en `main`). La división canónica entre `ci.yml` y `security.yml` (gitleaks con checksum, OSV, dependency-review, CodeQL, Scorecard) está en [`security-ci.md`](security-ci.md). `main-watch.yml` abre issues `alerta:main` si CI/security/Release fallan en `main` o si falla un deploy Production.
 
