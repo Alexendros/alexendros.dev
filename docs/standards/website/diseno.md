@@ -57,7 +57,8 @@ Valores: claro `--border-card: oklch(66% 0.012 280)` (3,10:1 sobre card, 3,01:1 
 - **Versión:** 2.0.1, licencia MIT. Copia byte a byte en `src/styles/vendor/visualmanual/` (`tokens.css`, `components.css`, fuentes Geist, `LICENSE`, `sri.json` y `manifest.json` con versión y `sha256`).
 - **Carga:** `Layout.astro` importa `tokens.css` **antes** de `global.css`, de modo que los tokens `--ds-*` existen y la paleta propia puede mapearlos. `components.css` se importa al migrar componentes a clases `ds-*` (issue #254), no antes: sus clases no se usan todavía y sumarían ~3,5 KB gzip de CSS muerto, contra la decisión 0030.
 - **Alcance:** el sitio no adopta la identidad de VisualManual. Geist y el acento violeta no se usan: `--ds-font-sans`, `--ds-accent` y el resto se puentean a la paleta y tipografía propias en la capa de personalización.
-- **Actualización:** subir de versión exige sustituir los ficheros, recalcular `sha256` y `sri` del `manifest.json` y pasar la verificación de integridad de CI (issue #255). Nunca se enlaza la raíz del CDN ni se sirve la hoja externa: la CSP solo admite `style-src 'self'`.
+- **Capa propia:** `src/styles/alexendros.css` se importa **después** de `global.css` y mapea los `--ds-*` a los tokens del sitio: superficies y texto (`--bg`, `--fg`, `--card`, `--border-card`, `--border-strong`, `--focus-color`), acento (`--brand`, `--brand-fg`, `--brand-soft`), escala tipográfica (`--step-*`) y radios (`--radius-surface`, `--radius-control`). No edita los ficheros de `vendor/visualmanual/`, que siguen intactos byte a byte, y conserva la regla dura de objetivos táctiles en 44px (`--ds-control-height: 2.75rem`).
+- **Actualización:** subir de versión exige sustituir los ficheros, recalcular `sha256` y `sri` del `manifest.json` y pasar `pnpm check:visualmanual`, que ejecuta el build. Nunca se enlaza la raíz del CDN ni se sirve la hoja externa: la CSP solo admite `style-src 'self'`.
 
 ## 3. Componentes y patrones
 
