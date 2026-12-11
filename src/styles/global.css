@@ -737,9 +737,7 @@
   .btn:focus-visible,
   .link:focus-visible,
   .checkbox:focus-visible,
-  [data-theme-toggle]:focus-visible,
-  .card:has(:focus-visible),
-  .surface-card:has(:focus-visible) {
+  [data-theme-toggle]:focus-visible {
     outline: 2px solid var(--focus-color);
     outline-offset: 2px;
   }
