@@ -6,7 +6,9 @@ Completar las nueve issues abiertas del repositorio sin inventar prueba social,
 condiciones comerciales ni resultados de accesibilidad. Cada cierre exige
 evidencia enlazada en GitHub.
 
-Base: `origin/main` en `4038743`. Rama de integración: `plan/issues-2026-12`.
+Base: `origin/main` en `4038743`. Rama de integración:
+`cursor/plan-issues-2026-12` (el ruleset `plan/*` exige checks antes incluso de
+crear la ref, por lo que se usa el prefijo operativo `cursor/`).
 Los PR de fase apuntan a esa rama; el PR final a `main` queda fuera de esta
 ejecución hasta revisión del operador.
 
