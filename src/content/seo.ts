@@ -33,6 +33,11 @@ export const seoByPath = {
     description:
       'Proyectos publicados con el alcance acordado en cada caso: problema, intervención y resultado. Portal de empresa, tienda, herramienta y sitio personal.'
   },
+  '/articulos/': {
+    title: 'Artículos: presupuesto y alcance de un encargo — Alexendros',
+    description:
+      'Dos lecturas breves para revisar antes de firmar: qué debe contener un presupuesto y cuándo conviene una página web o una herramienta a medida, con alcance por escrito.'
+  },
   '/metodologia/': {
     title: 'Cómo se trabaja: metodología paso a paso — Alexendros',
     description:

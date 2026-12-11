@@ -27,7 +27,8 @@ const seo = seoForArticle(article.slug);
 >
   <div class="page-shell page-shell-narrow">
     <p class="text-step--1 text-muted">
-      <Link href="/" variant="nav">Inicio</Link> / Artículo
+      <Link href="/" variant="nav">Inicio</Link> /{' '}
+      <Link href="/articulos/" variant="nav">Artículos</Link> / {article.title}
     </p>
     <PageHead title={article.title} description={article.description} />
     <p class="mt-2 font-mono text-step--1 text-muted">{article.published}</p>

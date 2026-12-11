@@ -4,6 +4,7 @@ import Catalogo from '../../components/Catalogo.astro';
 import Link from '../../components/Link.astro';
 import Paquetes from '../../components/Paquetes.astro';
 import PageHead from '../../components/PageHead.astro';
+import { articles } from '../../content/articles';
 import { catalogoPromocional } from '../../content/catalogo';
 import { paquetesPublicados } from '../../content/paquetes';
 import { seoForPath } from '../../content/seo';
@@ -67,6 +68,28 @@ const jsonLd = [
                   class="mt-4 inline-flex min-h-11 items-center gap-1"
                 >
                   {SERVICE_PRODUCT_CTA}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      articles.length > 0 && (
+        <section class="stack-block" aria-labelledby="articulos-heading">
+          <h2 id="articulos-heading" class="font-display text-step-2 font-bold leading-tight">
+            Artículos
+          </h2>
+          <ul class="mt-6 grid gap-4 md:grid-cols-2">
+            {articles.map((article) => (
+              <li class="surface-panel radius-surface p-6">
+                <Link
+                  href={`/articulos/${article.slug}/`}
+                  variant="arrow"
+                  class="inline-flex min-h-11 items-center gap-1 font-bold"
+                >
+                  {article.title}
                 </Link>
               </li>
             ))}

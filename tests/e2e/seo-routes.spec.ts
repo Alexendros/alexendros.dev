@@ -296,3 +296,60 @@ test('ROUTE-09: solo el artículo anuncia article:published_time', async ({ page
     ).toHaveCount(0);
   }
 });
+
+/** Semilla S3 (#243): el índice de artículos y su acceso desde servicios. */
+const ARTICLE_INDEX = [
+  { title: 'Qué debe incluir un presupuesto de web', href: '/articulos/presupuesto-web/' },
+  { title: 'Web o app a medida: cómo decidir', href: '/articulos/web-o-app-a-medida/' }
+] as const;
+
+test('ROUTE-10: /articulos/ lista los artículos y /servicios/ enlaza a ambos', async ({
+  page,
+  request
+}) => {
+  const response = await page.goto('/articulos/');
+  expect(response?.status(), '/articulos/ debe responder 200').toBe(200);
+  await expect(page.locator('main').getByRole('heading', { level: 1 })).toHaveCount(1);
+
+  for (const article of ARTICLE_INDEX) {
+    await expect(
+      page.getByRole('heading', { level: 2, name: article.title }),
+      `/articulos/ debe titular ${article.title}`
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole('link', { name: article.title }),
+      `/articulos/ debe enlazar ${article.title}`
+    ).toHaveAttribute('href', article.href);
+  }
+
+  // Cada artículo queda a un clic desde el índice de servicios.
+  const servicios = await page.goto('/servicios/');
+  expect(servicios?.status(), '/servicios/ debe responder 200').toBe(200);
+  for (const article of ARTICLE_INDEX) {
+    await expect(
+      page.getByRole('link', { name: article.title }),
+      `/servicios/ debe enlazar ${article.title}`
+    ).toHaveAttribute('href', article.href);
+  }
+
+  // El índice se anuncia en el sitemap generado por el build.
+  const index = await request.get('/sitemap-index.xml');
+  expect(index.status()).toBe(200);
+  const sitemaps = [...(await index.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) => match[1]
+  );
+  expect(sitemaps.length, 'sitemap-index.xml debe apuntar a algún sitemap').toBeGreaterThan(0);
+
+  const entries: string[] = [];
+  for (const sitemapUrl of sitemaps) {
+    const sitemap = await request.get(new URL(sitemapUrl).pathname);
+    expect(sitemap.status(), `${sitemapUrl} debe existir en el build`).toBe(200);
+    entries.push(
+      ...[...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
+    );
+  }
+  expect(
+    entries.map((entry) => new URL(entry).pathname),
+    'el sitemap debe incluir /articulos/'
+  ).toContain('/articulos/');
+});
