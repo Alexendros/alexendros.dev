@@ -25,3 +25,7 @@ done
 # --skip: solo se verifican URLs del servidor local (las externas ya se
 # validaron en la auditoría 2026-09-28; en CI serían flaky).
 pnpm exec linkinator "$BASE" --recurse --skip "^(?!http://127\\.0\\.0\\.1:${PORT})"
+
+# Guardián de rutas y anclas internas de la documentación Markdown.
+# Valida README.md, AGENTS.md y CONTRIBUTING.md contra los ids del build.
+node scripts/audit/check-internal-links.mjs "$ROOT"
