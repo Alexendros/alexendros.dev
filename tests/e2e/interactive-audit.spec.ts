@@ -322,7 +322,10 @@ test.describe('servicios — catálogo, ficha, CTA', () => {
     await gotoReady(page, '/servicios/');
     await expect(page.locator('[data-catalogo]')).toBeVisible();
     await expect(page.locator('[data-product-card]')).toHaveCount(0);
-    await expect(page.locator('main a[href^="/servicios/"][href*="software"]')).toHaveCount(0);
+    await expect(page.locator('main a[href^="/servicios/"][href*="software"]')).toHaveAttribute(
+      'href',
+      '/servicios/software-a-medida/'
+    );
     const ctas = page.locator('[data-catalogo] a[href^="/contacto/"]');
     expect(await ctas.count()).toBeGreaterThanOrEqual(1);
     await ctas.first().click();

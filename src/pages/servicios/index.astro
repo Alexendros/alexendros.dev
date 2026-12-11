@@ -1,11 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Catalogo from '../../components/Catalogo.astro';
+import Link from '../../components/Link.astro';
 import Paquetes from '../../components/Paquetes.astro';
 import PageHead from '../../components/PageHead.astro';
 import { catalogoPromocional } from '../../content/catalogo';
 import { paquetesPublicados } from '../../content/paquetes';
 import { seoForPath } from '../../content/seo';
+import { SERVICE_PRODUCT_CTA, serviceProducts } from '../../content/services';
 import { breadcrumbFromHome } from '../../lib/breadcrumb';
 
 const seo = seoForPath('/servicios/');
@@ -29,6 +31,30 @@ const seo = seoForPath('/servicios/');
       </p>
     </PageHead>
     <Catalogo items={catalogoPromocional} headingLevel="h2" />
+    {
+      serviceProducts.length > 0 && (
+        <section class="stack-block" aria-labelledby="fichas-servicio-heading">
+          <h2 id="fichas-servicio-heading" class="font-display text-step-2 font-bold leading-tight">
+            Fichas de servicio
+          </h2>
+          <ul class="mt-6 grid gap-6 md:grid-cols-2">
+            {serviceProducts.map((product) => (
+              <li class="surface-panel radius-surface p-6">
+                <h3 class="text-step-1 font-bold leading-tight">{product.title}</h3>
+                <Link
+                  href={product.href}
+                  variant="arrow"
+                  aria-label={`Conocer más sobre ${product.title}`}
+                  class="mt-4 inline-flex min-h-11 items-center gap-1"
+                >
+                  {SERVICE_PRODUCT_CTA}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
     {paquetesPublicados && <Paquetes headingLevel="h2" />}
   </div>
 </Layout>
