@@ -119,7 +119,7 @@ const NOMBRES_FUENTE: Record<string, string> = {
 /** Nombre legible de la fuente de una entrada. */
 export function nombreFuente(url: string): string {
   const host = new URL(url).hostname;
-  if (host.endsWith('wikipedia.org'))
-    return `Wikipedia (${host.startsWith('en.') ? 'inglés' : 'español'})`;
+  if (host === 'es.wikipedia.org') return 'Wikipedia (español)';
+  if (host === 'en.wikipedia.org') return 'Wikipedia (inglés)';
   return NOMBRES_FUENTE[host] ?? host;
 }

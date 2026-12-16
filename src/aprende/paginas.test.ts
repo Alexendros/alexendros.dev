@@ -93,3 +93,12 @@ describe('aprende · marcado', () => {
     expect(segmentarCodigo(c).some((x) => x.token !== undefined)).toBe(true);
   });
 });
+
+describe('aprende · fuentes', () => {
+  it('nombra las fuentes por host exacto', async () => {
+    const { nombreFuente } = await import('./marcado');
+    expect(nombreFuente('https://es.wikipedia.org/wiki/X')).toBe('Wikipedia (español)');
+    expect(nombreFuente('https://en.wikipedia.org/wiki/X')).toBe('Wikipedia (inglés)');
+    expect(nombreFuente('https://evilwikipedia.org/wiki/X')).toBe('evilwikipedia.org');
+  });
+});
