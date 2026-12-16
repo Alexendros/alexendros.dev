@@ -10,7 +10,10 @@ export type FunnelEvent =
   | 'form_submit'
   | 'contact_form_success'
   | 'form_abandon_step'
-  | 'contact_click';
+  | 'contact_click'
+  | 'aprende_repaso_completado'
+  | 'aprende_selector_resuelto'
+  | 'aprende_glosario_busqueda';
 
 type Props = Record<string, string | number | boolean | null | undefined>;
 

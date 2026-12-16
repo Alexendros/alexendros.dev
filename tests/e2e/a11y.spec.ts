@@ -2,6 +2,16 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const routes = [
+  '/aprende/',
+  '/aprende/1-programa/',
+  '/aprende/2-libreria/',
+  '/aprende/3-servicio/',
+  '/aprende/4-aplicacion/',
+  '/aprende/5-sistema/',
+  '/aprende/6-red/',
+  '/aprende/7-automatizacion/',
+  '/aprende/8-ia/',
+  '/aprende/glosario/',
   '/',
   '/accesibilidad/',
   '/articulos/',

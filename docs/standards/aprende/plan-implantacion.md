@@ -24,23 +24,20 @@
 | A6  | Contenido            | Módulos TS tipados con Zod en `src/aprende/` (convención de `src/content/*.ts`). Quedan **fuera** de `COPY_TARGETS` de `check:copy`, porque el contenido didáctico usa 2.ª persona y términos técnicos (git, binario) a propósito |
 | A7  | Enlaces internos     | **Relativos** (`../3-servicio/`). Así la misma página funciona en `aprende.alexendros.dev/…`, en `alexendros.dev/aprende/…` y en las vistas previas `*.vercel.app` sin reescribir nada                                            |
 
-## Decisión pendiente (bloquea la fase 2)
+## Estado (2026-12-16)
 
-**D1 · Piel visual.** `AGENTS.md` prohíbe copiar tokens o el design system de otro paquete. Hay dos opciones:
+La piel visual se resolvió al adoptar el portal VisualManual 2.0.1 con su capa propia: `/aprende` usa el Layout, la paleta y las clases `ds-` del sitio (decisión 0043). Las fases 1 a 5 y 7 están implementadas en la rama `cursor/aprende-contenido`; quedan las acciones fuera del repositorio (fase 6, DNS y dominio) y la verificación manual (fase 8).
 
-- **(a) Recomendada.** `/aprende` usa el tema de alexendros.dev:
-  - paleta iris/melocotón, Plus Jakarta Sans y Space Grotesk, cabecera, pie y CMP del sitio;
-  - se conserva la _estructura_ de VisualManual (tarjetas numeradas, líneas anotadas, tablas, carrusel), redibujada con los tokens semánticos del sitio;
-  - pasa `check:contrast`, `check:classes` y `lint:css` sin excepciones;
-  - una marca, una carga de fuentes y un banner de consentimiento.
-- **(b)** `/aprende` consume `tokens.css` de VisualManual, aislado bajo `[data-skin="visualmanual"]`:
-  - mantiene el aspecto actual del artefacto;
-  - exige una decisión que lo exima de la regla de AGENTS y fuentes Geist autoalojadas (dos familias más);
-  - convive con el tema y el CMP del sitio, con riesgo de choques.
-
-Cuando se elija, se registra como decisión 0043 en `docs/audits/decisions.json`.
-
----
+| Fase                    | Estado                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Contenido tipado    | Hecha                                                                                                                                             |
+| 2 · Rutas y subdominio  | Hecha. Rutas por host en `.vercel/output/config.json` (`scripts/aprende-host-routes.mjs`), no en `vercel.json`: así ganan a los ficheros del apex |
+| 3 · Componentes         | Hecha. JS propio ≈ 3,2 KB gzip (decisión 0044)                                                                                                    |
+| 4 · Medición            | Hecha. Eventos `aprende_*`; progreso opcional en `aprende_progreso`                                                                               |
+| 5 · Puertas de calidad  | Hecha: tests de contenido y rutas, axe (10 rutas nuevas), Lighthouse (2 URL), `check:ejemplos` en `quality`, `aprende-fuentes.yml` semanal        |
+| 6 · Dominio             | Pendiente: acciones en Vercel y Hostinger (abajo)                                                                                                 |
+| 7 · Legal y licencia    | Hecha en el repositorio (decisión 0045, `src/aprende/LICENCIA.md`, privacidad, cookies y accesibilidad). Falta la revisión de Ops Jurídico        |
+| 8 · Verificación manual | Pendiente (`ejemplos-verificados.md`, móvil real, lector de pantalla)                                                                             |
 
 ## Fase 1 — Contenido tipado (P0 · M) · ✅ hecha en `cursor/aprende-contenido`
 

@@ -56,7 +56,7 @@ export const tema: Tema = {
       id: 'anatomia',
       nav: 'Estructura',
       t: 'Estructura de un script',
-      s: 'Un script real explicado línea a línea. Lee primero la columna de la derecha.',
+      s: 'Un script real explicado línea a línea: lee la explicación antes del código.',
       b: [
         {
           k: 'anat',

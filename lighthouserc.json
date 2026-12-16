@@ -11,7 +11,9 @@
         "http://127.0.0.1:4321/metodologia/",
         "http://127.0.0.1:4321/contacto/",
         "http://127.0.0.1:4321/experiencia/",
-        "http://127.0.0.1:4321/privacidad/"
+        "http://127.0.0.1:4321/privacidad/",
+        "http://127.0.0.1:4321/aprende/3-servicio/",
+        "http://127.0.0.1:4321/aprende/glosario/"
       ],
       "settings": {
         "formFactor": "mobile",

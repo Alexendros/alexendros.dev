@@ -1,0 +1,58 @@
+name: aprende-fuentes
+
+# Comprueba cada semana que las fuentes del glosario de aprende.alexendros.dev
+# siguen respondiendo. Si alguna falla, abre (o actualiza) una incidencia
+# `alerta:aprende`. Decisión 0045.
+
+on:
+  schedule:
+    - cron: '41 6 * * 3'
+  workflow_dispatch:
+
+concurrency:
+  group: aprende-fuentes
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fuentes:
+    name: fuentes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - id: check
+        run: pnpm run check:fuentes
+
+      - name: Abrir o actualizar la incidencia
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create 'alerta:aprende' --color D93F0B --description 'Fuente del glosario de /aprende caída' 2>/dev/null || true
+          body="Una o más fuentes del glosario de /aprende no responden. Detalle en ${RUN_URL}"
+          open="$(gh issue list --repo "$REPO" --label 'alerta:aprende' --state open --json number --jq '.[0].number')"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$REPO" --body "$body"
+          else
+            gh issue create --repo "$REPO" --title 'Fuentes del glosario de /aprende caídas' --label 'alerta:aprende' --body "$body"
+          fi

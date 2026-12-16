@@ -1,0 +1,52 @@
+---
+/**
+ * Comprobación de lo aprendido. Sin JavaScript, cada pregunta muestra su
+ * respuesta en un desplegable; con JavaScript, corrige al elegir y suma aciertos.
+ */
+import Rich from './Rich.astro';
+import type { Pregunta } from '../tipos';
+
+interface Props {
+  num: number;
+  preguntas: readonly Pregunta[];
+  glosario: string;
+}
+const { num, preguntas, glosario } = Astro.props;
+const palabras = ['Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'];
+---
+
+<div class="repaso" data-repaso={num} data-total={preguntas.length}>
+  <p class="text-muted">
+    {palabras[preguntas.length - 1] ?? preguntas.length} preguntas rápidas. Verás la explicación tras
+    cada respuesta.
+  </p>
+  <ol class="repaso-lista">
+    {
+      preguntas.map((p, i) => (
+        <li>
+          <fieldset class="repaso-pregunta" data-correcta={p.correcta}>
+            <legend>
+              <Rich t={p.pregunta} glosario={glosario} />
+            </legend>
+            {p.opciones.map((o, j) => (
+              <label class="ds-radio repaso-opcion">
+                <input type="radio" name={`repaso-${num}-${i}`} value={j} />
+                <span>
+                  <Rich t={o} glosario={glosario} />
+                </span>
+              </label>
+            ))}
+            <details class="ds-details repaso-explicacion">
+              <summary>Ver la respuesta</summary>
+              <p>
+                <strong data-veredicto>Respuesta: {p.opciones[p.correcta]}.</strong>{' '}
+                <Rich t={p.explicacion} glosario={glosario} />
+              </p>
+            </details>
+          </fieldset>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="repaso-total" aria-live="polite" data-total-texto></p>
+</div>

@@ -109,7 +109,7 @@ export const tema: Tema = {
             ['PARCHE', '1.4.2 → 1.4.3', 'Corrige errores; nada de lo que usas cambia'],
             ['MENOR', '1.4.3 → 1.5.0', 'Añade funciones; lo anterior sigue funcionando'],
             ['MAYOR', '1.5.0 → 2.0.0', 'Rompe compatibilidad: revisa tu código'],
-            ['^1.4.2', 'Acepta 1.x.x desde 1.4.2', 'Rango por defecto en npm'],
+            ['^1.4.2', 'Acepta 1.x.x a partir de 1.4.2', 'Rango por defecto en npm'],
             ['~1.4.2', 'Acepta 1.4.x', 'Solo parches']
           ]
         },

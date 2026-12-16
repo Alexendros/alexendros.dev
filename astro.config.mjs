@@ -8,7 +8,10 @@ export default defineConfig({
   site: 'https://alexendros.dev',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/design-system') && !page.includes('/sobre-mi')
+      filter: (page) =>
+        !page.includes('/design-system') &&
+        !page.includes('/sobre-mi') &&
+        !page.includes('/aprende/')
     })
   ],
   // Sitio estático (Astro 7): prerender por defecto; API con prerender = false.
