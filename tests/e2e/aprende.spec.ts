@@ -17,7 +17,7 @@ test.describe('aprende', () => {
 
   test('los términos muestran su definición al enfocarlos', async ({ page }) => {
     await page.goto('/aprende/3-servicio/');
-    const termino = page.locator('main .seccion .term').first();
+    const termino = page.locator('main .seccion .ds-term').first();
     await termino.focus();
     const tip = page.locator('.aprende-tip');
     await expect(tip).toBeVisible();

@@ -1,4 +1,4 @@
-:where(.ds-alert, .ds-badge, .ds-button, .ds-card, .ds-checkbox, .ds-code, .ds-details, .ds-dialog, .ds-dot, .ds-empty, .ds-error, .ds-field, .ds-icon, .ds-input, .ds-kbd, .ds-popover, .ds-progress, .ds-radio, .ds-scroll, .ds-select, .ds-skeleton, .ds-slider, .ds-spinner, .ds-status, .ds-switch, .ds-table, .ds-tabs, .ds-textarea, .ds-toast) {
+:where(.ds-alert, .ds-badge, .ds-button, .ds-card, .ds-checkbox, .ds-code, .ds-details, .ds-dialog, .ds-dot, .ds-empty, .ds-error, .ds-field, .ds-icon, .ds-input, .ds-kbd, .ds-popover, .ds-progress, .ds-radio, .ds-scroll, .ds-select, .ds-skeleton, .ds-slider, .ds-spinner, .ds-status, .ds-switch, .ds-table, .ds-tabs, .ds-textarea, .ds-toast, .ds-code-block, .ds-annotated, .ds-carousel, .ds-section-nav, .ds-stats) {
   box-sizing: border-box;
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-base);
@@ -11,6 +11,7 @@ body.ds-starter {
   background: var(--ds-background);
   color: var(--ds-foreground);
   font-family: var(--ds-font-sans);
+  font-variant-numeric: tabular-nums;
   line-height: var(--ds-leading-body);
 }
 
@@ -109,6 +110,15 @@ body.ds-starter {
   padding: 0;
 }
 
+/* El icono es cuadrado en los tres tamaños: el alto lo fija su tamaño y el ancho lo iguala. */
+.ds-button--icon.ds-button--sm {
+  width: var(--ds-control-height-sm);
+}
+
+.ds-button--icon.ds-button--lg {
+  width: var(--ds-control-height-lg);
+}
+
 .ds-button--destructive {
   background: var(--ds-destructive);
   color: var(--ds-destructive-foreground);
@@ -120,12 +130,32 @@ body.ds-starter {
   background: var(--ds-destructive-hover);
 }
 
+/* Único consumidor firma del acento: un acento por vista, nunca dos.
+   El puntero oscurece el relleno con un filtro, sin tokens nuevos. */
+.ds-button--accent {
+  background: var(--ds-accent);
+  color: var(--ds-accent-foreground);
+  border-color: transparent;
+}
+
+.ds-button--accent:hover,
+.ds-button--accent.is-hover,
+.ds-button--accent.ds-is-hover {
+  background: var(--ds-accent);
+  filter: brightness(0.92);
+}
+
 .ds-spinner {
   animation: ds-spin 700ms linear infinite;
 }
 
 @keyframes ds-spin {
   to { transform: rotate(360deg); }
+}
+
+@keyframes ds-progress-sweep {
+  from { background-position: -100% 0; }
+  to { background-position: 250% 0; }
 }
 
 /* PIEZA: campo · Entradas · desde 0.1.0 · clases: field, input, textarea, select, error */
@@ -159,10 +189,18 @@ body.ds-starter {
   color: var(--ds-foreground);
 }
 
+/* El campo varía de tamaño: 32, 36 y 44 px. El párrafo escala su altura de arranque. */
+.ds-input--sm,
 .ds-select--sm {
   min-height: var(--ds-control-height-sm);
   padding: 0 var(--ds-space-2);
   font-size: var(--ds-text-sm);
+}
+
+.ds-input--lg,
+.ds-select--lg {
+  min-height: var(--ds-control-height-lg);
+  padding: 0 var(--ds-space-4);
 }
 
 .ds-textarea {
@@ -170,6 +208,17 @@ body.ds-starter {
   padding: var(--ds-space-2) var(--ds-space-3);
   line-height: var(--ds-leading-body);
   resize: vertical;
+}
+
+.ds-textarea--sm {
+  min-height: 4.5rem;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+}
+
+.ds-textarea--lg {
+  min-height: 8rem;
+  padding: var(--ds-space-3) var(--ds-space-4);
 }
 
 .ds-input[aria-invalid="true"],
@@ -206,6 +255,11 @@ body.ds-starter {
   accent-color: var(--ds-foreground);
 }
 
+/* El nativo dibuja el guion del estado parcial con accent-color. */
+.ds-checkbox input:indeterminate {
+  accent-color: var(--ds-foreground);
+}
+
 .ds-switch input {
   appearance: none;
   width: 2.75rem;
@@ -236,12 +290,11 @@ body.ds-starter {
 }
 
 .ds-switch input:checked::before {
-  transform: translate(1.25rem, -50%);
+  transform: translate(1.375rem, -50%);
   background: var(--ds-primary-foreground);
 }
 
 .ds-slider {
-  overflow: hidden;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -306,7 +359,7 @@ body.ds-starter {
 
 .ds-alert {
   max-width: var(--ds-measure);
-  border: 1px solid var(--ds-separator);
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   padding: var(--ds-space-4);
   background: var(--ds-card);
@@ -390,10 +443,35 @@ body.ds-starter {
   background: var(--ds-primary);
 }
 
+/* Sin value el progreso es indeterminado: un segmento propio, estático con movimiento
+   reducido y en barrido con la curva del sistema cuando la animación está permitida. */
+.ds-progress:indeterminate {
+  appearance: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--ds-primary) 35%,
+    var(--ds-primary) 65%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 45% 100%;
+  background-position: 27.5% 0;
+}
+
+.ds-progress:indeterminate::-webkit-progress-bar,
+.ds-progress:indeterminate::-webkit-progress-value {
+  background: transparent;
+}
+
+.ds-progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
 /* PIEZA: vacio · Estado y avance · desde 0.1.0 · clases: empty, skeleton, code, kbd, icon, vh */
 .ds-empty {
   max-width: 28rem;
-  border: 1px solid var(--ds-separator);
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   padding: var(--ds-space-5);
 }
@@ -402,7 +480,7 @@ body.ds-starter {
   display: block;
   height: 0.75rem;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-wash);
+  background: var(--ds-border);
 }
 
 .ds-skeleton + .ds-skeleton {
@@ -434,6 +512,89 @@ pre.ds-code {
   border: 1px solid var(--ds-separator);
   border-radius: var(--ds-radius);
   line-height: var(--ds-leading-mono);
+}
+
+/* Bloque de código con pie: nota a la izquierda, acción «Copiar» a la derecha. */
+.ds-code-block {
+  /* Dentro de una rejilla o un flex, sin min-width: 0 el bloque crece hasta el
+     ancho del código y desborda la página en lugar de desplazarse. */
+  width: 100%;
+  min-width: 0;
+  max-width: 48rem;
+  margin: 0 0 var(--ds-space-4);
+}
+
+.ds-code-block figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-2);
+  color: var(--ds-muted-foreground);
+  font-size: var(--ds-text-sm);
+}
+
+.ds-code-block pre.ds-code {
+  max-width: none;
+  margin: 0;
+}
+
+/* Scripts donde el salto de línea cambia el significado: no se ajusta, se
+   desplaza. El pre lleva tabindex="0" para poder desplazarse con teclado. */
+pre.ds-code--scroll {
+  min-width: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+/* Código anotado: una fila por línea, con su explicación al lado. El código se
+   ajusta para no crear una región desplazable por línea. */
+.ds-annotated {
+  /* container-type anula el ancho por contenido: el bloque ocupa su columna. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 0 var(--ds-space-4);
+  padding: 0;
+  list-style: none;
+  background: var(--ds-card);
+  color: var(--ds-card-foreground);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+}
+
+.ds-annotated > li {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-3) var(--ds-space-4);
+}
+
+.ds-annotated > li:not(:first-child) {
+  border-top: 1px solid var(--ds-border);
+}
+
+.ds-annotated code {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ds-annotated p {
+  margin: 0;
+  color: var(--ds-muted-foreground);
+  font-size: var(--ds-text-sm);
+}
+
+/* Dos columnas según el ancho del propio bloque, no de la ventana. */
+@container (min-width: 40rem) {
+  .ds-annotated > li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--ds-space-5);
+  }
 }
 
 .ds-kbd {
@@ -484,6 +645,11 @@ pre.ds-code {
 
 .ds-card h3 {
   margin-top: 0;
+}
+
+/* Ficha a todo el ancho de su contenedor: rejillas y tarjetas de lectura. */
+.ds-card--fluid {
+  max-width: none;
 }
 
 .ds-scroll {
@@ -569,10 +735,37 @@ pre.ds-code {
   padding: var(--ds-space-4) 0;
 }
 
+/* Cifras: el número en dt, la etiqueta en dd. Se calculan desde los datos. */
+.ds-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+  margin: 0;
+}
+
+.ds-stats dt {
+  font-size: var(--ds-text-3xl);
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ds-leading-heading);
+}
+
+.ds-stats dd {
+  margin: var(--ds-space-1) 0 0;
+  color: var(--ds-muted-foreground);
+  font-size: var(--ds-text-sm);
+}
+
+@media (min-width: 48rem) {
+  .ds-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* PIEZA: revelar · Contenido · desde 0.2.0 · clases: details */
 .ds-details {
   max-width: var(--ds-measure);
-  border: 1px solid var(--ds-separator);
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   padding: 0 var(--ds-space-4);
   background: var(--ds-card);
@@ -589,6 +782,13 @@ pre.ds-code {
 .ds-details p {
   margin: 0 0 var(--ds-space-4);
   color: var(--ds-muted-foreground);
+}
+
+/* Al imprimir, el contenido plegado también sale en papel. */
+@media print {
+  .ds-details:not([open]) > :not(summary) {
+    display: block;
+  }
 }
 
 /* PIEZA: migas · Navegación · desde 0.2.0 · clases: breadcrumbs */
@@ -640,10 +840,89 @@ pre.ds-code {
   border-color: transparent;
 }
 
+/* PIEZA: carrusel · Navegación · desde 2.2.0 · clases: carousel */
+/* Carril de tarjetas desplazable. Sin autoplay ni bucle: avanza quien lee.
+   Cada elemento es contenedor posicionado: un .ds-sr-only absoluto dentro de él
+   no desborda el documento. */
+.ds-carousel {
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(85%, 22rem);
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0 0 var(--ds-space-3);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+.ds-carousel > * {
+  position: relative;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* PIEZA: indice · Navegación · desde 2.2.0 · clases: section-nav */
+/* Índice de la página: queda fijo bajo la cabecera del producto (el consumidor
+   ajusta top) y marca la sección activa con aria-current. */
+.ds-section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ds-background);
+  border-block: 1px solid var(--ds-border);
+}
+
+.ds-section-nav :is(ol, ul) {
+  display: flex;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: var(--ds-space-1) 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.ds-section-nav li {
+  margin: 0;
+  padding: 0;
+}
+
+.ds-section-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-target-min);
+  padding: 0 var(--ds-space-3);
+  border-radius: var(--ds-radius);
+  color: var(--ds-muted-foreground);
+  font-size: var(--ds-text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ds-section-nav a:hover,
+.ds-section-nav a[aria-current] {
+  background: var(--ds-wash);
+  color: var(--ds-foreground);
+}
+
+.ds-section-nav a[aria-current] {
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-section-nav--index a {
+  justify-content: center;
+  min-width: var(--ds-target-min);
+  padding: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+
 /* PIEZA: confirmar · Superposiciones · desde 0.1.0 · clases: dialog, sheet, toast */
 .ds-dialog {
   overscroll-behavior: contain;
-  border: 1px solid var(--ds-separator);
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-popover);
   color: var(--ds-popover-foreground);
@@ -705,22 +984,46 @@ pre.ds-code {
 .ds-popover {
   max-width: min(20rem, calc(100vw - 2rem));
   padding: var(--ds-space-4);
-  border: 1px solid var(--ds-separator);
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-popover);
   color: var(--ds-popover-foreground);
   box-shadow: var(--ds-shadow);
 }
 
-/* Reglas globales de foco, contraste forzado y movimiento */
+/* Término definido: enlace a su entrada del glosario, descrito por una
+   definición presente en la página (aria-describedby). */
+.ds-term {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--ds-muted-foreground);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.ds-term:hover {
+  text-decoration-style: solid;
+}
+
+/* Reglas globales de foco, selección, contraste forzado y movimiento.
+   El anillo es la firma del sistema: 2 px + offset 2 px en todos los elementos
+   enfocables, también con la clase .is-focus de las muestras. */
 :where(
   .ds-button, .ds-input, .ds-textarea, .ds-select, .ds-scroll,
   .ds-checkbox input, .ds-radio input, .ds-switch input, .ds-slider input,
-  .ds-toast button, .ds-tabs [tabindex]
-):is(:focus-visible, .is-focus),
-:where(.ds-tabs [role="tab"], .ds-details summary, .ds-breadcrumbs a, .ds-pagination a):focus-visible {
+  .ds-toast button, .ds-tabs [tabindex], .ds-tabs [role="tab"],
+  .ds-details summary, .ds-breadcrumbs a, .ds-pagination a,
+  .ds-card a, .ds-alert a, .ds-details a, .ds-toast a, .ds-popover a,
+  .ds-term, .ds-carousel, .ds-section-nav a, pre.ds-code--scroll
+):is(:focus-visible, .is-focus) {
   outline: var(--ds-focus-width) solid var(--ds-ring);
   outline-offset: var(--ds-focus-offset);
+}
+
+::selection {
+  background: var(--ds-foreground);
+  color: var(--ds-background);
 }
 
 .ds-toast button:focus-visible {
@@ -739,12 +1042,23 @@ pre.ds-code {
 }
 
 @media (forced-colors: active) {
+  :where(
+    .ds-button, .ds-input, .ds-textarea, .ds-select, .ds-scroll,
+    .ds-checkbox input, .ds-radio input, .ds-switch input, .ds-slider input,
+    .ds-toast button, .ds-tabs [tabindex], .ds-tabs [role="tab"],
+    .ds-details summary, .ds-breadcrumbs a, .ds-pagination a,
+    .ds-card a, .ds-alert a, .ds-details a, .ds-toast a, .ds-popover a,
+    .ds-term, .ds-carousel, .ds-section-nav a, pre.ds-code--scroll
+  ):is(:focus-visible, .is-focus) {
+    outline-color: Highlight;
+  }
   .ds-toast button:focus-visible {
     outline-color: Highlight;
   }
   .ds-badge,
   .ds-skeleton,
   .ds-dot,
+  .ds-progress,
   .ds-switch input::before {
     border: 1px solid CanvasText;
   }
@@ -768,17 +1082,59 @@ pre.ds-code {
       background-color var(--ds-duration-fast) var(--ds-ease-out);
   }
 
-  .ds-button,
+  /* El cambio de tema es el gesto firma: toda superficie con fondo, tinta o borde
+     cruza en 250 ms con la curva del sistema, sin saltos. */
+  body.ds-starter,
   .ds-input,
   .ds-textarea,
   .ds-select,
   .ds-badge,
   .ds-alert,
-  .ds-card {
+  .ds-card,
+  .ds-details,
+  .ds-details summary,
+  .ds-dialog,
+  .ds-dialog::backdrop,
+  .ds-popover,
+  .ds-toast,
+  .ds-tabs [role="tab"],
+  .ds-breadcrumbs a,
+  .ds-breadcrumbs [aria-current="page"],
+  .ds-pagination a,
+  .ds-pagination [aria-current="page"],
+  .ds-progress,
+  .ds-table,
+  .ds-table th,
+  .ds-table td,
+  .ds-empty,
+  .ds-skeleton,
+  .ds-code,
+  .ds-kbd,
+  .ds-dot,
+  .ds-error {
+    transition:
+      background-color var(--ds-duration-base) var(--ds-ease-out),
+      color var(--ds-duration-base) var(--ds-ease-out),
+      border-color var(--ds-duration-base) var(--ds-ease-out),
+      box-shadow var(--ds-duration-base) var(--ds-ease-out);
+  }
+
+  .ds-button {
+    transition-property: background-color, color, border-color, box-shadow, transform, filter;
+    transition-duration:
+      var(--ds-duration-base), var(--ds-duration-base), var(--ds-duration-base),
+      var(--ds-duration-base), var(--ds-duration-fast), var(--ds-duration-base);
+    transition-timing-function: var(--ds-ease-out);
+  }
+
+  .ds-switch input {
     transition:
       background-color var(--ds-duration-fast) var(--ds-ease-out),
-      color var(--ds-duration-fast) var(--ds-ease-out),
       border-color var(--ds-duration-fast) var(--ds-ease-out);
+  }
+
+  .ds-progress:indeterminate {
+    animation: ds-progress-sweep 1400ms var(--ds-ease-out) infinite;
   }
 }
 

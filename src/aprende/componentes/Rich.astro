@@ -23,7 +23,7 @@ const segmentos = segmentar(t, excluir);
     s.tipo === 'texto' ? (
       s.texto
     ) : (
-      <a class="term" href={`${glosario}#${s.slug}`} aria-describedby={`def-${s.slug}`}>
+      <a class="ds-term" href={`${glosario}#${s.slug}`} aria-describedby={`def-${s.slug}`}>
         {s.texto}
       </a>
     )

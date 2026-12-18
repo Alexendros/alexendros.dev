@@ -1,4 +1,4 @@
-/* Capa de personalización del portal sobre VisualManual 2.0.1 (issue #253).
+/* Capa de personalización del portal sobre VisualManual 2.2.0 (issue #253).
    Importada en Layout.astro después de global.css: mismos selectores, gana el
    último. No edita `src/styles/vendor/visualmanual/` (bytes verificados); se
    limita a reasignar los tokens --ds-* a los del sitio. Todos los colores son
