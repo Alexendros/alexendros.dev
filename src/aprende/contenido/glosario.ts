@@ -616,7 +616,7 @@ export const GLOSARIO: readonly EntradaGlosario[] = [
   {
     claves: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     def: 'Métodos HTTP, los verbos de una petición: GET lee, POST crea, PUT y PATCH modifican y DELETE borra.',
-    fuente: 'https://en.wikipedia.org/wiki/HTTP#Request_methods'
+    fuente: 'https://en.wikipedia.org/wiki/HTTP#Method'
   },
   {
     claves: ['PR', 'pull request'],
