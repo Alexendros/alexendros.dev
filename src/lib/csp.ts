@@ -24,11 +24,23 @@ export function inlineStyleHashes(): string[] {
   return [sha256Csp(LAYER_ORDER_STYLE)];
 }
 
+export interface CspDirectiveOptions {
+  /**
+   * Política candidata: sin orígenes de terceros. En producción Vercel Analytics
+   * y Speed Insights se sirven y envían desde el propio origen (`/_vercel/...`);
+   * la candidata va en Report-Only para confirmarlo antes de retirarlos de la
+   * política efectiva.
+   */
+  candidate?: boolean;
+}
+
 /** Allowlists mínimas: self + Vercel Analytics / Speed Insights. */
-export function buildCspDirectives(): CspDirectiveMap {
-  const scriptExtra = cspOrigins('scriptSrc');
-  const connectExtra = cspOrigins('connectSrc');
-  const imgExtra = cspOrigins('imgSrc');
+export function buildCspDirectives(opts: CspDirectiveOptions = {}): CspDirectiveMap {
+  const pick = (field: 'scriptSrc' | 'connectSrc' | 'imgSrc') =>
+    opts.candidate ? [] : cspOrigins(field);
+  const scriptExtra = pick('scriptSrc');
+  const connectExtra = pick('connectSrc');
+  const imgExtra = pick('imgSrc');
   return {
     'default-src': ["'self'"],
     'script-src': ["'self'", ...scriptExtra],
@@ -49,14 +61,16 @@ export const CSP_DIRECTIVES: CspDirectiveMap = buildCspDirectives();
 /** @deprecated Prefer inlineScriptHashes(). */
 export const INLINE_SCRIPT_HASHES: string[] = [];
 
-export interface BuildCspOptions {
+export interface BuildCspOptions extends CspDirectiveOptions {
   withHashes?: boolean;
   reportUri?: string;
 }
 
 /** Construye la cadena CSP endurecida a partir del SSOT. */
 export function buildCsp(opts: BuildCspOptions = {}): string {
-  const d: CspDirectiveMap = JSON.parse(JSON.stringify(buildCspDirectives())) as CspDirectiveMap;
+  const d: CspDirectiveMap = JSON.parse(
+    JSON.stringify(buildCspDirectives({ candidate: opts.candidate }))
+  ) as CspDirectiveMap;
   if (opts.withHashes) {
     d['script-src'].push(...inlineScriptHashes());
     d['style-src'].push(...inlineStyleHashes());

@@ -56,6 +56,7 @@ describe('recordCspViolation', () => {
     expect(crossed).toEqual({ count: CSP_SIGNAL_ALERT_THRESHOLD, alerted: true });
     expect(sendAlert).toHaveBeenCalledOnce();
     expect(sendAlert).toHaveBeenCalledWith({
+      disposition: 'desconocida',
       directive: 'script-src',
       origin: 'https://evil.example',
       count: CSP_SIGNAL_ALERT_THRESHOLD
@@ -64,6 +65,28 @@ describe('recordCspViolation', () => {
     const again = await recordCspViolation(summary, { store, sendAlert });
     expect(again?.alerted).toBe(false);
     expect(sendAlert).toHaveBeenCalledOnce();
+  });
+
+  it('cuenta por separado los bloqueos de la efectiva y los de la candidata', async () => {
+    const store = memoryStore();
+    const sendAlert = vi.fn(async () => undefined);
+    const base = { 'violated-directive': 'connect-src', 'blocked-uri': 'https://x.example/a' };
+    const enforce = await recordCspViolation(
+      { ...base, disposition: 'enforce' },
+      { store, sendAlert }
+    );
+    const report = await recordCspViolation(
+      { ...base, disposition: 'report' },
+      { store, sendAlert }
+    );
+    expect(enforce?.count).toBe(1);
+    expect(report?.count).toBe(1);
+    expect(
+      store.counters.has(signalCounterKey('connect-src', 'https://x.example', 'enforce'))
+    ).toBe(true);
+    expect(store.counters.has(signalCounterKey('connect-src', 'https://x.example', 'report'))).toBe(
+      true
+    );
   });
 
   it('desborda a overflow cuando hay más de 50 claves', async () => {
@@ -98,6 +121,7 @@ describe('recordCspViolation', () => {
     );
     expect(store.counters.size).toBe(CSP_SIGNAL_MAX_KEYS + 1);
     expect(sendAlert).toHaveBeenCalledExactlyOnceWith({
+      disposition: 'agrupado',
       directive: 'overflow',
       origin: 'agrupado',
       count: CSP_SIGNAL_ALERT_THRESHOLD

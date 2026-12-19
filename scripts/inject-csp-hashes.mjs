@@ -13,8 +13,10 @@ const REPORTING_ENDPOINTS = `csp-endpoint="${CSP_REPORT_URI}"`;
 function main() {
   const vercelPath = join(root, 'vercel.json');
   const data = JSON.parse(readFileSync(vercelPath, 'utf8'));
-  const enforce = buildCsp({ withHashes: true });
-  const reportOnly = buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI });
+  // La efectiva también reporta: sus bloqueos son los que rompen la página.
+  const enforce = buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI });
+  // Report-Only observa la candidata (sin orígenes de terceros).
+  const reportOnly = buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI, candidate: true });
 
   let updated = 0;
   let reportingFound = false;

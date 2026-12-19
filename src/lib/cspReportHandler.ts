@@ -1,5 +1,5 @@
 import { readBodyWithLimit } from './readBodyWithLimit';
-/** Colector CSP Report-Only: límite de cuerpo y logging acotado (OWASP A09). */
+/** Colector CSP (efectiva y Report-Only): límite de cuerpo y logging acotado (OWASP A09). */
 
 import { CSP_REPORT_ANON_IP, type CspSignalDeps, recordCspViolation } from './cspSignals';
 
@@ -44,6 +44,11 @@ function reportOrigin(value: unknown): string | undefined {
   }
 }
 
+/** `enforce` (bloqueado) o `report` (solo observado); cualquier otro valor se descarta. */
+function reportDisposition(value: unknown): 'enforce' | 'report' | undefined {
+  return value === 'enforce' || value === 'report' ? value : undefined;
+}
+
 /** Extrae solo campos seguros del informe CSP (legacy o Reporting API). */
 export function summarizeCspReport(report: unknown): Record<string, string> | null {
   if (!report || typeof report !== 'object') return null;
@@ -62,7 +67,10 @@ export function summarizeCspReport(report: unknown): Record<string, string> | nu
     if (violated) out['violated-directive'] = violated;
     if (blocked) out['blocked-uri'] = blocked;
     if (document) out['document-uri'] = document;
-    return Object.keys(out).length > 0 ? out : null;
+    if (Object.keys(out).length === 0) return null;
+    const disposition = reportDisposition(legacy.disposition);
+    if (disposition) out.disposition = disposition;
+    return out;
   }
 
   // Reporting API: { type, body: { effectiveDirective|violatedDirective, blockedURL, documentURL } }
@@ -78,7 +86,10 @@ export function summarizeCspReport(report: unknown): Record<string, string> | nu
     if (violated) out['violated-directive'] = violated;
     if (blocked) out['blocked-uri'] = blocked;
     if (document) out['document-uri'] = document;
-    return Object.keys(out).length > 0 ? out : null;
+    if (Object.keys(out).length === 0) return null;
+    const disposition = reportDisposition(body.disposition);
+    if (disposition) out.disposition = disposition;
+    return out;
   }
 
   return null;

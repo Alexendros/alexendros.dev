@@ -24,6 +24,34 @@ describe('summarizeCspReport', () => {
       'document-uri': 'https://alexendros.dev'
     });
   });
+
+  it('conserva la disposición válida y descarta otros valores', () => {
+    expect(
+      summarizeCspReport({
+        type: 'csp-violation',
+        body: {
+          effectiveDirective: 'connect-src',
+          blockedURL: 'https://x.example/v',
+          disposition: 'report'
+        }
+      })
+    ).toEqual({
+      'violated-directive': 'connect-src',
+      'blocked-uri': 'https://x.example',
+      disposition: 'report'
+    });
+    expect(
+      summarizeCspReport({
+        'csp-report': { 'violated-directive': 'script-src', disposition: 'enforce' }
+      })
+    ).toEqual({ 'violated-directive': 'script-src', disposition: 'enforce' });
+    expect(
+      summarizeCspReport({
+        'csp-report': { 'violated-directive': 'script-src', disposition: '<x>' }
+      })
+    ).toEqual({ 'violated-directive': 'script-src' });
+    expect(summarizeCspReport({ 'csp-report': { disposition: 'enforce' } })).toBeNull();
+  });
 });
 
 describe('handleCspReportPost', () => {

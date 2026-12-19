@@ -12,6 +12,8 @@ export type CspSignalSummary = {
   'violated-directive'?: string;
   'blocked-uri'?: string;
   'document-uri'?: string;
+  /** `enforce` = bloqueado por la política efectiva; `report` = candidata Report-Only. */
+  disposition?: string;
 };
 
 export type CspSignalStore = {
@@ -64,6 +66,8 @@ export function createRedisCspSignalStore(
 }
 
 export type CspSignalAlert = {
+  /** `enforce`, `report` o `desconocida` si el navegador no la envía. */
+  disposition: string;
   directive: string;
   origin: string;
   count: number;
@@ -93,8 +97,17 @@ export function blockedOrigin(blockedUri: string | undefined): string {
   }
 }
 
-export function signalCounterKey(directive: string, origin: string): string {
-  return `${CSP_SIGNAL_PREFIX}:v:${sanitizeSegment(directive)}:${sanitizeSegment(origin)}`;
+/** Disposición normalizada: los bloqueos reales y la candidata cuentan por separado. */
+export function signalDisposition(value: string | undefined): string {
+  return value === 'enforce' || value === 'report' ? value : 'desconocida';
+}
+
+export function signalCounterKey(
+  directive: string,
+  origin: string,
+  disposition = 'desconocida'
+): string {
+  return `${CSP_SIGNAL_PREFIX}:v:${sanitizeSegment(disposition)}:${sanitizeSegment(directive)}:${sanitizeSegment(origin)}`;
 }
 
 /**
@@ -108,12 +121,16 @@ export async function recordCspViolation(
   const directive = summary['violated-directive']?.trim();
   if (!directive) return null;
   const origin = blockedOrigin(summary['blocked-uri']);
+  const disposition = signalDisposition(summary.disposition);
 
   try {
-    const { count, overflow } = await deps.store.increment(signalCounterKey(directive, origin));
+    const { count, overflow } = await deps.store.increment(
+      signalCounterKey(directive, origin, disposition)
+    );
     if (count !== CSP_SIGNAL_ALERT_THRESHOLD) return { count, alerted: false };
 
     await deps.sendAlert({
+      disposition: overflow ? 'agrupado' : disposition,
       directive: overflow ? 'overflow' : directive,
       origin: overflow ? 'agrupado' : origin,
       count

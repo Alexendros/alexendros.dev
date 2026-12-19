@@ -126,10 +126,11 @@ La revisión del 26 de noviembre verificó el código y las pruebas locales. La 
 
 ### Colector CSP (`/api/csp-report`)
 
-| STRIDE                     | Amenaza                     | Mitigación actual                         | Gap             |
-| -------------------------- | --------------------------- | ----------------------------------------- | --------------- |
-| **D**enial of Service      | Cuerpo enorme / flood       | Tope 16 KiB; sin log del cuerpo oversized | ✅ (2026-11-17) |
-| **I**nformation Disclosure | Log de informes de terceros | Solo `console.warn` acotado               | Residual bajo   |
+| STRIDE                     | Amenaza                     | Mitigación actual                                                              | Gap             |
+| -------------------------- | --------------------------- | ------------------------------------------------------------------------------ | --------------- |
+| **D**enial of Service      | Cuerpo enorme / flood       | Tope 16 KiB; sin log del cuerpo oversized                                      | ✅ (2026-11-17) |
+| **I**nformation Disclosure | Log de informes de terceros | Solo `console.warn` acotado                                                    | Residual bajo   |
+| **R**epudiation            | Bloqueos reales sin rastro  | La CSP efectiva también reporta; contadores separados por `disposition` (0047) | ✅ (2026-12-19) |
 
 ---
 

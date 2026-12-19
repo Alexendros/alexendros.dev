@@ -32,10 +32,22 @@ describe('buildCsp', () => {
     };
     const globalHeaders = config.headers?.find((h) => h.source === '/(.*)')?.headers ?? [];
     const byKey = Object.fromEntries(globalHeaders.map((h) => [h.key.toLowerCase(), h.value]));
-    expect(byKey['content-security-policy']).toBe(buildCsp({ withHashes: true }));
-    expect(byKey['content-security-policy-report-only']).toBe(
+    expect(byKey['content-security-policy']).toBe(
       buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI })
     );
+    expect(byKey['content-security-policy-report-only']).toBe(
+      buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI, candidate: true })
+    );
     expect(byKey['reporting-endpoints']).toBe(`csp-endpoint="${CSP_REPORT_URI}"`);
+  });
+
+  it('la candidata conserva las directivas y retira solo los orígenes de terceros', () => {
+    const efectiva = buildCsp({ withHashes: true });
+    const candidata = buildCsp({ withHashes: true, candidate: true });
+    expect(efectiva).toContain('https://va.vercel-scripts.com');
+    expect(candidata).not.toMatch(/https:\/\//);
+    const directivas = (p: string) => p.split('; ').map((d) => d.split(' ')[0]);
+    expect(directivas(candidata)).toEqual(directivas(efectiva));
+    expect(candidata).toContain("connect-src 'self';");
   });
 });
