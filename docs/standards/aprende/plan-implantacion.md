@@ -210,3 +210,9 @@ src/aprende/
 | Presupuesto de JS del portal                 | La decisión 0044 limita la excepción a `/aprende` y a 8 KB gzip, con medición en el build             |
 | Eventos personalizados no incluidos en Hobby | Lanzar con páginas vistas; los eventos son mejora                                                     |
 | Ejemplos obsoletos (CLIs de IA, versiones)   | Lint en CI y revisión trimestral fechada                                                              |
+
+## VisualManual 2.3.0: anterior y siguiente (2026-12-19)
+
+- [x] La navegación entre temas de `/aprende` pasa a la pieza `ds-prevnext` (beta, añadida en la versión 2.3.0); `aprende.css` solo conserva el hueco de sección.
+- [x] Copia vendida 2.2.0 → 2.3.0 con `manifest.json` y `check:visualmanual` fijado.
+- [ ] Tras publicar `v2.3.0`, repetir `node scripts/verify-production-release.mjs v2.3.0` en visualmanual y confirmar paridad con el CDN.
