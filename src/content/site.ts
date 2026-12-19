@@ -19,7 +19,9 @@ export const site = {
   ],
   footerExtraNav: [
     { label: 'Experiencia', href: '/experiencia/' },
-    { label: 'Contacto', href: '/contacto/?motivo=propuestaComercial' }
+    { label: 'Contacto', href: '/contacto/?motivo=propuestaComercial' },
+    // Ruta formativa en su propio subdominio (src/aprende, decisión 0045).
+    { label: 'Aprende informática', href: 'https://aprende.alexendros.dev/' }
   ],
   social: {
     github: 'https://github.com/alexendros',

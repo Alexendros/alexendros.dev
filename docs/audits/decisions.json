@@ -631,6 +631,51 @@
       "context": "T7 retiró informe-comercial, cumplimiento-normativo y ciberseguridad (301 a /servicios/) sin registrar decisión, y AGENTS/README seguían citando cuatro fichas.",
       "decision": "Mantener la retirada; fijar los nombres de las tres vías en src/content/oferta.ts como fuente única y reflejarlo en README y AGENTS.md. portal-inicio sigue sin ficha (0019).",
       "consequences": "El catálogo promocional usa los nombres canónicos; un test de coherencia impide divergencias. La comprobación DIS-05 de /servicios/ sigue detectando duplicación de contenido y excluye solo esos tres nombres, que ahora se comparten a propósito. No hay cambios de URL ni de redirecciones."
+    },
+    {
+      "id": "0043",
+      "sequence": 43,
+      "timestamp": "2026-12-16T03:30:00Z",
+      "active": true,
+      "title": "Aspecto visual de /aprende sobre la capa propia de VisualManual",
+      "summary": "La ruta formativa usa el Layout, la paleta, las tipografías y las clases ds- del portal; no carga tokens ni fuentes de VisualManual por separado.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "El artefacto original de «Fundamentos de informática digital» usaba VisualManual con Geist. Mientras se preparaba la migración, el portal adoptó VisualManual 2.0.1 como copia vendida con su capa de personalización (#269–#276).",
+      "decision": "/aprende reutiliza Layout.astro, PageHead y los componentes ds- ya personalizados. Su hoja propia (src/aprende/aprende.css) solo usa tokens del sitio y --ds-*, sin capa y sin !important.",
+      "consequences": "Una sola marca, una carga de fuentes y un aviso de consentimiento. check:contrast, check:classes y lint:css cubren /aprende sin excepciones. El aspecto deja de ser idéntico al del artefacto."
+    },
+    {
+      "id": "0044",
+      "sequence": 44,
+      "timestamp": "2026-12-16T03:31:00Z",
+      "active": true,
+      "title": "Presupuesto de JavaScript propio de /aprende",
+      "summary": "Las páginas de /aprende pueden cargar hasta 8 KB gzip de JavaScript propio, además del chunk común del Layout; el resto del portal mantiene ~2 KB.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "La ruta formativa necesita definiciones emergentes, copiar código, filtros, selector, repaso, carrusel, búsqueda del glosario y progreso opcional, por encima del límite de interacción del portal.",
+      "decision": "Un único módulo src/aprende/scripts/aprende.ts cargado solo desde AprendeLayout.astro, sin innerHTML ni dependencias nuevas, con todo el contenido legible sin JavaScript. Medida al implantarlo: ~3,2 KB gzip.",
+      "consequences": "La excepción no se extiende a otras rutas. Cada cambio del módulo debe mantener el contenido usable sin JavaScript y el total por debajo de 8 KB gzip."
+    },
+    {
+      "id": "0045",
+      "sequence": 45,
+      "timestamp": "2026-12-16T03:32:00Z",
+      "active": true,
+      "title": "Subdominio aprende.alexendros.dev, licencia y medición de la ruta formativa",
+      "summary": "La ruta formativa se sirve en aprende.alexendros.dev desde este repositorio y proyecto Vercel, con textos CC BY-SA 4.0, código MIT y medición solo tras consentimiento.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Plan de implantación en docs/standards/aprende/plan-implantacion.md. El DNS de alexendros.dev está en Hostinger y el precedente designsystem.alexendros.dev usa rewrites de vercel.json limitados a la raíz.",
+      "decision": "Las páginas se construyen en /aprende/ con enlaces internos relativos. scripts/aprende-host-routes.mjs inserta en .vercel/output/config.json rutas por host antes de la fase filesystem: subdominio a /aprende/, recursos compartidos sin tocar, resto al apex con 308, y alexendros.dev/aprende/ al subdominio con 308. Sitemap y robots propios; el sitemap del apex excluye /aprende. Licencias: textos CC BY-SA 4.0 y fragmentos de código MIT, solo en /aprende. Medición: el mismo CMP y Vercel Analytics tras consentimiento, con eventos aprende_repaso_completado, aprende_selector_resuelto y aprende_glosario_busqueda (sin texto buscado). Progreso del repaso en localStorage (aprende_progreso) solo si la persona lo activa.",
+      "consequences": "Requiere el CNAME aprende en Hostinger y añadir el dominio al proyecto Vercel. El consentimiento del subdominio es independiente del apex. Privacidad, cookies y accesibilidad mencionan el subdominio. Las menciones legales orientativas del contenido requieren revisión de Ops Jurídico antes de abrir el dominio."
     }
   ]
 }

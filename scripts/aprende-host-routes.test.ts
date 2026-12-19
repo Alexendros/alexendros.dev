@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { HOST_APEX, HOST_APRENDE, insertarRutas, rutasAprende } from './aprende-host-routes.mjs';
+
+type Ruta = {
+  src?: string;
+  dest?: string;
+  status?: number;
+  handle?: string;
+  has?: { type: string; value: string }[];
+  headers?: Record<string, string>;
+};
+
+const paginas = ['', '1-programa/', '3-servicio/', 'glosario/'];
+const rutas: Ruta[] = rutasAprende(paginas, ['robots.txt', 'sitemap.xml']);
+
+/** Simula la primera ruta de host que coincide con una petición. */
+function resolver(host: string, path: string) {
+  for (const r of rutas) {
+    if (!r.has?.some((h) => h.value === host)) continue;
+    const m = path.match(new RegExp(r.src!));
+    if (!m) continue;
+    const sub = (s: string) => s.replace(/\$(\d)/g, (_, n) => m[Number(n)] ?? '');
+    return r.status ? { status: r.status, location: sub(r.headers!.Location) } : { dest: r.dest };
+  }
+  return null;
+}
+
+describe('aprende-host-routes', () => {
+  it('sirve las páginas de /aprende en la raíz del subdominio', () => {
+    expect(resolver(HOST_APRENDE, '/')).toEqual({ dest: '/aprende/index.html' });
+    expect(resolver(HOST_APRENDE, '/3-servicio/')).toEqual({
+      dest: '/aprende/3-servicio/index.html'
+    });
+    expect(resolver(HOST_APRENDE, '/glosario/')).toEqual({ dest: '/aprende/glosario/index.html' });
+    expect(resolver(HOST_APRENDE, '/robots.txt')).toEqual({ dest: '/aprende/robots.txt' });
+    expect(resolver(HOST_APRENDE, '/sitemap.xml')).toEqual({ dest: '/aprende/sitemap.xml' });
+  });
+
+  it('deja pasar los recursos compartidos', () => {
+    for (const p of [
+      '/_astro/a.js',
+      '/_vercel/insights/script.js',
+      '/api/csp-report/',
+      '/og/default.png',
+      '/favicon.svg'
+    ]) {
+      expect(resolver(HOST_APRENDE, p), p).toBeNull();
+    }
+  });
+
+  it('manda al apex las rutas del portal pedidas en el subdominio', () => {
+    expect(resolver(HOST_APRENDE, '/servicios/')).toEqual({
+      status: 308,
+      location: `https://${HOST_APEX}/servicios/`
+    });
+  });
+
+  it('redirige /aprende del apex al subdominio', () => {
+    expect(resolver(HOST_APEX, '/aprende/')).toEqual({
+      status: 308,
+      location: `https://${HOST_APRENDE}/`
+    });
+    expect(resolver(HOST_APEX, '/aprende/3-servicio/')).toEqual({
+      status: 308,
+      location: `https://${HOST_APRENDE}/3-servicio/`
+    });
+    expect(resolver(HOST_APEX, '/servicios/')).toBeNull();
+  });
+
+  it('inserta antes de filesystem, sin claves internas y de forma idempotente', () => {
+    const base = {
+      version: 3,
+      routes: [{ src: '^/x$' }, { handle: 'filesystem' }, { src: '^/.*$' }]
+    };
+    const una = insertarRutas(base, rutas);
+    const dos = insertarRutas(una, rutas);
+    const fs = una.routes.findIndex((r: Ruta) => r.handle === 'filesystem');
+    expect(fs).toBe(1 + rutas.length);
+    expect(JSON.stringify(una)).not.toContain('aprende-host":');
+    expect(dos).toEqual(una);
+  });
+});

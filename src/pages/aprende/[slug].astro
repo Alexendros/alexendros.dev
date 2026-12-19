@@ -1,0 +1,199 @@
+---
+import PageHead from '../../components/PageHead.astro';
+import AprendeLayout from '../../aprende/componentes/AprendeLayout.astro';
+import Bloque from '../../aprende/componentes/Bloque.astro';
+import Definiciones from '../../aprende/componentes/Definiciones.astro';
+import Repaso from '../../aprende/componentes/Repaso.astro';
+import Rich from '../../aprende/componentes/Rich.astro';
+import { TEMAS } from '../../aprende/contenido';
+import { PREGUNTAS, RETOS } from '../../aprende/contenido/repaso';
+import { terminosUsados, textosDe, tokensUsados } from '../../aprende/marcado';
+import { canonica, ETIQUETA_CAPA, rel } from '../../aprende/ruta';
+import { minutosLectura, minutosPractica } from '../../aprende/tiempos';
+
+export function getStaticPaths() {
+  return TEMAS.map((e, i) => ({ params: { slug: e.slug }, props: { i } }));
+}
+
+const { i } = Astro.props as { i: number };
+const entrada = TEMAS[i];
+const { tema, num } = entrada;
+const pagina = `${entrada.slug}/`;
+const glosario = rel(pagina, 'glosario/');
+const anterior = TEMAS[i - 1];
+const siguiente = TEMAS[i + 1];
+const preguntas = PREGUNTAS[num] ?? [];
+const reto = RETOS[num];
+
+const codigos = tema.secs.flatMap((s) =>
+  s.b.flatMap((b) =>
+    b.k === 'code'
+      ? [b.t]
+      : b.k === 'ej'
+        ? b.items.map((x) => x.c)
+        : b.k === 'anat'
+          ? b.lines.map(([c]) => c)
+          : []
+  )
+);
+const terminos = terminosUsados(textosDe([tema, preguntas, reto]));
+const tokens = tokensUsados(codigos);
+const lectura = minutosLectura(tema);
+const practica = minutosPractica(tema);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: `${entrada.titulo}: tema ${num} de Fundamentos de informática digital`,
+    description: tema.lead,
+    url: canonica(pagina),
+    inLanguage: 'es',
+    learningResourceType: 'Tema',
+    educationalLevel: 'Inicial',
+    timeRequired: `PT${lectura + practica}M`,
+    teaches: tema.obj,
+    isPartOf: { '@type': 'Course', name: 'Fundamentos de informática digital', url: canonica('') },
+    license: 'https://creativecommons.org/licenses/by-sa/4.0/'
+  }
+];
+---
+
+<AprendeLayout pagina={pagina} migas={[[entrada.titulo, pagina]]} jsonLd={jsonLd}>
+  <article class="page-shell tema" data-tema={num}>
+    <PageHead
+      kicker={`Tema ${num} de ${TEMAS.length} · ${ETIQUETA_CAPA[entrada.capa]}`}
+      title={tema.h1}
+    >
+      <div slot="description" class="tema-intro">
+        <p class="tema-lead"><Rich t={tema.lead} glosario={glosario} /></p>
+        <p class="tema-meta text-muted">
+          Lectura ≈ {lectura} min · Práctica ≈ {practica} min · {tema.secs.length} secciones
+        </p>
+      </div>
+    </PageHead>
+
+    <div class="tema-apertura">
+      <div class="ds-card pregunta-guia">
+        <p class="eyebrow">Pregunta guía</p>
+        <p class="pregunta-guia-texto">{entrada.pregunta}</p>
+      </div>
+      <section class="ds-card objetivos" aria-labelledby="objetivos-titulo">
+        <h2 id="objetivos-titulo" class="aprende-h2-s">Al terminar este tema sabrás</h2>
+        <ul>
+          {
+            tema.obj.map((o) => (
+              <li>
+                <Rich t={o} glosario={glosario} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <nav class="subnav" aria-label="Secciones del tema" data-subnav>
+      <ol>
+        {
+          tema.secs.map((s, n) => (
+            <li>
+              <a href={`#${s.id}`}>
+                <span class="tnum">{String(n + 1).padStart(2, '0')}</span> {s.nav}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="#repaso">Repaso</a></li>
+      </ol>
+    </nav>
+
+    {
+      tema.secs.map((s, n) => (
+        <section id={s.id} class="seccion scroll-mt-nav" aria-labelledby={`h-${s.id}`}>
+          <h2 id={`h-${s.id}`} class="seccion-titulo">
+            <span class="seccion-num tnum" aria-hidden="true">
+              {String(n + 1).padStart(2, '0')}
+            </span>
+            {s.t}
+          </h2>
+          <p class="seccion-intro text-muted">
+            <Rich t={s.s} glosario={glosario} />
+          </p>
+          {s.b.map((b) => (
+            <Bloque b={b} glosario={glosario} />
+          ))}
+          {s.regla && (
+            <p class="ds-alert aviso">
+              <strong>Regla práctica:</strong> <Rich t={s.regla} glosario={glosario} />
+            </p>
+          )}
+        </section>
+      ))
+    }
+
+    <section id="resumen" class="seccion scroll-mt-nav" aria-labelledby="h-resumen">
+      <h2 id="h-resumen" class="seccion-titulo">En resumen</h2>
+      <ul class="resumen">
+        {
+          tema.res.map((r) => (
+            <li>
+              <Rich t={r} glosario={glosario} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="repaso" class="seccion scroll-mt-nav" aria-labelledby="h-repaso">
+      <h2 id="h-repaso" class="seccion-titulo">Comprueba lo aprendido</h2>
+      <Repaso num={num} preguntas={preguntas} glosario={glosario} />
+    </section>
+
+    {
+      reto && (
+        <section id="reto" class="seccion scroll-mt-nav" aria-labelledby="h-reto">
+          <h2 id="h-reto" class="seccion-titulo">
+            Ponlo en práctica
+          </h2>
+          <p class="ds-card reto">
+            <Rich t={reto} glosario={glosario} />
+          </p>
+        </section>
+      )
+    }
+
+    <nav class="prevnext" aria-label="Temas anterior y siguiente">
+      {
+        anterior ? (
+          <a class="ds-card prevnext-enlace" href={rel(pagina, `${anterior.slug}/`)} rel="prev">
+            <span class="text-muted">Anterior · tema {anterior.num}</span>
+            <strong>{anterior.titulo}</strong>
+          </a>
+        ) : (
+          <a class="ds-card prevnext-enlace" href={rel(pagina, '')}>
+            <span class="text-muted">Volver a</span>
+            <strong>La ruta de aprendizaje</strong>
+          </a>
+        )
+      }
+      {
+        siguiente ? (
+          <a
+            class="ds-card prevnext-enlace prevnext-siguiente"
+            href={rel(pagina, `${siguiente.slug}/`)}
+            rel="next"
+          >
+            <span class="text-muted">Siguiente · tema {siguiente.num}</span>
+            <strong>{siguiente.titulo}</strong>
+          </a>
+        ) : (
+          <a class="ds-card prevnext-enlace prevnext-siguiente" href={glosario}>
+            <span class="text-muted">Para repasar</span>
+            <strong>El glosario completo</strong>
+          </a>
+        )
+      }
+    </nav>
+    <Definiciones terminos={terminos} tokens={tokens} />
+  </article>
+</AprendeLayout>

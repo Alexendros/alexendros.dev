@@ -1,0 +1,171 @@
+---
+import Rich from './Rich.astro';
+import Codigo from './Codigo.astro';
+import Selector from './Selector.astro';
+import type { Bloque } from '../tipos';
+
+interface Props {
+  b: Bloque;
+  glosario: string;
+}
+const { b, glosario } = Astro.props;
+const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
+---
+
+{
+  b.k === 'cards' && (
+    <dl class:list={['tarjetas', b.num && 'tarjetas-num']}>
+      {b.items.map(([t, d], i) => (
+        <div class="ds-card tarjeta">
+          <dt>
+            {b.num && (
+              <span class="tarjeta-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            )}
+            <Rich t={t} glosario={glosario} />
+          </dt>
+          <dd>
+            <Rich t={d} glosario={glosario} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+{
+  b.k === 'tabla' && (
+    <div class="tabla" data-tabla>
+      {b.filtro && (
+        <label class="ds-field tabla-filtro js-only">
+          <span>Filtrar filas</span>
+          <input class="ds-input" type="search" data-filtro autocomplete="off" />
+        </label>
+      )}
+      <div class="ds-scroll" tabindex="0" role="region" aria-label={`Tabla: ${b.h.join(', ')}`}>
+        <table class="ds-table">
+          <thead>
+            <tr>
+              {b.h.map((h) => (
+                <th scope="col">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {b.rows.map((r) => (
+              <tr>
+                {r.map((c, i) =>
+                  i === 0 ? (
+                    <th scope="row">
+                      <Rich t={c} glosario={glosario} />
+                    </th>
+                  ) : (
+                    <td>
+                      <Rich t={c} glosario={glosario} />
+                    </td>
+                  )
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {b.filtro && (
+        <p class="tabla-vacia" data-vacia hidden>
+          Ninguna fila coincide.
+        </p>
+      )}
+    </div>
+  )
+}
+{
+  b.k === 'anat' && (
+    <figure class="codigo anat">
+      <figcaption>
+        <span>{b.nota}</span>
+        <button
+          class="ds-button ds-button--outline ds-button--sm js-only"
+          type="button"
+          data-copiar={textoAnat}
+        >
+          Copiar
+        </button>
+      </figcaption>
+      <ol>
+        {b.lines.map(([c, e]) => (
+          <li>
+            <Codigo class="anat-codigo" c={c || ' '} />
+            {e && (
+              <p class="anat-exp">
+                <Rich t={e} glosario={glosario} />
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  )
+}
+{
+  b.k === 'code' && (
+    <figure class="codigo">
+      <figcaption>
+        <span>{b.nota}</span>
+        <button
+          class="ds-button ds-button--outline ds-button--sm js-only"
+          type="button"
+          data-copiar={b.t}
+        >
+          Copiar
+        </button>
+      </figcaption>
+      <Codigo class="ds-code" c={b.t} />
+    </figure>
+  )
+}
+{
+  b.k === 'ej' && (
+    <div class="ejemplos">
+      {b.items.map((it) => (
+        <details class="ds-details ejemplo">
+          <summary>{it.t}</summary>
+          <p>
+            <Rich t={it.d} glosario={glosario} />
+          </p>
+          <figure class="codigo">
+            <figcaption>
+              <span>Código</span>
+              <button
+                class="ds-button ds-button--outline ds-button--sm js-only"
+                type="button"
+                data-copiar={it.c}
+              >
+                Copiar
+              </button>
+            </figcaption>
+            <Codigo class="ds-code" c={it.c} />
+          </figure>
+        </details>
+      ))}
+    </div>
+  )
+}
+{b.k === 'h3' && <h3 class="bloque-h3">{b.t}</h3>}
+{
+  b.k === 'sub' && (
+    <div class="sub">
+      <h3 class="bloque-h3">{b.t}</h3>
+      <p class="text-muted">
+        <Rich t={b.s} glosario={glosario} />
+      </p>
+    </div>
+  )
+}
+{
+  b.k === 'rule' && (
+    <p class="ds-alert aviso">
+      <Rich t={b.t} glosario={glosario} />
+    </p>
+  )
+}
+{b.k === 'selector' && <Selector />}

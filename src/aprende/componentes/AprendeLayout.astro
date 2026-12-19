@@ -1,0 +1,55 @@
+---
+/**
+ * Envoltorio de las páginas de /aprende sobre el Layout del portal (cabecera,
+ * pie, tema y consentimiento). Fija el canónico en aprende.alexendros.dev y
+ * carga los estilos y el script propios de la ruta.
+ */
+import Layout from '../../layouts/Layout.astro';
+import { SEO_APRENDE } from '../seo';
+import { canonica, ORIGEN_APRENDE, type Pagina } from '../ruta';
+import '../aprende.css';
+
+interface Props {
+  pagina: Pagina;
+  /** Migas de pan después de la ruta: [nombre, página]. */
+  migas?: readonly (readonly [string, Pagina])[];
+  jsonLd?: Record<string, unknown>[];
+}
+const { pagina, migas = [], jsonLd = [] } = Astro.props;
+const seo = SEO_APRENDE[pagina];
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [['Aprende', ''] as const, ...migas].map(([name, p], i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name,
+    item: canonica(p)
+  }))
+};
+---
+
+<Layout
+  title={seo.title}
+  description={seo.description}
+  canonical={canonica(pagina)}
+  ogImage="/og/default.png"
+  ogImageAlt="Fundamentos de informática digital"
+  jsonLd={[breadcrumb, ...jsonLd]}
+>
+  <div class="aprende" data-aprende data-origen={ORIGEN_APRENDE}>
+    <slot />
+    <p class="aprende-licencia">
+      Fundamentos de informática digital · Textos bajo licencia{' '}
+      <a class="link" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license">
+        CC BY-SA 4.0
+      </a>{' '}
+      · Código de ejemplo bajo licencia MIT.
+    </p>
+  </div>
+</Layout>
+
+<script>
+  import { initAprende } from '../scripts/aprende';
+  initAprende();
+</script>
