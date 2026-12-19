@@ -15,16 +15,12 @@
 }
 
 .aprende-h2 {
-  font-family: var(--font-display);
   font-size: var(--step-3);
-  font-weight: 700;
   line-height: var(--leading-tight);
 }
 
 .aprende-h2-s {
-  font-family: var(--font-display);
   font-size: var(--step-1);
-  font-weight: 700;
   line-height: var(--leading-tight);
   margin-block-end: 0.75rem;
 }
@@ -115,12 +111,6 @@
 
 /* ---------- Cabecera de tema ---------- */
 
-.tema-intro {
-  margin-inline: auto;
-  max-width: 48rem;
-  text-align: center;
-}
-
 .tema-lead,
 .ruta-lead {
   margin-block-start: 1rem;
@@ -147,9 +137,7 @@
 
 .pregunta-guia-texto {
   margin-block-start: 0.5rem;
-  font-family: var(--font-display);
   font-size: var(--step-2);
-  font-weight: 700;
   line-height: var(--leading-tight);
 }
 
@@ -168,9 +156,7 @@
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  font-family: var(--font-display);
   font-size: var(--step-3);
-  font-weight: 700;
   line-height: var(--leading-tight);
 }
 
@@ -460,22 +446,8 @@
   flex-direction: column;
   gap: 0.75rem;
   scroll-snap-align: start;
-  border-top: 1px solid var(--border-color);
   min-height: 25rem;
   justify-content: space-between;
-}
-
-.diapositiva[data-capa='cimientos'] {
-  border-top: 4px solid var(--peach);
-}
-
-.diapositiva[data-capa='piezas'] {
-  border-top: 4px solid var(--brand);
-}
-
-.diapositiva[data-capa='puesta-en-marcha'],
-.diapositiva[data-capa='inteligencia'] {
-  border-top: 4px solid var(--fg-muted);
 }
 
 .diapositiva-titulo {
@@ -856,16 +828,6 @@ body.aprende-chrome {
   text-align: start;
   margin-inline: 0;
 }
-
-/* Cifras en tira */
-
-/* Temas: número hueco y píldora de capa */
-
-.diapositiva[data-capa] {
-  border-top: 1px solid var(--border-color);
-}
-
-/* Índice de secciones: tira bajo la cabecera */
 
 /* Anterior y siguiente en plano */
 .aprende .ds-prevnext a {
