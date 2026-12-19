@@ -2,9 +2,14 @@
 useDefault = true
 
 # Histórico: STORAGE_KEY de localStorage en componentes ya retirados.
-# gitleaks escanea el historial completo; estos paths evitan falsos positivos.
-[[allowlists]]
-description = "Clave de localStorage del banner histórico, falso positivo"
+# gitleaks escanea el historial completo; esta lista evita falsos positivos.
+# Se acota a la regla generic-api-key (no global): un allowlist global con
+# regexTarget = "line" no se aplicaba, y así el resto de reglas siguen activas.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Clave de localStorage (STORAGE_KEY) de banners/CTA históricos, falso positivo"
 condition = "AND"
 paths = [
   '''(?:^|/)src/components/LandingBanner\.astro$''',
