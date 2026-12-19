@@ -1,8 +1,9 @@
 ---
 import bodyFontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import displayFontUrl from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import geistFontUrl from '../styles/vendor/visualmanual/fonts/Geist-Variable.woff2?url';
 // VisualManual 2.3.0 (copia vendida, MIT): tokens --ds-* antes de la paleta propia.
-// components.css se incorpora al migrar componentes (issue 254), no antes.
+// vendor-components.css trae components.css (ds-*) en la capa vendor.
 import '../styles/vendor/visualmanual/tokens.css';
 import '../styles/vendor-components.css';
 import '../styles/global.css';
@@ -33,6 +34,8 @@ interface Props {
   publishedTime?: string;
   /** Clase extra del body: /aprende usa `aprende-chrome` para su diseño propio. */
   bodyClass?: string;
+  /** Fuentes a precargar: `portal` (Plus Jakarta Sans + Space Grotesk) o `aprende` (Geist). */
+  fuentes?: 'portal' | 'aprende';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 const {
@@ -45,8 +48,10 @@ const {
   ogType = 'website',
   publishedTime,
   bodyClass,
+  fuentes = 'portal',
   jsonLd
 } = Astro.props;
+const fuentesPrecarga = fuentes === 'aprende' ? [geistFontUrl] : [bodyFontUrl, displayFontUrl];
 const resolvedOgAlt = ogImageAlt ?? title;
 const extraJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const pathname = Astro.url.pathname;
@@ -110,8 +115,11 @@ const graph = {
       del botón deja de ser --brand-fg.
     -->
     <Fragment set:html={`<style>${LAYER_ORDER_STYLE}</style>`} />
-    <link rel="preload" href={bodyFontUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={displayFontUrl} as="font" type="font/woff2" crossorigin />
+    {
+      fuentesPrecarga.map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
     <title>{title}</title>
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
@@ -154,6 +162,7 @@ const graph = {
     }
     <Fragment set:html={`<script>${THEME_INIT_SOURCE}</script>`} />
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+    <slot name="head" />
   </head>
   <body class:list={['antialiased min-h-screen flex flex-col bg-bg text-fg', bodyClass]}>
     <SkipLink />
