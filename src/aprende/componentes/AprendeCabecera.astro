@@ -1,0 +1,58 @@
+---
+/**
+ * Cabecera propia de /aprende (diseño original de la ruta): barra fija con los
+ * temas, el glosario y el cambio de tema. Sustituye a la del portal solo aquí.
+ */
+import Icon from '../../components/ui/Icon.astro';
+import { TEMAS } from '../contenido';
+import { rel, type Pagina } from '../ruta';
+
+interface Props {
+  pagina: Pagina;
+}
+const { pagina } = Astro.props;
+const enlaces = [
+  { etiqueta: 'Ruta', destino: '' },
+  { etiqueta: 'Glosario', destino: 'glosario/' },
+  ...TEMAS.map((t) => ({ etiqueta: `${t.num} · ${t.titulo}`, destino: `${t.slug}/` }))
+];
+---
+
+<header id="site-header" class="aprende-cabecera">
+  <div class="aprende-cabecera-barra">
+    <nav class="aprende-temas" aria-label="Temas">
+      {
+        enlaces.map((e) => (
+          <a
+            class="aprende-tema"
+            href={rel(pagina, e.destino)}
+            aria-current={e.destino === pagina ? 'page' : undefined}
+          >
+            {e.etiqueta}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="aprende-cabecera-acciones">
+      <input
+        type="checkbox"
+        class="hidden"
+        value="alexdark"
+        data-theme-input
+        aria-hidden="true"
+        tabindex="-1"
+      />
+      <a class="aprende-tema" href="https://alexendros.dev/">alexendros.dev</a>
+      <button
+        type="button"
+        class="aprende-tema aprende-tema-icono js-only"
+        data-theme-toggle
+        aria-label="Tema: sistema"
+      >
+        <span data-theme-icon="system"><Icon name="theme-system" /></span>
+        <span data-theme-icon="alexlight" hidden><Icon name="sun" /></span>
+        <span data-theme-icon="alexdark" hidden><Icon name="moon" /></span>
+      </button>
+    </div>
+  </div>
+</header>

@@ -31,6 +31,8 @@ interface Props {
   canonical?: string;
   ogType?: 'website' | 'article';
   publishedTime?: string;
+  /** Clase extra del body: /aprende usa `aprende-chrome` para su diseño propio. */
+  bodyClass?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 const {
@@ -42,6 +44,7 @@ const {
   canonical: canonicalPath,
   ogType = 'website',
   publishedTime,
+  bodyClass,
   jsonLd
 } = Astro.props;
 const resolvedOgAlt = ogImageAlt ?? title;
@@ -152,9 +155,9 @@ const graph = {
     <Fragment set:html={`<script>${THEME_INIT_SOURCE}</script>`} />
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   </head>
-  <body class="antialiased min-h-screen flex flex-col bg-bg text-fg">
+  <body class:list={['antialiased min-h-screen flex flex-col bg-bg text-fg', bodyClass]}>
     <SkipLink />
-    <Header />
+    <slot name="header"><Header /></slot>
     <main id="main" class="flex-1" tabindex="-1">
       <slot />
     </main>

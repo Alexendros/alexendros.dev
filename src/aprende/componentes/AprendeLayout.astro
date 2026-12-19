@@ -7,6 +7,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { SEO_APRENDE } from '../seo';
 import { canonica, ORIGEN_APRENDE, type Pagina } from '../ruta';
+import AprendeCabecera from './AprendeCabecera.astro';
 import '../aprende.css';
 
 interface Props {
@@ -36,7 +37,9 @@ const breadcrumb = {
   ogImage="/og/default.png"
   ogImageAlt="Fundamentos de informática digital"
   jsonLd={[breadcrumb, ...jsonLd]}
+  bodyClass="aprende-chrome"
 >
+  <AprendeCabecera slot="header" pagina={pagina} />
   <div class="aprende" data-aprende data-origen={ORIGEN_APRENDE}>
     <slot />
     <p class="aprende-licencia">
