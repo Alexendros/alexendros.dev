@@ -41,6 +41,7 @@ Workflow: `.github/workflows/pr-mergeable.yml`.
 1. Si GitHub marca el PR como no mergeable (`dirty` / `mergeable=false`), el check **`pr-mergeable` falla** y se comenta el PR con pasos de rebase.
 2. No mergear (ni auto-merge) hasta que el check vuelva a verde.
 3. Acción: `git fetch origin main && git rebase origin/main`, resolver, `pnpm` gates locales, push.
+4. El check se ejecuta al abrir, reabrir, marcar como lista o empujar commits. Editar la PR no lo dispara, para no publicar un check omitido sobre PR cerradas. Si cambias la base de una PR abierta, reejecuta el check o empuja un commit.
 
 ## Release
 

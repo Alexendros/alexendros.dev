@@ -3,7 +3,11 @@ name: pr-mergeable
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    # Sin `edited`: ese tipo también se dispara al editar PR cerradas y publicaría
+    # un `pr-mergeable` omitido (skipped) sobre su SHA, que el ruleset cuenta como
+    # superado. Contrapartida: cambiar la base de una PR abierta no relanza el
+    # check; tras cambiarla, reejecútalo o empuja un commit.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -18,7 +22,7 @@ jobs:
     name: pr-mergeable
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: ${{ github.event.pull_request.draft == false && github.event.pull_request.state == 'open' }}
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Resolver estado mergeable
         id: state
