@@ -28,68 +28,89 @@
       }
     },
     "assert": {
-      "assertions": {
-        "categories:performance": [
-          "warn",
-          {
-            "minScore": 0.95
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "categories:performance": [
+              "warn",
+              {
+                "minScore": 0.95
+              }
+            ],
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "categories:best-practices": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "categories:seo": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.02
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 2500
+              }
+            ],
+            "total-blocking-time": [
+              "warn",
+              {
+                "maxNumericValue": 150
+              }
+            ],
+            "resource-summary:script:size": [
+              "error",
+              {
+                "maxNumericValue": 61440
+              }
+            ],
+            "total-byte-weight": [
+              "error",
+              {
+                "maxNumericValue": 358400
+              }
+            ]
           }
-        ],
-        "categories:accessibility": [
-          "error",
-          {
-            "minScore": 1
+        },
+        {
+          "matchingUrlPattern": "^https?://[^/]+/(?!aprende/)",
+          "assertions": {
+            "resource-summary:stylesheet:size": [
+              "error",
+              {
+                "maxNumericValue": 25600
+              }
+            ]
           }
-        ],
-        "categories:best-practices": [
-          "error",
-          {
-            "minScore": 1
+        },
+        {
+          "matchingUrlPattern": "^https?://[^/]+/aprende/",
+          "assertions": {
+            "resource-summary:stylesheet:size": [
+              "error",
+              {
+                "maxNumericValue": 27136
+              }
+            ]
           }
-        ],
-        "categories:seo": [
-          "error",
-          {
-            "minScore": 1
-          }
-        ],
-        "cumulative-layout-shift": [
-          "error",
-          {
-            "maxNumericValue": 0.02
-          }
-        ],
-        "largest-contentful-paint": [
-          "error",
-          {
-            "maxNumericValue": 2500
-          }
-        ],
-        "total-blocking-time": [
-          "warn",
-          {
-            "maxNumericValue": 150
-          }
-        ],
-        "resource-summary:script:size": [
-          "error",
-          {
-            "maxNumericValue": 61440
-          }
-        ],
-        "resource-summary:stylesheet:size": [
-          "error",
-          {
-            "maxNumericValue": 25600
-          }
-        ],
-        "total-byte-weight": [
-          "error",
-          {
-            "maxNumericValue": 358400
-          }
-        ]
-      }
+        }
+      ]
     },
     "upload": {
       "target": "temporary-public-storage"

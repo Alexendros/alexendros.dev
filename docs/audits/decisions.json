@@ -676,6 +676,21 @@
       "context": "Plan de implantación en docs/standards/aprende/plan-implantacion.md. El DNS de alexendros.dev está en Hostinger y el precedente designsystem.alexendros.dev usa rewrites de vercel.json limitados a la raíz.",
       "decision": "Las páginas se construyen en /aprende/ con enlaces internos relativos. scripts/aprende-host-routes.mjs inserta en .vercel/output/config.json rutas por host antes de la fase filesystem: subdominio a /aprende/, recursos compartidos sin tocar, resto al apex con 308, y alexendros.dev/aprende/ al subdominio con 308. Sitemap y robots propios; el sitemap del apex excluye /aprende. Licencias: textos CC BY-SA 4.0 y fragmentos de código MIT, solo en /aprende. Medición: el mismo CMP y Vercel Analytics tras consentimiento, con eventos aprende_repaso_completado, aprende_selector_resuelto y aprende_glosario_busqueda (sin texto buscado). Progreso del repaso en localStorage (aprende_progreso) solo si la persona lo activa.",
       "consequences": "Requiere el CNAME aprende en Hostinger y añadir el dominio al proyecto Vercel. El consentimiento del subdominio es independiente del apex. Privacidad, cookies y accesibilidad mencionan el subdominio. Las menciones legales orientativas del contenido requieren revisión de Ops Jurídico antes de abrir el dominio."
+    },
+    {
+      "id": "0046",
+      "sequence": 46,
+      "timestamp": "2026-12-19T21:45:00Z",
+      "active": true,
+      "title": "Presupuesto de CSS propio de /aprende en LHCI",
+      "summary": "Las URL de /aprende pueden transferir hasta 27136 B de CSS (26,5 KiB) por su hoja propia; el resto del portal mantiene 25600 B.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Con cssCodeSplit: false, src/aprende/aprende.css iba en el bundle global y main transfería 25992 B de CSS en todas las URL de LHCI, por encima de 25600 B, sin que se detectara porque LHCI es opt-in. Al servir aprende.css como hoja aparte (PR #287), el portal baja a 23382 B y /aprende sube a 27020 B (tres hojas, con cabeceras). Retirar del todo las declaraciones anuladas de aprende.css (estilos computados idénticos) lo deja en 26914 B: no basta para volver a 25600 B sin cambiar estilos.",
+      "decision": "lighthouserc.json usa assertMatrix: las aserciones comunes para todas las URL, resource-summary:stylesheet:size a 25600 B para las URL fuera de /aprende/ y a 27136 B solo para las de /aprende/. El límite es el valor medido con un margen pequeño.",
+      "consequences": "La excepción no se extiende a otras rutas. Si aprende.css crece por encima del margen, LHCI falla y hay que recortar antes de subir el límite. El portal deja de pagar los ~2,6 KB de aprende.css."
     }
   ]
 }
