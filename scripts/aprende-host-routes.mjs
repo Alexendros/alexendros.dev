@@ -4,7 +4,9 @@
  *
  * Se insertan rutas condicionadas por host ANTES de la fase `filesystem`, así
  * que ganan a los ficheros estáticos del apex (por ejemplo, `/` o `/robots.txt`):
- *  1. apex `alexendros.dev/aprende/…` → 308 a `aprende.alexendros.dev/…`;
+ *  1. apex `alexendros.dev/aprende/…` → 308 a `aprende.alexendros.dev/…`, solo con
+ *     `APRENDE_SUBDOMINIO=1` (el dominio debe estar enlazado en Vercel; sin la
+ *     variable /aprende se sirve en el apex y no queda un 404 en producción);
  *  2. en el subdominio, las páginas de /aprende se sirven desde `/aprende/…`;
  *  3. en el subdominio, recursos compartidos (_astro, _vercel, api, og, iconos)
  *     pasan sin tocar;
@@ -29,18 +31,21 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /**
  * @param {string[]} paginas páginas de /aprende sin prefijo: '', '3-servicio/', 'glosario/'
  * @param {string[]} ficheros ficheros sueltos: 'robots.txt', 'sitemap.xml'
+ * @param {{ redirigirApex?: boolean }} [opciones] redirigir el apex al subdominio
  */
-export function rutasAprende(paginas, ficheros) {
+export function rutasAprende(paginas, ficheros, { redirigirApex = true } = {}) {
   const host = [{ type: 'host', value: HOST_APRENDE }];
-  const rutas = [
-    {
-      src: RUTA_APEX,
-      has: [{ type: 'host', value: HOST_APEX }],
-      headers: { Location: `https://${HOST_APRENDE}/$1` },
-      status: 308,
-      [MARCA]: true
-    }
-  ];
+  const rutas = redirigirApex
+    ? [
+        {
+          src: RUTA_APEX,
+          has: [{ type: 'host', value: HOST_APEX }],
+          headers: { Location: `https://${HOST_APRENDE}/$1` },
+          status: 308,
+          [MARCA]: true
+        }
+      ]
+    : [];
   for (const p of paginas) {
     rutas.push({ src: `^/${esc(p)}$`, has: host, dest: `/aprende/${p}index.html`, [MARCA]: true });
   }
@@ -90,7 +95,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { paginas, ficheros } = paginasConstruidas(dir);
   const ruta = join(out, 'config.json');
   const config = JSON.parse(readFileSync(ruta, 'utf8'));
-  const nuevo = insertarRutas(config, rutasAprende(paginas, ficheros));
+  const redirigirApex = process.env.APRENDE_SUBDOMINIO === '1';
+  const nuevo = insertarRutas(config, rutasAprende(paginas, ficheros, { redirigirApex }));
   writeFileSync(ruta, `${JSON.stringify(nuevo, null, 2)}\n`);
   console.log(
     `[aprende-host-routes] ${paginas.length} páginas y ${ficheros.length} ficheros enrutados para ${HOST_APRENDE}`

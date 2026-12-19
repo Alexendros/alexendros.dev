@@ -25,6 +25,19 @@ function resolver(host: string, path: string) {
   return null;
 }
 
+describe('aprende-host-routes · apex sin subdominio activo', () => {
+  it('no redirige /aprende del apex mientras APRENDE_SUBDOMINIO no esté activo', () => {
+    const sin: Ruta[] = rutasAprende(paginas, [], { redirigirApex: false });
+    expect(sin.some((r) => r.has?.some((h) => h.value === HOST_APEX))).toBe(false);
+    expect(sin.some((r) => r.src === '^/aprende(?:/(.*))?$')).toBe(false);
+  });
+
+  it('conserva el enrutado del subdominio aunque el apex no redirija', () => {
+    const sin: Ruta[] = rutasAprende(paginas, [], { redirigirApex: false });
+    expect(sin.some((r) => r.dest === '/aprende/index.html')).toBe(true);
+  });
+});
+
 describe('aprende-host-routes', () => {
   it('sirve las páginas de /aprende en la raíz del subdominio', () => {
     expect(resolver(HOST_APRENDE, '/')).toEqual({ dest: '/aprende/index.html' });
