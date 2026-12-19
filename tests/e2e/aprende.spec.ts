@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 /** Ruta formativa /aprende (decisiones 0043–0045). */
 const paginas = ['/aprende/', '/aprende/1-programa/', '/aprende/3-servicio/', '/aprende/glosario/'];
@@ -110,6 +111,81 @@ test.describe('aprende', () => {
       `Has acertado ${total} de ${total}.`
     );
   });
+
+  test('el repaso se puede repetir con teclado y restaura el estado inicial', async ({ page }) => {
+    await page.goto('/aprende/3-servicio/');
+    const bloque = page.locator('[data-repaso]');
+    const preguntas = bloque.locator('fieldset[data-correcta]');
+    const repetir = bloque.locator('[data-repetir]');
+    const total = await preguntas.count();
+    await expect(repetir).toBeHidden();
+
+    const veredictoInicial = await preguntas.first().locator('[data-veredicto]').textContent();
+    // Primera respuesta incorrecta; el resto correctas, todo con teclado.
+    for (let i = 0; i < total; i++) {
+      const p = preguntas.nth(i);
+      const correcta = Number(await p.getAttribute('data-correcta'));
+      const valor = i === 0 ? (correcta + 1) % 2 : correcta;
+      await p.locator(`input[value="${valor}"]`).focus();
+      await page.keyboard.press('Space');
+    }
+    await expect(bloque.locator('[data-total-texto]')).toHaveText(
+      `Has acertado ${total - 1} de ${total}.`
+    );
+    await expect(preguntas.first().locator('[data-veredicto]')).toContainText('No es esa.');
+    await expect(repetir).toBeVisible();
+
+    await repetir.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(repetir).toBeHidden();
+    await expect(bloque.locator('[data-total-texto]')).toHaveText('');
+    await expect(bloque.locator('[data-respondida]')).toHaveCount(0);
+    await expect(bloque.locator('[data-estado]')).toHaveCount(0);
+    await expect(bloque.locator('input:checked')).toHaveCount(0);
+    await expect(bloque.locator('input:disabled')).toHaveCount(0);
+    await expect(bloque.locator('details[open]')).toHaveCount(0);
+    await expect(preguntas.first().locator('[data-veredicto]')).toHaveText(veredictoInicial ?? '');
+    await expect(preguntas.first().locator('input').first()).toBeFocused();
+
+    // Segundo intento: todo correcto.
+    for (let i = 0; i < total; i++) {
+      const p = preguntas.nth(i);
+      const correcta = await p.getAttribute('data-correcta');
+      await p.locator(`input[value="${correcta}"]`).focus();
+      await page.keyboard.press('Space');
+    }
+    await expect(bloque.locator('[data-total-texto]')).toHaveText(
+      `Has acertado ${total} de ${total}.`
+    );
+    await expect(repetir).toBeVisible();
+  });
+
+  for (const tema of ['alexlight', 'alexdark']) {
+    test(`repaso terminado con «Repetir el repaso» visible: axe sin violaciones (${tema})`, async ({
+      page
+    }) => {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), tema);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/aprende/3-servicio/');
+      const preguntas = page.locator('fieldset[data-correcta]');
+      for (let i = 0; i < (await preguntas.count()); i++) {
+        const p = preguntas.nth(i);
+        const correcta = Number(await p.getAttribute('data-correcta'));
+        // La primera, fallida, para cubrir también el estado «incorrecta».
+        const valor = i === 0 ? (correcta + 1) % 2 : correcta;
+        await p.locator(`input[value="${valor}"]`).check({ force: true });
+      }
+      await expect(page.locator('[data-repetir]')).toBeVisible();
+      // El índice de secciones (VisualManual) tiene un fallo de contraste preexistente
+      // en oscuro con la sección activa; se audita aparte del repaso.
+      const resultados = await new AxeBuilder({ page })
+        .exclude('nav.ds-section-nav')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(resultados.violations).toEqual([]);
+    });
+  }
 
   test('la búsqueda del glosario filtra y cuenta', async ({ page }) => {
     await page.goto('/aprende/glosario/');
