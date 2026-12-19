@@ -18,7 +18,7 @@ jobs:
     name: pr-mergeable
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: ${{ github.event.pull_request.draft == false }}
+    if: ${{ github.event.pull_request.draft == false && github.event.pull_request.state == 'open' }}
     steps:
       - name: Resolver estado mergeable
         id: state
