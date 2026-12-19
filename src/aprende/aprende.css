@@ -409,6 +409,11 @@
   font-weight: 700;
 }
 
+/* ds-button fija display; sin JS (o antes de terminar) el botón sigue oculto. */
+.repaso [data-repetir][hidden] {
+  display: none;
+}
+
 .reto {
   max-width: var(--measure);
   border-inline-start: 4px solid var(--brand);

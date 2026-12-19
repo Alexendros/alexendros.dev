@@ -187,6 +187,10 @@ function initRepaso(raiz: HTMLElement): void {
   const total = Number(bloque.dataset.total);
   const preguntas = [...bloque.querySelectorAll<HTMLFieldSetElement>('fieldset[data-correcta]')];
   const salida = bloque.querySelector<HTMLElement>('[data-total-texto]');
+  const repetir = bloque.querySelector<HTMLButtonElement>('[data-repetir]');
+  // La métrica cuenta repasos completados por carga de página, no intentos:
+  // «Repetir el repaso» no vuelve a emitirla, aunque el progreso sí se actualiza.
+  let completadoEmitido = false;
   bloque.classList.add('repaso-activo');
   bloque.addEventListener('change', (e) => {
     const input = e.target as HTMLInputElement;
@@ -202,17 +206,42 @@ function initRepaso(raiz: HTMLElement): void {
       else if (i === input) op?.setAttribute('data-estado', 'incorrecta');
     });
     const v = fs.querySelector<HTMLElement>('[data-veredicto]');
-    if (v) v.textContent = acierto ? 'Correcto.' : `No es esa. ${v.textContent ?? ''}`;
+    if (v) {
+      v.dataset.original ??= v.textContent ?? '';
+      v.textContent = acierto ? 'Correcto.' : `No es esa. ${v.dataset.original}`;
+    }
     const det = fs.querySelector('details');
     if (det) det.open = true;
     const hechas = preguntas.filter((p) => p.dataset.respondida);
     if (hechas.length === total && salida) {
       const aciertos = hechas.filter((p) => p.dataset.respondida === 'bien').length;
       salida.textContent = `Has acertado ${aciertos} de ${total}.`;
-      track('aprende_repaso_completado', { tema: num, aciertos, total });
+      if (!completadoEmitido) {
+        completadoEmitido = true;
+        track('aprende_repaso_completado', { tema: num, aciertos, total });
+      }
       const p = leerProgreso();
       if (p) guardarProgreso({ ...p, [num]: { aciertos, total } });
+      if (repetir) repetir.hidden = false;
     }
+  });
+  repetir?.addEventListener('click', () => {
+    if (!repetir) return;
+    for (const fs of preguntas) {
+      delete fs.dataset.respondida;
+      fs.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+        i.disabled = false;
+        i.checked = false;
+        i.closest('label')?.removeAttribute('data-estado');
+      });
+      const v = fs.querySelector<HTMLElement>('[data-veredicto]');
+      if (v?.dataset.original !== undefined) v.textContent = v.dataset.original;
+      const det = fs.querySelector('details');
+      if (det) det.open = false;
+    }
+    if (salida) salida.textContent = '';
+    repetir.hidden = true;
+    preguntas[0]?.querySelector<HTMLInputElement>('input')?.focus();
   });
 }
 

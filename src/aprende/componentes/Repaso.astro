@@ -1,7 +1,8 @@
 ---
 /**
  * Comprobación de lo aprendido. Sin JavaScript, cada pregunta muestra su
- * respuesta en un desplegable; con JavaScript, corrige al elegir y suma aciertos.
+ * respuesta en un desplegable; con JavaScript, corrige al elegir, suma aciertos y, al
+ * terminar, permite repetir el repaso.
  */
 import Rich from './Rich.astro';
 import type { Pregunta } from '../tipos';
@@ -49,4 +50,7 @@ const palabras = ['Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'];
     }
   </ol>
   <p class="repaso-total" aria-live="polite" data-total-texto></p>
+  <button class="ds-button ds-button--outline ds-button--sm" type="button" data-repetir hidden>
+    Repetir el repaso
+  </button>
 </div>
