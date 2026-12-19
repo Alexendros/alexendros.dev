@@ -185,6 +185,15 @@ src/aprende/
 
 ---
 
+## Integración con VisualManual 2.2.0 (2026-12-19)
+
+- [x] Copia vendida 2.0.1 → 2.2.0 con `manifest.json` (SHA-256 y SRI) y `check:visualmanual` fijado.
+- [x] `/aprende` migrada a `ds-term`, `ds-code-block`, `ds-annotated`, `ds-carousel`, `ds-section-nav`, `ds-stats` y `ds-card--fluid`; `aprende.css` baja de 871 a 720 líneas.
+- [x] Pruebas: `src/aprende/integracion.test.ts` (copia vendida, clases `ds-*` huérfanas, madurez documentada, taxonomía de términos y páginas) y cuatro E2E nuevos en `tests/e2e/aprende.spec.ts`.
+- [ ] Orden de fusión: VisualManual 2.2.0 publicada primero (release y despliegue de `/v2.2.0/`), después la PR de integración sobre #278.
+- [ ] Tras publicar, repetir `pnpm check:visualmanual` contra `https://visualmanual.alexendros.dev/v2.2.0/` para confirmar que los bytes del CDN coinciden con la copia vendida.
+- [ ] Promover Carrusel e Índice a estable en VisualManual cuando exista una segunda adopción; hasta entonces `/aprende` asume el riesgo de beta.
+
 ## Fase 9 — Después del lanzamiento (P2)
 
 - Progreso visible en la ruta (temas vistos y puntuación del repaso).

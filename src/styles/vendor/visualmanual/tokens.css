@@ -19,6 +19,7 @@
 :root {
   --ds-font-sans: "Geist", system-ui, sans-serif;
   --ds-font-mono: "Geist Mono", ui-monospace, monospace;
+  --ds-text-xs: 0.64rem;
   --ds-text-sm: 0.8rem;
   --ds-text-base: 1rem;
   --ds-text-md: 1.25rem;
@@ -32,6 +33,7 @@
   --ds-weight-regular: 400;
   --ds-weight-medium: 500;
   --ds-weight-semibold: 600;
+  --ds-tracking-label: 0.08em;
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
   --ds-space-3: 0.75rem;

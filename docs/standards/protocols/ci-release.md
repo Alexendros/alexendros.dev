@@ -24,7 +24,7 @@ Workflow: `.github/workflows/ci.yml`. El estado operativo se consulta en los reg
 
 `e2e` ejecuta solo Playwright con IDs ficticios confinados al build de pruebas. `lhci` ejecuta solo Lighthouse sobre el artefacto production-like de `build`; ninguno reutiliza la salida del otro. Los informes HTML de Playwright y Lighthouse son artefactos obligatorios. `pr-mergeable` falla también si GitHub mantiene un estado desconocido tras los reintentos.
 
-El job `build` empieza por el gate `check:visualmanual` (`scripts/check-visualmanual.mjs`): recolecta `sha256` y `sri` de cada fichero de `src/styles/vendor/visualmanual/`, los compara con `manifest.json` y `sri.json`, exige la licencia MIT y la versión fijada (2.0.1). Un byte alterado o un manifiesto desfasado detiene el build antes de `astro check`.
+El job `build` empieza por el gate `check:visualmanual` (`scripts/check-visualmanual.mjs`): recolecta `sha256` y `sri` de cada fichero de `src/styles/vendor/visualmanual/`, los compara con `manifest.json` y `sri.json`, exige la licencia MIT y la versión fijada (2.2.0). Un byte alterado o un manifiesto desfasado detiene el build antes de `astro check`.
 
 ### Actualizar la copia vendida de VisualManual
 

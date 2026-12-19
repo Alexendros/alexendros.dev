@@ -36,7 +36,7 @@
 }
 
 .aprende .ds-card {
-  max-width: none;
+  /* El portal deja ds-card sin relleno; el ancho completo lo da ds-card--fluid. */
   padding: var(--space-card);
 }
 
@@ -49,18 +49,10 @@
   margin-block-start: 0.375rem;
 }
 
-/* ---------- Términos y fragmentos de código ---------- */
+/* ---------- Términos (ds-term) y fragmentos de código ---------- */
 
-.aprende .term {
-  color: inherit;
-  text-decoration: underline dotted;
+.aprende .ds-term {
   text-decoration-color: var(--brand);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.aprende .term:hover {
-  color: var(--link);
 }
 
 .aprende .tok {
@@ -69,30 +61,49 @@
   cursor: help;
 }
 
-.aprende :is(.term, .tok):focus-visible {
+.aprende .tok:focus-visible {
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 
+/* Definición flotante: el aspecto es ds-popover; aquí solo la posición. */
 .aprende-tip {
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 60;
-  max-width: min(22rem, calc(100vw - 1rem));
-  padding: 0.75rem 0.875rem;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--fg);
-  box-shadow: var(--shadow-1);
   font-size: var(--ds-text-sm);
-  line-height: var(--leading-body);
 }
 
 .aprende-tip a {
   display: block;
   margin-block-start: 0.375rem;
-  color: var(--link);
+}
+
+/* ---------- Índices fijos bajo la cabecera del portal (ds-section-nav) ---------- */
+
+.aprende .ds-section-nav {
+  top: var(--header-h);
+  z-index: 20;
+  background: var(--surface-header);
+}
+
+.subnav {
+  margin-block-start: var(--space-block);
+}
+
+.letras {
+  margin-block-start: 1.25rem;
+}
+
+/* ---------- Código (ds-code-block, ds-annotated) ---------- */
+
+.aprende .ds-code-block figcaption {
+  font-size: var(--ds-text-sm);
+}
+
+.aprende .ds-annotated pre {
+  margin: 0;
+  font-family: var(--font-mono);
 }
 
 /* ---------- Cabecera de tema ---------- */
@@ -133,47 +144,6 @@
   font-size: var(--step-2);
   font-weight: 700;
   line-height: var(--leading-tight);
-}
-
-/* ---------- Subnavegación ---------- */
-
-.subnav {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 20;
-  margin-block: var(--space-block) 0;
-  border-block: 1px solid var(--border);
-  background: var(--surface-header);
-}
-
-.subnav ol {
-  display: flex;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-block: 0.25rem;
-}
-
-.subnav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  border-radius: var(--radius-control);
-  color: var(--fg-muted);
-  font-size: var(--ds-text-sm);
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.subnav a:where(:hover, [aria-current]) {
-  background: var(--bg-subtle);
-  color: var(--fg);
-}
-
-.subnav a[aria-current] {
-  font-weight: 600;
 }
 
 /* ---------- Secciones ---------- */
@@ -278,71 +248,6 @@
 
 .aprende .ds-table thead th {
   background: var(--bg-subtle);
-}
-
-/* ---------- Código ---------- */
-
-.codigo {
-  max-width: 52rem;
-}
-
-.codigo figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-block-end: 0.5rem;
-  color: var(--fg-muted);
-  font-size: var(--ds-text-sm);
-}
-
-.aprende .ds-code {
-  max-width: none;
-  white-space: pre;
-  overflow-x: auto;
-  overflow-wrap: normal;
-}
-
-.aprende .ds-code:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: 2px;
-}
-
-.anat ol {
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-surface);
-  background: var(--card);
-}
-
-.anat li {
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.625rem 0.875rem;
-}
-
-.anat li:where(li + li) {
-  border-top: 1px solid var(--border);
-}
-
-@media (width >= 56rem) {
-  .anat li {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-}
-
-.anat-codigo {
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: var(--font-mono);
-  font-size: var(--ds-text-sm);
-}
-
-.anat-exp {
-  color: var(--fg-muted);
-  font-size: var(--ds-text-sm);
 }
 
 .ejemplos {
@@ -540,36 +445,6 @@
   text-align: end;
 }
 
-/* ---------- Ruta ---------- */
-
-.cifras {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-gap);
-  margin-block-start: var(--space-block);
-  text-align: center;
-}
-
-@media (width >= 48rem) {
-  .cifras {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.cifras dt {
-  font-family: var(--font-display);
-  font-size: var(--step-4);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--brand);
-}
-
-.cifras dd {
-  margin-block-start: 0.375rem;
-  color: var(--fg-muted);
-  font-size: var(--ds-text-sm);
-}
-
 .carrusel {
   margin-block-start: var(--space-section-y);
 }
@@ -581,31 +456,16 @@
   gap: 1rem;
 }
 
+.aprende .ds-carousel {
+  margin-block-start: 1.25rem;
+  padding-block-start: 0.25rem;
+}
+
 .carrusel-flechas {
   gap: 0.5rem;
 }
 
-.carrusel-pista {
-  display: grid;
-  grid-auto-columns: min(85%, 22rem);
-  grid-auto-flow: column;
-  gap: var(--space-gap);
-  margin-block-start: 1.25rem;
-  padding-block: 0.25rem 1rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0.25rem;
-}
-
-.carrusel-pista:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: 4px;
-}
-
 .diapositiva {
-  /* Contiene los .sr-only absolutos: si no, desbordan el documento. */
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -751,29 +611,6 @@
   max-width: 28rem;
 }
 
-.letras {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 20;
-  margin-block-start: 1.25rem;
-  border-block: 1px solid var(--border);
-  background: var(--surface-header);
-}
-
-.letras-lista {
-  display: flex;
-  overflow-x: auto;
-}
-
-.letras a {
-  display: grid;
-  place-items: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .glosario-letra {
   margin-block-start: var(--space-block);
   scroll-margin-top: calc(var(--header-h) + var(--aprende-subnav-h) + 1rem);
@@ -839,14 +676,13 @@
     transition: none;
   }
 
-  .carrusel-pista {
+  .ds-carousel {
     scroll-behavior: auto;
   }
 }
 
 @media print {
-  .subnav,
-  .letras,
+  .ds-section-nav,
   .carrusel-flechas,
   .carrusel-puntos,
   .aprende-tip,
@@ -854,7 +690,7 @@
     display: none;
   }
 
-  .carrusel-pista {
+  .ds-carousel {
     grid-auto-flow: row;
     overflow: visible;
   }
@@ -868,4 +704,17 @@
 .aprende .page-shell > div:first-child > .eyebrow {
   margin-inline: auto;
   text-align: center;
+}
+
+/* ---------- Cifras (ds-stats) con la voz del portal ---------- */
+
+.aprende .ds-stats {
+  margin-block-start: var(--space-block);
+  text-align: center;
+}
+
+.aprende .ds-stats dt {
+  color: var(--brand);
+  font-family: var(--font-display);
+  font-size: var(--step-4);
 }

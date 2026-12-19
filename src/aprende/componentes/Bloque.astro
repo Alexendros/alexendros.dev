@@ -16,7 +16,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
   b.k === 'cards' && (
     <dl class:list={['tarjetas', b.num && 'tarjetas-num']}>
       {b.items.map(([t, d], i) => (
-        <div class="ds-card tarjeta">
+        <div class="ds-card ds-card--fluid tarjeta">
           <dt>
             {b.num && (
               <span class="tarjeta-num" aria-hidden="true">
@@ -80,7 +80,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
 }
 {
   b.k === 'anat' && (
-    <figure class="codigo anat">
+    <figure class="ds-code-block anat">
       <figcaption>
         <span>{b.nota}</span>
         <button
@@ -91,12 +91,12 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
           Copiar
         </button>
       </figcaption>
-      <ol>
+      <ol class="ds-annotated">
         {b.lines.map(([c, e]) => (
           <li>
             <Codigo class="anat-codigo" c={c || ' '} />
             {e && (
-              <p class="anat-exp">
+              <p>
                 <Rich t={e} glosario={glosario} />
               </p>
             )}
@@ -108,7 +108,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
 }
 {
   b.k === 'code' && (
-    <figure class="codigo">
+    <figure class="ds-code-block">
       <figcaption>
         <span>{b.nota}</span>
         <button
@@ -119,7 +119,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
           Copiar
         </button>
       </figcaption>
-      <Codigo class="ds-code" c={b.t} />
+      <Codigo class="ds-code ds-code--scroll" c={b.t} />
     </figure>
   )
 }
@@ -132,7 +132,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
           <p>
             <Rich t={it.d} glosario={glosario} />
           </p>
-          <figure class="codigo">
+          <figure class="ds-code-block">
             <figcaption>
               <span>Código</span>
               <button
@@ -143,7 +143,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
                 Copiar
               </button>
             </figcaption>
-            <Codigo class="ds-code" c={it.c} />
+            <Codigo class="ds-code ds-code--scroll" c={it.c} />
           </figure>
         </details>
       ))}
