@@ -8,6 +8,23 @@ export { LAYER_ORDER_STYLE, THEME_INIT_SOURCE } from './cspInline';
 
 export const CSP_REPORT_URI = '/api/csp-report/';
 
+export type CspDisposition = 'enforce' | 'report';
+
+/**
+ * Destino de reporte por política: cada una lleva su `?d=` y su grupo de
+ * Reporting-Endpoints, para que el colector sepa la disposición aunque el
+ * navegador no envíe el campo `disposition`.
+ */
+export const CSP_REPORT_TARGETS: Record<CspDisposition, { uri: string; group: string }> = {
+  enforce: { uri: `${CSP_REPORT_URI}?d=enforce`, group: 'csp-enforce' },
+  report: { uri: `${CSP_REPORT_URI}?d=report`, group: 'csp-candidate' }
+};
+
+/** Valor de la cabecera Reporting-Endpoints con un grupo por política. */
+export const REPORTING_ENDPOINTS = Object.values(CSP_REPORT_TARGETS)
+  .map(({ uri, group }) => `${group}="${uri}"`)
+  .join(', ');
+
 export type CspDirectiveMap = Record<string, string[]>;
 
 function sha256Csp(content: string): string {
@@ -64,6 +81,8 @@ export const INLINE_SCRIPT_HASHES: string[] = [];
 export interface BuildCspOptions extends CspDirectiveOptions {
   withHashes?: boolean;
   reportUri?: string;
+  /** Grupo de report-to; por defecto `csp-endpoint`. */
+  reportGroup?: string;
 }
 
 /** Construye la cadena CSP endurecida a partir del SSOT. */
@@ -78,5 +97,6 @@ export function buildCsp(opts: BuildCspOptions = {}): string {
   const body = Object.entries(d)
     .map(([k, v]) => `${k} ${v.join(' ')}`.trim())
     .join('; ');
-  return opts.reportUri ? `${body}; report-uri ${opts.reportUri}; report-to csp-endpoint` : body;
+  if (!opts.reportUri) return body;
+  return `${body}; report-uri ${opts.reportUri}; report-to ${opts.reportGroup ?? 'csp-endpoint'}`;
 }

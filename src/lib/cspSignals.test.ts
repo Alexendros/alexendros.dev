@@ -5,6 +5,7 @@ import {
   CSP_SIGNAL_MAX_KEYS,
   CSP_SIGNAL_OVERFLOW_KEY,
   recordCspViolation,
+  signalBudgetFields,
   signalCounterKey,
   type CspSignalStore
 } from './cspSignals';
@@ -13,13 +14,16 @@ function memoryStore(): CspSignalStore & {
   counters: Map<string, number>;
 } {
   const counters = new Map<string, number>();
+  const sizes = new Map<string, number>();
   return {
     counters,
-    async increment(candidate) {
-      const overflow =
-        !counters.has(candidate) &&
-        counters.size - Number(counters.has(CSP_SIGNAL_OVERFLOW_KEY)) >= CSP_SIGNAL_MAX_KEYS;
-      const key = overflow ? CSP_SIGNAL_OVERFLOW_KEY : candidate;
+    async increment(candidate, disposition) {
+      // Mismo contrato que el script Lua: cupo y desbordamiento por disposición.
+      const fields = signalBudgetFields(disposition);
+      const size = sizes.get(fields.size) ?? 0;
+      const overflow = !counters.has(candidate) && size >= CSP_SIGNAL_MAX_KEYS;
+      if (!overflow && !counters.has(candidate)) sizes.set(fields.size, size + 1);
+      const key = overflow ? fields.overflow : candidate;
       const count = (counters.get(key) ?? 0) + 1;
       counters.set(key, count);
       return { count, overflow };
@@ -109,7 +113,7 @@ describe('recordCspViolation', () => {
       { store, sendAlert }
     );
     expect(overflow?.count).toBe(1);
-    expect(store.counters.get(CSP_SIGNAL_OVERFLOW_KEY)).toBe(1);
+    expect(store.counters.get(`${CSP_SIGNAL_OVERFLOW_KEY}:desconocida`)).toBe(1);
     expect(store.counters.has(signalCounterKey('script-src', 'https://new.example'))).toBe(false);
     await Promise.all(
       Array.from({ length: CSP_SIGNAL_ALERT_THRESHOLD }, (_, index) =>
@@ -121,9 +125,38 @@ describe('recordCspViolation', () => {
     );
     expect(store.counters.size).toBe(CSP_SIGNAL_MAX_KEYS + 1);
     expect(sendAlert).toHaveBeenCalledExactlyOnceWith({
-      disposition: 'agrupado',
+      disposition: 'desconocida',
       directive: 'overflow',
       origin: 'agrupado',
+      count: CSP_SIGNAL_ALERT_THRESHOLD
+    });
+  });
+
+  it('el ruido de la candidata no consume el cupo de los bloqueos reales', async () => {
+    const store = memoryStore();
+    const sendAlert = vi.fn(async () => undefined);
+    for (let i = 0; i <= CSP_SIGNAL_MAX_KEYS; i += 1) {
+      await recordCspViolation(
+        {
+          'violated-directive': `dir-${i}`,
+          'blocked-uri': `https://o${i}.example/`,
+          disposition: 'report'
+        },
+        { store, sendAlert }
+      );
+    }
+    expect(store.counters.get(`${CSP_SIGNAL_OVERFLOW_KEY}:report`)).toBe(1);
+    const enforce = { 'violated-directive': 'script-src', 'blocked-uri': 'https://y.example/' };
+    for (let i = 0; i < CSP_SIGNAL_ALERT_THRESHOLD; i += 1) {
+      await recordCspViolation({ ...enforce, disposition: 'enforce' }, { store, sendAlert });
+    }
+    expect(store.counters.get(signalCounterKey('script-src', 'https://y.example', 'enforce'))).toBe(
+      CSP_SIGNAL_ALERT_THRESHOLD
+    );
+    expect(sendAlert).toHaveBeenCalledExactlyOnceWith({
+      disposition: 'enforce',
+      directive: 'script-src',
+      origin: 'https://y.example',
       count: CSP_SIGNAL_ALERT_THRESHOLD
     });
   });

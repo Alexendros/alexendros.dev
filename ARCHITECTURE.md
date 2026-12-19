@@ -25,7 +25,7 @@ Astro 7.4 con `output: 'static'` y rutas on-demand (`prerender = false`) + Tailw
 ## APIs
 
 - `POST /api/contact` — Zod, honeypot, rate-limit Upstash, Proton SMTP. Fail-closed (503) sin Redis/SMTP. Idempotencia con estados `processing` | `accepted` | `retryable_failure` | `unknown` (contrato HTTP: 200 accepted/+replay, 202 processing + `Retry-After`, 409 conflict, 503 retryable_failure|unknown). Un claim ocupado no es éxito final. Sin Turnstile (decisión 0035).
-- `POST /api/csp-report` — colector de violaciones CSP: la política efectiva reporta sus bloqueos (`disposition: enforce`) y la Report-Only observa una candidata sin orígenes de terceros (`report`); Reporting-Endpoints, contadores Upstash por disposición y aviso por umbral; siempre 204 (decisión 0047).
+- `POST /api/csp-report` — colector de violaciones CSP: la política efectiva reporta sus bloqueos a `?d=enforce` y la Report-Only observa una candidata sin orígenes de terceros en `?d=report`; Reporting-Endpoints con un grupo por política, contadores y cupo de Upstash por disposición y aviso por umbral; siempre 204 (decisión 0047).
 
 Variables: [`.env.example`](.env.example) y [docs/standards/protocols/env-vars.md](docs/standards/protocols/env-vars.md). Nunca en git.
 

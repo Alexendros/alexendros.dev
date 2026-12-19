@@ -6,7 +6,7 @@ export const CSP_SIGNAL_MAX_KEYS = 50;
 export const CSP_SIGNAL_PREFIX = 'alexendros:csp-signal';
 export const CSP_REPORT_ANON_IP = 'anon:csp-report';
 export const CSP_SIGNAL_OVERFLOW_KEY = 'overflow';
-export const CSP_SIGNAL_KEYS_SET = `${CSP_SIGNAL_PREFIX}:window:v2`;
+export const CSP_SIGNAL_KEYS_SET = `${CSP_SIGNAL_PREFIX}:window:v3`;
 
 export type CspSignalSummary = {
   'violated-directive'?: string;
@@ -17,8 +17,18 @@ export type CspSignalSummary = {
 };
 
 export type CspSignalStore = {
-  increment: (candidate: string) => Promise<{ count: number; overflow: boolean }>;
+  /** Cupo de claves y campo de desbordamiento propios de cada disposición. */
+  increment: (
+    candidate: string,
+    disposition: string
+  ) => Promise<{ count: number; overflow: boolean }>;
 };
+
+/** Campos del hash por disposición: el ruido de una no consume el cupo de otra. */
+export function signalBudgetFields(disposition: string): { size: string; overflow: string } {
+  const d = sanitizeSegment(disposition);
+  return { size: `size:${d}`, overflow: `${CSP_SIGNAL_OVERFLOW_KEY}:${d}` };
+}
 
 const INCREMENT_SIGNAL = `
 local key = KEYS[1]
@@ -34,12 +44,12 @@ end
 local field = ARGV[1]
 local overflow = 0
 if redis.call('HEXISTS', key, field) == 0 then
-  local size = tonumber(redis.call('HGET', key, 'size') or '0')
+  local size = tonumber(redis.call('HGET', key, ARGV[5]) or '0')
   if size >= tonumber(ARGV[3]) then
     field = ARGV[4]
     overflow = 1
   else
-    redis.call('HINCRBY', key, 'size', 1)
+    redis.call('HINCRBY', key, ARGV[5], 1)
   end
 end
 return {redis.call('HINCRBY', key, field, 1), overflow}
@@ -49,7 +59,8 @@ export function createRedisCspSignalStore(
   evaluate: (script: string, keys: string[], args: string[]) => Promise<[number, number]>
 ): CspSignalStore {
   return {
-    async increment(candidate) {
+    async increment(candidate, disposition) {
+      const fields = signalBudgetFields(disposition);
       const [count, overflow] = await evaluate(
         INCREMENT_SIGNAL,
         [CSP_SIGNAL_KEYS_SET],
@@ -57,7 +68,8 @@ export function createRedisCspSignalStore(
           candidate,
           String(CSP_SIGNAL_WINDOW_SECONDS),
           String(CSP_SIGNAL_MAX_KEYS),
-          CSP_SIGNAL_OVERFLOW_KEY
+          fields.overflow,
+          fields.size
         ]
       );
       return { count, overflow: overflow === 1 };
@@ -125,12 +137,13 @@ export async function recordCspViolation(
 
   try {
     const { count, overflow } = await deps.store.increment(
-      signalCounterKey(directive, origin, disposition)
+      signalCounterKey(directive, origin, disposition),
+      disposition
     );
     if (count !== CSP_SIGNAL_ALERT_THRESHOLD) return { count, alerted: false };
 
     await deps.sendAlert({
-      disposition: overflow ? 'agrupado' : disposition,
+      disposition,
       directive: overflow ? 'overflow' : directive,
       origin: overflow ? 'agrupado' : origin,
       count
