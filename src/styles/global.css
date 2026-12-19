@@ -1025,3 +1025,80 @@ footer > .footer-inner {
   text-align: left;
   vertical-align: top;
 }
+
+/* /aprende: paleta neutra del diseño original de la ruta (valores de
+   VisualManual). Sin capa y con :has() para ganar a los temas del portal y
+   reasignar también lo que se resuelve en :root. */
+:root:has(body.aprende-chrome) {
+  --bg: oklch(100% 0 0);
+  --bg-subtle: oklch(96.7% 0 0);
+  --fg: oklch(14.1% 0 0);
+  --fg-muted: oklch(44.2% 0 0);
+  --brand: oklch(14.1% 0 0);
+  --brand-hover: oklch(28% 0 0);
+  --brand-fg: oklch(98.5% 0 0);
+  --brand-soft: oklch(94% 0 0);
+  --peach: oklch(44.2% 0 0);
+  --peach-soft: oklch(94% 0 0);
+  --accent-fg: oklch(14.1% 0 0);
+  --border-color: oklch(92% 0 0);
+  --border-card: oklch(55.2% 0 0);
+  --border-strong: oklch(55.2% 0 0);
+  --card: oklch(98.5% 0 0);
+  --danger: oklch(50.5% 0.19 27.5);
+  --success: oklch(45% 0.1 164);
+  --link: oklch(14.1% 0 0);
+  --focus-color: oklch(14.1% 0 0);
+  --badge-bg: oklch(94% 0 0);
+  --badge-fg: oklch(14.1% 0 0);
+}
+
+:root[data-theme='alexdark']:has(body.aprende-chrome) {
+  --bg: oklch(14.1% 0 0);
+  --bg-subtle: oklch(22% 0 0);
+  --fg: oklch(98.5% 0 0);
+  --fg-muted: oklch(71.2% 0 0);
+  --brand: oklch(98.5% 0 0);
+  --brand-hover: oklch(85% 0 0);
+  --brand-fg: oklch(14.1% 0 0);
+  --brand-soft: oklch(32% 0 0);
+  --peach: oklch(71.2% 0 0);
+  --peach-soft: oklch(32% 0 0);
+  --accent-fg: oklch(98.5% 0 0);
+  --border-color: oklch(32% 0 0);
+  --border-card: oklch(71.2% 0 0);
+  --border-strong: oklch(71.2% 0 0);
+  --card: oklch(21% 0 0);
+  --danger: oklch(75.7% 0.146 31);
+  --success: oklch(78.7% 0.104 158);
+  --link: oklch(98.5% 0 0);
+  --focus-color: oklch(98.5% 0 0);
+  --badge-bg: oklch(32% 0 0);
+  --badge-fg: oklch(98.5% 0 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='alexlight']):has(body.aprende-chrome) {
+    --bg: oklch(14.1% 0 0);
+    --bg-subtle: oklch(22% 0 0);
+    --fg: oklch(98.5% 0 0);
+    --fg-muted: oklch(71.2% 0 0);
+    --brand: oklch(98.5% 0 0);
+    --brand-hover: oklch(85% 0 0);
+    --brand-fg: oklch(14.1% 0 0);
+    --brand-soft: oklch(32% 0 0);
+    --peach: oklch(71.2% 0 0);
+    --peach-soft: oklch(32% 0 0);
+    --accent-fg: oklch(98.5% 0 0);
+    --border-color: oklch(32% 0 0);
+    --border-card: oklch(71.2% 0 0);
+    --border-strong: oklch(71.2% 0 0);
+    --card: oklch(21% 0 0);
+    --danger: oklch(75.7% 0.146 31);
+    --success: oklch(78.7% 0.104 158);
+    --link: oklch(98.5% 0 0);
+    --focus-color: oklch(98.5% 0 0);
+    --badge-bg: oklch(32% 0 0);
+    --badge-fg: oklch(98.5% 0 0);
+  }
+}

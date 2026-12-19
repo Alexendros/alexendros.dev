@@ -6,6 +6,8 @@
   --aprende-subnav-h: 3.25rem;
 
   padding-block-end: var(--space-section-y);
+  max-width: 72rem;
+  margin-inline: auto;
 }
 
 .aprende :where(h2, h3) {
@@ -38,6 +40,10 @@
 .aprende .ds-card {
   /* El portal deja ds-card sin relleno; el ancho completo lo da ds-card--fluid. */
   padding: var(--space-card);
+  background: var(--ds-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
 }
 
 .aprende :where(ul:not([class])) {
@@ -82,9 +88,10 @@
 /* ---------- Índices fijos bajo la cabecera del portal (ds-section-nav) ---------- */
 
 .aprende .ds-section-nav {
-  top: var(--header-h);
   z-index: 20;
-  background: var(--surface-header);
+  top: var(--header-h);
+  background: var(--ds-background);
+  border-block-end: 1px solid var(--border-color);
 }
 
 .subnav {
@@ -117,8 +124,8 @@
 .tema-lead,
 .ruta-lead {
   margin-block-start: 1rem;
-  font-size: var(--step-1);
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
+  font-size: var(--ds-text-md);
 }
 
 .tema-meta {
@@ -247,6 +254,12 @@
 }
 
 .aprende .ds-table thead th {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-muted-foreground);
   background: var(--bg-subtle);
 }
 
@@ -447,6 +460,9 @@
   flex-direction: column;
   gap: 0.75rem;
   scroll-snap-align: start;
+  border-top: 1px solid var(--border-color);
+  min-height: 25rem;
+  justify-content: space-between;
 }
 
 .diapositiva[data-capa='cimientos'] {
@@ -464,22 +480,26 @@
 
 .diapositiva-titulo {
   display: flex;
-  align-items: baseline;
-  gap: 0.625rem;
   font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 700;
   line-height: var(--leading-tight);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  font-size: var(--ds-text-xl);
+  font-weight: var(--ds-weight-semibold);
 }
 
 .diapositiva-num {
   flex: none;
-  color: var(--brand);
-  font-size: var(--step-3);
+  color: transparent;
+  font: var(--ds-weight-semibold) 5.5rem / 0.85 var(--ds-font-mono);
+  letter-spacing: -0.05em;
+  -webkit-text-stroke: 1.5px var(--ds-border);
 }
 
 .diapositiva-pregunta {
-  font-weight: 600;
+  color: var(--ds-muted-foreground);
+  font-weight: var(--ds-weight-regular);
 }
 
 .diapositiva-obj {
@@ -515,16 +535,19 @@
 
 .carrusel-punto::before {
   content: '';
+  border-radius: 999px;
   width: 0.625rem;
   height: 0.625rem;
-  border-radius: 999px;
-  background: var(--border-strong);
-  transition: transform var(--duration-fast) var(--ease-out);
+  background: transparent;
+  border: 1px solid var(--ds-border);
+  transition: width var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .carrusel-punto[aria-current='true']::before {
-  background: var(--brand);
-  transform: scale(1.4);
+  width: 1.5rem;
+  background: var(--ds-primary);
+  border-color: var(--ds-primary);
+  transform: none;
 }
 
 .carrusel-punto:focus-visible {
@@ -677,21 +700,183 @@
   }
 }
 
-/* PageHead centra el H1 pero no el antetítulo. */
+.aprende .eyebrow {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-muted-foreground);
+}
+
+.diapositiva .eyebrow {
+  align-self: flex-start;
+  padding: 2px var(--ds-space-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-pill);
+}
+
+/* PageHead: antetítulo alineado con el título. */
 .aprende .page-shell > div:first-child > .eyebrow {
-  margin-inline: auto;
-  text-align: center;
+  margin-inline: 0;
+  text-align: start;
 }
 
 /* ---------- Cifras (ds-stats) con la voz del portal ---------- */
 
 .aprende .ds-stats {
   margin-block-start: var(--space-block);
-  text-align: center;
+  text-align: start;
+  border: 1px solid var(--border-color);
+  border-radius: var(--ds-radius);
+  overflow: hidden;
 }
 
 .aprende .ds-stats dt {
-  color: var(--brand);
-  font-family: var(--font-display);
-  font-size: var(--step-4);
+  color: var(--fg);
+  font-size: 1.75rem;
+  font-family: var(--ds-font-mono);
+  font-weight: var(--ds-weight-semibold);
+}
+
+/* ==========================================================================
+   Diseño original de la ruta (Fundamentos de informática digital):
+   monocromo neutro con Geist, cabecera de temas, tarjetas planas, número
+   hueco en los temas y cifras en tira. Solo tokens --ds-* de VisualManual.
+   ========================================================================== */
+
+body.aprende-chrome {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --ds-font-sans: var(--font-sans);
+  --ds-font-mono: var(--font-mono);
+  --header-h: 3.25rem;
+
+  font-family: var(--font-sans);
+}
+
+.aprende-cabecera {
+  position: sticky;
+  top: env(safe-area-inset-top, 0);
+  z-index: 50;
+  background: var(--ds-background);
+  border-block-end: 1px solid var(--border-color);
+}
+
+.aprende-cabecera-barra {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--ds-space-2) var(--ds-space-5);
+}
+
+.aprende-temas {
+  display: flex;
+  flex: 1;
+  gap: var(--ds-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.aprende-temas::-webkit-scrollbar {
+  display: none;
+}
+
+.aprende-cabecera-acciones {
+  display: flex;
+  flex: none;
+  gap: var(--ds-space-1);
+}
+
+.aprende-tema {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--ds-control-height-sm);
+  padding-inline: var(--ds-space-3);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-foreground);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  text-decoration: none;
+  transition: background var(--ds-duration-fast) var(--ds-ease-out);
+}
+
+.aprende-tema:hover {
+  background: var(--brand-soft);
+}
+
+.aprende-tema[aria-current='page'] {
+  background: var(--ds-primary);
+  color: var(--ds-primary-foreground);
+}
+
+.aprende-tema:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-ring);
+  outline-offset: var(--ds-focus-offset);
+}
+
+.aprende-tema-icono {
+  min-width: 2.75rem;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.aprende h1 {
+  font-family: var(--ds-font-sans);
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.052rem);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--ds-leading-heading);
+}
+
+.aprende :where(.aprende-h2, .aprende-h2-s, .seccion-titulo, .pregunta-guia-texto) {
+  font-family: var(--ds-font-sans);
+  font-weight: var(--ds-weight-semibold);
+}
+
+/* Cabeceras alineadas a la izquierda, sin regla decorativa */
+.aprende .pagehead-rule {
+  display: none;
+}
+
+.aprende :where(.tema-intro) {
+  margin-inline: 0;
+  max-width: var(--ds-measure);
+  text-align: start;
+}
+
+.aprende :where([class*='centered']) {
+  text-align: start;
+  margin-inline: 0;
+}
+
+/* Cifras en tira */
+
+/* Temas: número hueco y píldora de capa */
+
+.diapositiva[data-capa] {
+  border-top: 1px solid var(--border-color);
+}
+
+/* Índice de secciones: tira bajo la cabecera */
+
+/* Anterior y siguiente en plano */
+.aprende .ds-prevnext a {
+  border-color: var(--border-color);
+}
+
+.aprende .ds-prevnext a:hover {
+  background: var(--brand-soft);
+  border-color: var(--border-color);
+}
+
+.aprende .ds-stats > div {
+  padding: var(--ds-space-4) var(--ds-space-5);
 }
