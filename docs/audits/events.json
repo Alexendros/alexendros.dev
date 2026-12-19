@@ -276,6 +276,17 @@
       "recordType": "event",
       "kind": "aviso",
       "source": "docs/audits/decisions.json"
+    },
+    {
+      "id": "evt-2026-12-19-visualmanual-2-2-0",
+      "sequence": 26,
+      "timestamp": "2026-12-19T12:00:00Z",
+      "active": true,
+      "title": "VisualManual 2.2.0 integrada en /aprende",
+      "summary": "La copia vendida pasa de 2.0.1 a 2.2.0 y /aprende usa las piezas que nacieron de ella. Pruebas de integración y taxonomía añadidas; pendiente publicar VisualManual 2.2.0 antes de fusionar.",
+      "recordType": "event",
+      "kind": "aviso",
+      "source": "docs/standards/aprende/plan-implantacion.md"
     }
   ]
 }
