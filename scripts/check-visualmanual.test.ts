@@ -28,7 +28,7 @@ function sri(content: string): string {
   return `sha384-${createHash('sha384').update(Buffer.from(content)).digest('base64')}`;
 }
 
-function tree(files: Record<string, string> = BASE_FILES, version = '2.2.0'): string {
+function tree(files: Record<string, string> = BASE_FILES, version = '2.3.0'): string {
   const root = mkdtempSync(join(tmpdir(), 'check-visualmanual-'));
   roots.push(root);
   const vendor = join(root, VENDOR);
@@ -82,7 +82,7 @@ describe('check-visualmanual', () => {
     const result = run(tree());
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('check-visualmanual: OK (VisualManual 2.2.0, 4 ficheros)');
+    expect(result.stdout).toContain('check-visualmanual: OK (VisualManual 2.3.0, 4 ficheros)');
   });
 
   it('falla si un byte alterado cambia el sha256 de tokens.css', () => {
@@ -132,10 +132,10 @@ describe('check-visualmanual', () => {
     expect(result.stderr).toContain('sri.json: components.css declara sha384-BBBB');
   });
 
-  it('falla si la versión del manifiesto no es 2.2.0', () => {
+  it('falla si la versión del manifiesto no es 2.3.0', () => {
     const result = run(tree(BASE_FILES, '2.1.0'));
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('versión "2.1.0"; se esperaba 2.2.0');
+    expect(result.stderr).toContain('versión "2.1.0"; se esperaba 2.3.0');
   });
 
   it('falla si LICENSE no es MIT', () => {

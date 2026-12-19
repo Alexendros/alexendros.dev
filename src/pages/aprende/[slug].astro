@@ -162,37 +162,29 @@ const jsonLd = [
       )
     }
 
-    <nav class="prevnext" aria-label="Temas anterior y siguiente">
+    <nav class="ds-prevnext prevnext" aria-label="Temas anterior y siguiente">
       {
         anterior ? (
-          <a
-            class="ds-card ds-card--fluid prevnext-enlace"
-            href={rel(pagina, `${anterior.slug}/`)}
-            rel="prev"
-          >
-            <span class="text-muted">Anterior · tema {anterior.num}</span>
+          <a href={rel(pagina, `${anterior.slug}/`)} rel="prev">
+            <span>Anterior · tema {anterior.num}</span>
             <strong>{anterior.titulo}</strong>
           </a>
         ) : (
-          <a class="ds-card ds-card--fluid prevnext-enlace" href={rel(pagina, '')}>
-            <span class="text-muted">Volver a</span>
+          <a href={rel(pagina, '')}>
+            <span>Volver a</span>
             <strong>La ruta de aprendizaje</strong>
           </a>
         )
       }
       {
         siguiente ? (
-          <a
-            class="ds-card ds-card--fluid prevnext-enlace prevnext-siguiente"
-            href={rel(pagina, `${siguiente.slug}/`)}
-            rel="next"
-          >
-            <span class="text-muted">Siguiente · tema {siguiente.num}</span>
+          <a href={rel(pagina, `${siguiente.slug}/`)} rel="next">
+            <span>Siguiente · tema {siguiente.num}</span>
             <strong>{siguiente.titulo}</strong>
           </a>
         ) : (
-          <a class="ds-card ds-card--fluid prevnext-enlace prevnext-siguiente" href={glosario}>
-            <span class="text-muted">Para repasar</span>
+          <a href={glosario}>
+            <span>Para repasar</span>
             <strong>El glosario completo</strong>
           </a>
         )

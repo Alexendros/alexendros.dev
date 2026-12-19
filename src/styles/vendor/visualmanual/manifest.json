@@ -1,7 +1,7 @@
 {
   "name": "VisualManual",
-  "version": "2.2.0",
-  "source": "https://visualmanual.alexendros.dev/v2.2.0/",
+  "version": "2.3.0",
+  "source": "https://visualmanual.alexendros.dev/v2.3.0/",
   "license": "MIT",
   "files": [
     {
@@ -11,8 +11,8 @@
     },
     {
       "path": "components.css",
-      "sha256": "fc6416af915f3967269febaad71475029493f49c09f7575f5d90c06ce1b716d1",
-      "sri": "sha384-Dv1zyVH4GTGfNISrMmhpH2sC2/zAIkV11nZT19yak6Xkjzu5pmYtgBdVOtChuV1e"
+      "sha256": "2512813e8d24bbb60271c5b4e326c292654b5098e331ef9aecf6e7fec24a6b48",
+      "sri": "sha384-OiwluNOL76v9Hd1TDfkzlUnzigCqvK3v8du1YPUm3sCOGCmQtx70W6xFlbZUJQcm"
     },
     {
       "path": "fonts/Geist-Variable.woff2",
