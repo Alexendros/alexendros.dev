@@ -188,6 +188,9 @@ function initRepaso(raiz: HTMLElement): void {
   const preguntas = [...bloque.querySelectorAll<HTMLFieldSetElement>('fieldset[data-correcta]')];
   const salida = bloque.querySelector<HTMLElement>('[data-total-texto]');
   const repetir = bloque.querySelector<HTMLButtonElement>('[data-repetir]');
+  // La métrica cuenta repasos completados por carga de página, no intentos:
+  // «Repetir el repaso» no vuelve a emitirla, aunque el progreso sí se actualiza.
+  let completadoEmitido = false;
   bloque.classList.add('repaso-activo');
   bloque.addEventListener('change', (e) => {
     const input = e.target as HTMLInputElement;
@@ -213,7 +216,10 @@ function initRepaso(raiz: HTMLElement): void {
     if (hechas.length === total && salida) {
       const aciertos = hechas.filter((p) => p.dataset.respondida === 'bien').length;
       salida.textContent = `Has acertado ${aciertos} de ${total}.`;
-      track('aprende_repaso_completado', { tema: num, aciertos, total });
+      if (!completadoEmitido) {
+        completadoEmitido = true;
+        track('aprende_repaso_completado', { tema: num, aciertos, total });
+      }
       const p = leerProgreso();
       if (p) guardarProgreso({ ...p, [num]: { aciertos, total } });
       if (repetir) repetir.hidden = false;

@@ -161,6 +161,81 @@ test.describe('aprende', () => {
     await expect(repetir).toBeVisible();
   });
 
+  test('repetir el repaso no reemite aprende_repaso_completado pero sí actualiza el progreso', async ({
+    page
+  }) => {
+    // Registra las llamadas a window.va (cola de Vercel Analytics) y stubbea /_vercel/*.
+    await page.addInitScript(() => {
+      const w = window as unknown as { va: (...a: unknown[]) => void; __vaLlamadas: unknown[][] };
+      w.__vaLlamadas = [];
+      w.va = (...a: unknown[]) => {
+        w.__vaLlamadas.push(a);
+      };
+      localStorage.setItem('aprende_progreso', '{}');
+    });
+    await page.context().route(
+      (url) => url.pathname.startsWith('/_vercel'),
+      (route) =>
+        route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* e2e */' })
+    );
+    // /aprende no muestra el CMP: se fija el consentimiento de analítica con la cookie
+    // en formato del CMP (sin revision, readConsent toma la versión vigente).
+    await page.context().addCookies([
+      {
+        name: 'consent_v1',
+        value: encodeURIComponent(
+          JSON.stringify({
+            categories: ['necessary', 'analytics'],
+            consentTimestamp: new Date().toISOString()
+          })
+        ),
+        url: 'http://127.0.0.1:4321'
+      }
+    ]);
+    await page.goto('/aprende/3-servicio/');
+
+    const bloque = page.locator('[data-repaso]');
+    const num = (await bloque.getAttribute('data-repaso')) ?? '';
+    const preguntas = bloque.locator('fieldset[data-correcta]');
+    const total = await preguntas.count();
+    const completados = () =>
+      page.evaluate(() =>
+        (window as unknown as { __vaLlamadas: unknown[][] }).__vaLlamadas
+          .filter((a) => a[0] === 'event')
+          .map((a) => a[1] as { name: string; data?: Record<string, unknown> })
+          .filter((e) => e.name === 'aprende_repaso_completado')
+      );
+    const progreso = () =>
+      page.evaluate(
+        (n) => JSON.parse(localStorage.getItem('aprende_progreso') ?? '{}')[n] ?? null,
+        num
+      );
+    const responder = async (fallarPrimera: boolean) => {
+      for (let i = 0; i < total; i++) {
+        const p = preguntas.nth(i);
+        const correcta = Number(await p.getAttribute('data-correcta'));
+        const valor = fallarPrimera && i === 0 ? (correcta + 1) % 2 : correcta;
+        await p.locator(`input[value="${valor}"]`).check({ force: true });
+      }
+    };
+
+    await responder(true);
+    await expect(bloque.locator('[data-total-texto]')).toHaveText(
+      `Has acertado ${total - 1} de ${total}.`
+    );
+    await expect.poll(completados).toHaveLength(1);
+    expect((await completados())[0].data).toEqual({ tema: num, aciertos: total - 1, total });
+    expect(await progreso()).toEqual({ aciertos: total - 1, total });
+
+    await bloque.locator('[data-repetir]').click();
+    await responder(false);
+    await expect(bloque.locator('[data-total-texto]')).toHaveText(
+      `Has acertado ${total} de ${total}.`
+    );
+    await expect.poll(progreso).toEqual({ aciertos: total, total });
+    expect(await completados()).toHaveLength(1);
+  });
+
   for (const tema of ['alexlight', 'alexdark']) {
     test(`repaso terminado con «Repetir el repaso» visible: axe sin violaciones (${tema})`, async ({
       page
@@ -179,6 +254,7 @@ test.describe('aprende', () => {
       await expect(page.locator('[data-repetir]')).toBeVisible();
       // El índice de secciones (VisualManual) tiene un fallo de contraste preexistente
       // en oscuro con la sección activa; se audita aparte del repaso.
+      // Seguimiento: https://github.com/Alexendros/visualmanual/issues/117
       const resultados = await new AxeBuilder({ page })
         .exclude('nav.ds-section-nav')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
