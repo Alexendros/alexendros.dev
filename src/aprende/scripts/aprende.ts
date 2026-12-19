@@ -32,7 +32,7 @@ function guardarProgreso(p: Progreso | null): void {
 
 function initTooltips(raiz: HTMLElement): void {
   const tip = document.createElement('div');
-  tip.className = 'aprende-tip';
+  tip.className = 'ds-popover aprende-tip';
   tip.setAttribute('aria-hidden', 'true');
   tip.hidden = true;
   document.body.append(tip);
@@ -74,7 +74,7 @@ function initTooltips(raiz: HTMLElement): void {
     else fin();
   };
   const objetivo = (e: Event) =>
-    (e.target as Element | null)?.closest?.<HTMLElement>('.term, .tok') ?? null;
+    (e.target as Element | null)?.closest?.<HTMLElement>('.ds-term, .tok') ?? null;
 
   raiz.addEventListener('pointerover', (e) => {
     const el = objetivo(e);
@@ -99,7 +99,7 @@ function initTooltips(raiz: HTMLElement): void {
   raiz.addEventListener('click', (e) => {
     const el = objetivo(e);
     // Al tocar (no con ratón ni teclado), el primer toque muestra la definición y el segundo navega.
-    if (el?.matches('a.term') && e.detail > 0 && puntero !== 'mouse' && previo !== el) {
+    if (el?.matches('a.ds-term') && e.detail > 0 && puntero !== 'mouse' && previo !== el) {
       e.preventDefault();
       mostrar(el);
       previo = el;

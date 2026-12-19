@@ -13,7 +13,7 @@ interface Props {
 const { c, class: clase } = Astro.props;
 const segmentos = segmentarCodigo(c);
 // Un bloque que puede desplazarse en horizontal debe poder enfocarse (WCAG 2.1.1).
-const desplazable = clase === 'ds-code';
+const desplazable = clase?.includes('ds-code--scroll') ?? false;
 ---
 
 <pre class={clase} tabindex={desplazable ? 0 : undefined}><code>{segmentos.map((s) => s.token === undefined ? s.texto : <span class="tok" tabindex="0" aria-describedby={`tok-${s.token}`}>{s.texto}</span>)}</code></pre>

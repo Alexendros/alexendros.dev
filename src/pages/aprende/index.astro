@@ -55,7 +55,7 @@ const jsonLd = [
       </p>
     </PageHead>
 
-    <dl class="cifras">
+    <dl class="ds-stats">
       {
         cifras.map(([n, l]) => (
           <div>
@@ -85,14 +85,14 @@ const jsonLd = [
         </div>
       </div>
       <ol
-        class="carrusel-pista"
+        class="ds-carousel carrusel-pista"
         tabindex="0"
         aria-label="Temas de la ruta, desplazables"
         data-pista
       >
         {
           TEMAS.map((t) => (
-            <li class="ds-card diapositiva" data-capa={t.capa}>
+            <li class="ds-card ds-card--fluid diapositiva" data-capa={t.capa}>
               <p class="eyebrow">
                 Tema {t.num} de {TEMAS.length} · {ETIQUETA_CAPA[t.capa]}
               </p>
@@ -137,7 +137,7 @@ const jsonLd = [
     </section>
 
     <div class="ruta-pie">
-      <section class="ds-card" aria-labelledby="uso-titulo">
+      <section class="ds-card ds-card--fluid" aria-labelledby="uso-titulo">
         <h2 id="uso-titulo" class="aprende-h2-s">Cómo usar esta web</h2>
         <ul>
           {
@@ -156,7 +156,7 @@ const jsonLd = [
           </span>
         </label>
       </section>
-      <section class="ds-card" aria-labelledby="equipo-titulo">
+      <section class="ds-card ds-card--fluid" aria-labelledby="equipo-titulo">
         <h2 id="equipo-titulo" class="aprende-h2-s">Equipo de referencia</h2>
         <p class="text-muted">
           Los ejemplos se han pensado para esta máquina. En otro equipo Linux, cambia solo lo que

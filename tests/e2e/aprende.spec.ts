@@ -17,7 +17,7 @@ test.describe('aprende', () => {
 
   test('los términos muestran su definición al enfocarlos', async ({ page }) => {
     await page.goto('/aprende/3-servicio/');
-    const termino = page.locator('main .seccion .term').first();
+    const termino = page.locator('main .seccion .ds-term').first();
     await termino.focus();
     const tip = page.locator('.aprende-tip');
     await expect(tip).toBeVisible();
@@ -25,6 +25,62 @@ test.describe('aprende', () => {
     expect(await page.locator(`#${id}`).count()).toBe(1);
     await page.keyboard.press('Escape');
     await expect(tip).toBeHidden();
+  });
+
+  test('portada: cifras y carrusel de temas con desplazamiento por teclado', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/aprende/');
+    const cifras = page.locator('.ds-stats > div');
+    expect(await cifras.count()).toBeGreaterThanOrEqual(2);
+    const carrusel = page.locator('.ds-carousel');
+    await expect(carrusel).toHaveAttribute('tabindex', '0');
+    expect(await carrusel.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await carrusel.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => carrusel.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test('tema: el índice de secciones marca la sección actual al navegar', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/aprende/3-servicio/');
+    const indice = page.locator('nav.ds-section-nav[data-subnav]');
+    await expect(indice).toBeVisible();
+    const enlaces = indice.locator('a');
+    expect(await enlaces.count()).toBeGreaterThanOrEqual(8);
+    await enlaces.nth(3).click();
+    await expect(indice.locator('a[aria-current]')).toHaveCount(1);
+    await expect(enlaces.nth(3)).toHaveAttribute('aria-current', /location|true/);
+  });
+
+  test('tema: bloques de código desplazables, enfocables y con anotaciones', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/aprende/1-programa/');
+    const bloques = page.locator('.ds-code-block');
+    expect(await bloques.count()).toBeGreaterThanOrEqual(1);
+    for (const pre of await bloques.locator('pre.ds-code--scroll').all()) {
+      await expect(pre).toHaveAttribute('tabindex', '0');
+    }
+    const notas = page.locator('.ds-annotated > li');
+    if ((await notas.count()) > 0) {
+      for (const nota of await notas.all())
+        await expect(nota.locator('code, p').first()).toBeVisible();
+    }
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(sobra).toBeLessThanOrEqual(0);
+  });
+
+  test('tema: el filtro de tabla oculta filas y vuelve a mostrarlas', async ({ page }) => {
+    await page.goto('/aprende/1-programa/');
+    const filtro = page.locator('[data-filtro]').first();
+    if ((await filtro.count()) === 0) test.skip(true, 'el tema 1 no declara tablas filtrables');
+    const tabla = filtro.locator('xpath=ancestor::*[.//table][1]').locator('table').first();
+    const antes = await tabla.locator('tbody tr:visible').count();
+    await filtro.fill('zzzz-sin-coincidencias');
+    await expect.poll(() => tabla.locator('tbody tr:visible').count()).toBe(0);
+    await filtro.fill('');
+    await expect.poll(() => tabla.locator('tbody tr:visible').count()).toBe(antes);
   });
 
   test('el selector recomienda lenguaje y tipo de solución', async ({ page }) => {

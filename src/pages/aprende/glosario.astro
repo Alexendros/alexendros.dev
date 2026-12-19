@@ -50,7 +50,7 @@ const jsonLd = [
         {GLOSARIO.length} de {GLOSARIO.length} términos
       </p>
     </div>
-    <nav class="letras" aria-label="Letras del glosario">
+    <nav class="ds-section-nav ds-section-nav--index letras" aria-label="Letras del glosario">
       <ul class="letras-lista">
         {
           [...letras.keys()].map((l) => (
@@ -78,7 +78,7 @@ const jsonLd = [
           <dl class="glosario-lista">
             {entradas.map((e) => (
               <div
-                class="ds-card glosario-entrada scroll-mt-nav"
+                class="ds-card ds-card--fluid glosario-entrada scroll-mt-nav"
                 id={slugTermino(e)}
                 data-entrada={e.claves.join(' ').toLowerCase()}
               >

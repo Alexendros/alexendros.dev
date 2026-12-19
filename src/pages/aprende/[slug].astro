@@ -74,11 +74,11 @@ const jsonLd = [
     </PageHead>
 
     <div class="tema-apertura">
-      <div class="ds-card pregunta-guia">
+      <div class="ds-card ds-card--fluid pregunta-guia">
         <p class="eyebrow">Pregunta guía</p>
         <p class="pregunta-guia-texto">{entrada.pregunta}</p>
       </div>
-      <section class="ds-card objetivos" aria-labelledby="objetivos-titulo">
+      <section class="ds-card ds-card--fluid objetivos" aria-labelledby="objetivos-titulo">
         <h2 id="objetivos-titulo" class="aprende-h2-s">Al terminar este tema sabrás</h2>
         <ul>
           {
@@ -92,7 +92,7 @@ const jsonLd = [
       </section>
     </div>
 
-    <nav class="subnav" aria-label="Secciones del tema" data-subnav>
+    <nav class="ds-section-nav subnav" aria-label="Secciones del tema" data-subnav>
       <ol>
         {
           tema.secs.map((s, n) => (
@@ -155,7 +155,7 @@ const jsonLd = [
           <h2 id="h-reto" class="seccion-titulo">
             Ponlo en práctica
           </h2>
-          <p class="ds-card reto">
+          <p class="ds-card ds-card--fluid reto">
             <Rich t={reto} glosario={glosario} />
           </p>
         </section>
@@ -165,12 +165,16 @@ const jsonLd = [
     <nav class="prevnext" aria-label="Temas anterior y siguiente">
       {
         anterior ? (
-          <a class="ds-card prevnext-enlace" href={rel(pagina, `${anterior.slug}/`)} rel="prev">
+          <a
+            class="ds-card ds-card--fluid prevnext-enlace"
+            href={rel(pagina, `${anterior.slug}/`)}
+            rel="prev"
+          >
             <span class="text-muted">Anterior · tema {anterior.num}</span>
             <strong>{anterior.titulo}</strong>
           </a>
         ) : (
-          <a class="ds-card prevnext-enlace" href={rel(pagina, '')}>
+          <a class="ds-card ds-card--fluid prevnext-enlace" href={rel(pagina, '')}>
             <span class="text-muted">Volver a</span>
             <strong>La ruta de aprendizaje</strong>
           </a>
@@ -179,7 +183,7 @@ const jsonLd = [
       {
         siguiente ? (
           <a
-            class="ds-card prevnext-enlace prevnext-siguiente"
+            class="ds-card ds-card--fluid prevnext-enlace prevnext-siguiente"
             href={rel(pagina, `${siguiente.slug}/`)}
             rel="next"
           >
@@ -187,7 +191,7 @@ const jsonLd = [
             <strong>{siguiente.titulo}</strong>
           </a>
         ) : (
-          <a class="ds-card prevnext-enlace prevnext-siguiente" href={glosario}>
+          <a class="ds-card ds-card--fluid prevnext-enlace prevnext-siguiente" href={glosario}>
             <span class="text-muted">Para repasar</span>
             <strong>El glosario completo</strong>
           </a>
