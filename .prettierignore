@@ -13,3 +13,6 @@ public/og
 CHANGELOG.md
 docs/design/mock-v4-singlepage.html
 src/styles/vendor
+
+# Dentro de <pre> cada espacio cuenta: prettier reformatea la línea.
+src/aprende/componentes/Codigo.astro

@@ -1,0 +1,359 @@
+// Generado desde el artefacto «Fundamentos de informática digital» v26 (2026-12-11).
+// A partir de aquí este fichero es la fuente de verdad: edítalo a mano.
+import type { Tema } from '../../tipos';
+
+export const tema: Tema = {
+  eyebrow: 'Tema 3 · el programa que no termina',
+  h1: 'Servicio | Daemon',
+  lead: 'Qué es un servicio, cómo vive, cómo se habla con él y dónde ponerlo cuando trabajas solo o en equipo.',
+  obj: [
+    'Distinguir un programa que termina de un servicio que sigue en ejecución.',
+    'Crear, arrancar y consultar un servicio con systemd.',
+    'Saber por qué canales se comunica un programa con un servicio.',
+    'Decidir dónde alojar un servicio: tu equipo, un VPS o una plataforma serverless.'
+  ],
+  res: [
+    'Un servicio es un programa que espera y responde; no termina por sí solo.',
+    'En Linux, systemd lo arranca, lo vigila y lo reinicia.',
+    'Se habla con él por un canal: socket, puerto, D-Bus o señales.',
+    'Por defecto debe escuchar solo en local, autenticar peticiones y ejecutarse con el mínimo privilegio.'
+  ],
+  secs: [
+    {
+      id: 't3-que',
+      nav: 'Qué es',
+      t: 'Qué es un servicio',
+      s: 'Del programa que termina al proceso que espera.',
+      b: [
+        {
+          k: 'cards',
+          items: [
+            [
+              'Definición',
+              'Un servicio o daemon es un programa que no termina al acabar una tarea: arranca, queda a la espera y responde a peticiones o eventos mientras el equipo está encendido. No tiene terminal; se controla a través de un gestor.'
+            ],
+            [
+              'Programa que espera',
+              'El tema 1 describía órdenes que se ejecutan y terminan. Un servicio es ese mismo programa convertido en proceso de larga duración. Funciona como un bucle: escucha un socket, un puerto, una cola o un reloj y reacciona cuando algo llega.'
+            ],
+            [
+              'Supervisado',
+              'En Linux lo arranca, vigila y reinicia systemd (PID 1). El servicio no se lanza solo: declara cómo debe ejecutarse en un fichero unit.'
+            ],
+            [
+              'Origen del nombre',
+              '«Daemon» nació en los años 60 en el Project MAC del Instituto Tecnológico de Massachusetts, inspirado en un ser imaginario del físico Maxwell que trabajaba sin descanso y sin que nadie lo viera. De ahí la d final de muchos servicios: sshd, journald.'
+            ]
+          ]
+        },
+        {
+          k: 'h3',
+          t: 'Programa frente a servicio'
+        },
+        {
+          k: 'tabla',
+          h: ['Dimensión', 'Programa (tema 1)', 'Servicio (tema 3)'],
+          rows: [
+            ['Duración', 'Termina al acabar', 'Permanece en ejecución'],
+            ['Quién lo lanza', 'Tú, un script o un temporizador', 'El gestor de servicios'],
+            ['Interfaz', 'Argumentos, stdin, stdout', 'Socket, puerto, API, D-Bus, señales'],
+            ['Errores', 'Código de salida', 'Estado, logs y reinicio automático'],
+            ['Estado', 'Normalmente ninguno', 'Memoria, conexiones, a veces base de datos'],
+            ['Ejemplo', 'Script de backup', 'sshd, PostgreSQL, Ollama']
+          ]
+        }
+      ]
+    },
+    {
+      id: 't3-anatomia',
+      nav: 'Estructura',
+      t: 'Estructura de una unit',
+      s: 'La ficha de configuración de un servicio, explicada línea a línea.',
+      b: [
+        {
+          k: 'anat',
+          nota: 'Copia la unit y guárdala en la ruta de la primera línea.',
+          lines: [
+            ['# ~/.config/systemd/user/docs.service', 'Unit de usuario: no necesita root.'],
+            ['[Unit]', 'Metadatos y dependencias.'],
+            ['Description=Documentación local', 'Texto que verás en systemctl status.'],
+            ['[Service]', 'Cómo se ejecuta el proceso.'],
+            ['Type=simple', 'El proceso lanzado es el servicio; no se bifurca.'],
+            [
+              'ExecStart=/usr/bin/python -m http.server 8000 --bind 127.0.0.1 --directory %h/docs',
+              'Ruta absoluta; escucha solo en local; %h es tu carpeta personal.'
+            ],
+            ['Restart=on-failure', 'Reinicia si cae con error, no si lo paras tú.'],
+            ['RestartSec=5', 'Espera 5 s entre reinicios.'],
+            ['NoNewPrivileges=yes', 'Ni el proceso ni sus hijos pueden ganar privilegios.'],
+            ['[Install]', 'Qué hace enable.'],
+            ['WantedBy=default.target', 'Arranca con tu sesión.']
+          ]
+        }
+      ]
+    },
+    {
+      id: 't3-ciclo',
+      nav: 'Ciclo de vida',
+      t: 'Ciclo de vida',
+      s: 'Los estados que muestra systemctl status.',
+      b: [
+        {
+          k: 'tabla',
+          h: ['Estado', 'Significa', 'Cómo se llega'],
+          rows: [
+            ['inactive', 'Detenido', 'Nunca arrancó o se paró'],
+            [
+              'activating',
+              'Arrancando',
+              'start, arranque del sistema o primera conexión al socket'
+            ],
+            ['active (running)', 'En ejecución', 'El proceso vive y atiende'],
+            ['deactivating', 'Parando', 'stop: recibe SIGTERM y tiene un plazo para cerrar'],
+            [
+              'failed',
+              'Caído',
+              'Salió con error o agotó reinicios; systemctl reset-failed lo limpia'
+            ]
+          ]
+        },
+        {
+          k: 'rule',
+          t: 'Al parar, systemd envía SIGTERM; si el proceso no termina en 90 s (TimeoutStopSec), envía SIGKILL. Un servicio bien hecho captura SIGTERM, cierra conexiones y guarda estado.'
+        }
+      ]
+    },
+    {
+      id: 't3-tipos',
+      nav: 'Tipos',
+      t: 'Tipos de servicio',
+      s: 'Por función y por forma de arrancar.',
+      b: [
+        {
+          k: 'tabla',
+          filtro: true,
+          h: ['Tipo', 'Ejemplos', 'Cómo se habla con él'],
+          rows: [
+            ['De sistema', 'journald, NetworkManager, sshd', 'D-Bus, socket, CLI propia'],
+            [
+              'De usuario',
+              'PipeWire (audio), servicios de la sesión Hyprland',
+              'D-Bus, socket en $XDG_RUNTIME_DIR'
+            ],
+            ['Servidor de red', 'nginx, PostgreSQL, Redis', 'Puerto TCP, HTTP'],
+            [
+              'Worker',
+              'Consumidor de cola, procesador de webhooks',
+              'Cola de mensajes o tabla de trabajos'
+            ],
+            [
+              'Programado',
+              'Unit + temporizador (backup nocturno)',
+              'Nadie le habla: lo dispara el reloj'
+            ],
+            [
+              'Activado bajo demanda',
+              'cups.socket, path units',
+              'La primera conexión o un cambio de fichero lo arranca'
+            ],
+            ['IA residente', 'Ollama (modelos locales), servidor MCP por HTTP', 'API HTTP local']
+          ]
+        }
+      ]
+    },
+    {
+      id: 't3-canales',
+      nav: 'Comunicación',
+      t: 'Cómo se comunica',
+      s: 'Del canal más simple al más desacoplado.',
+      b: [
+        {
+          k: 'tabla',
+          h: ['Canal', 'Alcance', 'Ejemplo'],
+          rows: [
+            ['Señales', 'Mismo equipo, sin datos', 'kill -HUP suele recargar la configuración'],
+            [
+              'Socket UNIX',
+              'Mismo equipo; permisos de fichero',
+              'El audio de PipeWire en /run/user/1000/'
+            ],
+            ['Puerto TCP / HTTP', 'Local o red', 'curl http://127.0.0.1:11434 (Ollama)'],
+            ['D-Bus', 'Escritorio Linux', 'busctl --user list'],
+            [
+              'Cola o base de datos',
+              'Entre máquinas, desacoplado',
+              'Redis, tabla jobs en Postgres o Supabase'
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      id: 't3-operar',
+      nav: 'Operar',
+      t: 'Operar servicios',
+      s: 'Las órdenes básicas para ver, arrancar, parar y diagnosticar servicios.',
+      b: [
+        {
+          k: 'code',
+          nota: 'Sustituye el nombre del servicio por el tuyo.',
+          t: 'systemctl status ollama              # estado, PID y últimas líneas de log\nsystemctl --user list-units --type=service\nsudo systemctl enable --now sshd     # arrancar ya y en cada arranque\njournalctl -u ollama -f              # logs en vivo\nsystemctl --failed                   # qué ha caído\nss -tlnp                             # qué escucha en qué puerto\nsystemd-analyze security sshd        # nota de aislamiento (0 mejor, 10 peor)'
+        }
+      ]
+    },
+    {
+      id: 't3-ejemplos',
+      nav: 'Ejemplos',
+      t: 'Implementaciones de ejemplo',
+      s: 'Linux, IA y repositorios. Pruébalos antes de usarlos en serio.',
+      b: [
+        {
+          k: 'ej',
+          items: [
+            {
+              t: 'Linux · tu primer servicio de usuario',
+              d: 'Sirve una carpeta por HTTP solo en tu equipo, con la unit de la estructura.',
+              c: 'mkdir -p ~/.config/systemd/user ~/docs\n# guarda la unit anotada como ~/.config/systemd/user/docs.service\nsystemctl --user daemon-reload\nsystemctl --user enable --now docs.service\ncurl -I http://127.0.0.1:8000\njournalctl --user -u docs -f'
+            },
+            {
+              t: 'IA · modelos locales como servicio',
+              d: 'Ollama queda residente y expone una API HTTP local. Comprueba el nombre del paquete con pacman -Ss ollama.',
+              c: 'sudo pacman -S ollama-cuda          # variante con CUDA para la RTX 5060\nsudo systemctl enable --now ollama\nollama pull llama3.2\ncurl http://127.0.0.1:11434/api/generate \\\n  -d \'{"model":"llama3.2","prompt":"Hola","stream":false}\''
+            },
+            {
+              t: 'Repositorios · receptor de webhooks',
+              d: 'Servicio mínimo que verifica la firma HMAC de GitHub y lanza un script del tema 1. Detrás de un proxy HTTPS antes de exponerlo.',
+              c: '#!/usr/bin/env python3\nimport hmac, hashlib, os, subprocess\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nSECRET = os.environ["HOOK_SECRET"].encode()\nclass Hook(BaseHTTPRequestHandler):\n    def do_POST(self):\n        body = self.rfile.read(int(self.headers["Content-Length"]))\n        sig = "sha256=" + hmac.new(SECRET, body, hashlib.sha256).hexdigest()\n        if not hmac.compare_digest(sig, self.headers.get("X-Hub-Signature-256", "")):\n            self.send_response(401); self.end_headers(); return\n        subprocess.Popen([os.path.expanduser("~/bin/deploy.sh")])\n        self.send_response(204); self.end_headers()\nHTTPServer(("127.0.0.1", 9000), Hook).serve_forever()'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 't3-donde',
+      nav: 'Dónde vive',
+      t: 'Dónde vive un servicio',
+      s: 'La decisión de un individuo y la de un equipo.',
+      b: [
+        {
+          k: 'tabla',
+          h: ['Dónde', 'Quién lo mantiene', 'Encaja en'],
+          rows: [
+            ['Tu equipo', 'Tú', 'Herramientas personales, modelos locales, desarrollo'],
+            [
+              'VPS',
+              'Tú: sistema, parches, copias',
+              'Servicios propios a bajo coste y con control total'
+            ],
+            [
+              'Contenedor en plataforma',
+              'Compartido',
+              'Equipos que ya empaquetan en imágenes Docker o Podman'
+            ],
+            [
+              'Serverless (Vercel Functions, Supabase Edge Functions)',
+              'El proveedor',
+              'APIs y webhooks con tráfico irregular; pagas por uso'
+            ]
+          ]
+        },
+        {
+          k: 'rule',
+          t: 'Serverless no elimina el servicio: la plataforma lo arranca bajo demanda. A cambio pierdes procesos de larga duración y estado en memoria.'
+        }
+      ]
+    },
+    {
+      id: 't3-calidad',
+      nav: 'Calidad',
+      t: 'Calidad y seguridad',
+      s: 'Lo mínimo antes de dejar un servicio encendido.',
+      b: [
+        {
+          k: 'tabla',
+          filtro: true,
+          h: ['Práctica', 'Cómo', 'Por qué'],
+          rows: [
+            [
+              'Escuchar en local',
+              '--bind 127.0.0.1 salvo que deba ser público',
+              'Un puerto en 0.0.0.0 queda expuesto a toda la red, también la Wi-Fi del café'
+            ],
+            [
+              'Mínimo privilegio',
+              'Unit de usuario, User= o DynamicUser=, NoNewPrivileges=',
+              'Un fallo no compromete el sistema'
+            ],
+            [
+              'Aislamiento',
+              'ProtectSystem=strict, ProtectHome=, PrivateTmp=',
+              'Limita qué puede tocar el proceso'
+            ],
+            [
+              'Medir exposición',
+              'systemd-analyze security nombre.service',
+              'Puntúa el aislamiento de la unit'
+            ],
+            [
+              'Reinicio acotado',
+              'Restart=on-failure con StartLimitBurst=',
+              'Evita bucles de reinicio infinitos'
+            ],
+            [
+              'Secretos',
+              'LoadCredential= o EnvironmentFile= con permisos 0600',
+              'Fuera del código y de la lista de procesos'
+            ],
+            [
+              'Autenticar peticiones',
+              'Firma HMAC en webhooks, tokens en APIs',
+              'Cualquiera puede enviar un POST'
+            ],
+            [
+              'Logs',
+              'Escribir a stdout y stderr',
+              'journald los recoge y rota; sin ficheros propios'
+            ],
+            [
+              'Apagado limpio',
+              'Capturar SIGTERM y cerrar conexiones',
+              'Sin datos corruptos al parar o actualizar'
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      id: 't3-ia',
+      regla:
+        'Regla práctica: trata un servicio de IA como cualquier otro: local por defecto, autenticado y con permisos mínimos.',
+      nav: 'IA',
+      t: 'Inteligencia artificial',
+      s: 'Servicios que ejecutan modelos o dan herramientas a un agente.',
+      b: [
+        {
+          k: 'cards',
+          num: true,
+          items: [
+            [
+              'Modelos locales como servicio',
+              'Ollama queda residente y ofrece una API HTTP en tu equipo: privacidad total y sin coste por llamada, a cambio de usar tu GPU y tu RAM.'
+            ],
+            [
+              'Servidores MCP',
+              'Un servicio puede exponer herramientas (consultar una base de datos, leer tickets) para que un agente de IA las use con un protocolo estándar: MCP.'
+            ],
+            [
+              'Local o remoto',
+              'Un modelo remoto por API es más capaz y no consume tu equipo; uno local no saca datos de tu máquina. Muchos equipos combinan ambos.'
+            ],
+            [
+              'Mismas reglas',
+              'Un servicio de IA es un servicio: escucha en local, autentica peticiones, limita permisos y registra lo que hace.'
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+};

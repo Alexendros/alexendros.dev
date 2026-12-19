@@ -1,0 +1,30 @@
+---
+/**
+ * Definiciones de los términos y fragmentos usados en la página. Ocultas a la
+ * vista; los términos las referencian con aria-describedby (los lectores de
+ * pantalla las anuncian) y el script de tooltips las muestra.
+ */
+import { TOKENS_CODIGO } from '../contenido/codigo';
+import { nombreFuente, slugTermino } from '../marcado';
+import type { EntradaGlosario } from '../tipos';
+
+interface Props {
+  terminos: readonly EntradaGlosario[];
+  tokens: readonly number[];
+}
+const { terminos, tokens } = Astro.props;
+---
+
+<div class="aprende-defs" hidden>
+  {
+    terminos.map((e) => (
+      <p id={`def-${slugTermino(e)}`}>
+        <span>{e.def}</span>
+        <a href={e.fuente} target="_blank" rel="noopener noreferrer">
+          Fuente: {nombreFuente(e.fuente)}
+        </a>
+      </p>
+    ))
+  }
+  {tokens.map((i) => <p id={`tok-${i}`}>{TOKENS_CODIGO[i][1]}</p>)}
+</div>

@@ -1,0 +1,81 @@
+---
+/**
+ * Selector de lenguaje y tipo de solución (tema 1). Sin JavaScript se muestran
+ * las reglas completas en una tabla; con JavaScript, la recomendación aparece
+ * al responder las cuatro preguntas (scripts/aprende.ts + decidir()).
+ */
+import { PREGUNTAS_SELECTOR } from '../contenido/selector';
+---
+
+<form class="selector" data-selector aria-describedby="selector-ayuda">
+  <p id="selector-ayuda" class="text-muted">
+    Responde las cuatro preguntas. La recomendación aparece al final.
+  </p>
+  {
+    PREGUNTAS_SELECTOR.map((p, i) => (
+      <fieldset class="selector-pregunta">
+        <legend>
+          <span class="tnum">{i + 1}/4 · </span>
+          {p.pregunta}
+        </legend>
+        <p class="selector-ayuda text-muted">{p.ayuda}</p>
+        <div class="selector-opciones">
+          {p.opciones.map((o) => (
+            <label class="ds-radio selector-opcion">
+              <input type="radio" name={p.id} value={o.id} />
+              <span>
+                <strong>{o.texto}</strong>
+                <span class="text-muted">{o.detalle}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))
+  }
+  <div class="selector-resultado" aria-live="polite" data-resultado hidden>
+    <dl>
+      <div>
+        <dt>Lenguaje o herramienta</dt>
+        <dd data-r="lenguaje"></dd>
+      </div>
+      <div>
+        <dt>Tipo de solución</dt>
+        <dd data-r="solucion"></dd>
+      </div>
+      <div>
+        <dt>Por qué</dt>
+        <dd data-r="motivo"></dd>
+      </div>
+    </dl>
+    <button class="ds-button ds-button--outline ds-button--sm" type="reset">Empezar de nuevo</button
+    >
+  </div>
+</form>
+
+<details class="ds-details selector-reglas">
+  <summary>Ver todas las reglas del selector</summary>
+  <div class="ds-scroll" tabindex="0" role="region" aria-label="Reglas del selector">
+    <table class="ds-table ds-table--compact">
+      <thead>
+        <tr><th scope="col">Si…</th><th scope="col">Lenguaje o herramienta</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Entregas un único ejecutable</th><td>Go o Rust</td></tr>
+        <tr><th scope="row">Lo mantiene un equipo</th><td>Python o TypeScript (el del repo)</td></tr
+        >
+        <tr><th scope="row">Trabajas con lógica y APIs</th><td>Python (uv run --script)</td></tr>
+        <tr><th scope="row">Datos estructurados en tu equipo</th><td>Nushell o Python</td></tr>
+        <tr><th scope="row">Datos estructurados en varios equipos</th><td>Python</td></tr>
+        <tr><th scope="row">Texto y cualquier UNIX</th><td>POSIX sh</td></tr>
+        <tr><th scope="row">Texto en varios sistemas</th><td>Python o PowerShell 7</td></tr>
+        <tr><th scope="row">Texto en un equipo conocido</th><td>Bash</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Tipo de solución según el disparo: a mano → script local; cada cierto tiempo → script con
+    temporizador de systemd (tema 7); en el repositorio → hook o CI (tema 7); desde fuera → servicio
+    (tema 3); tarea ambigua → agente con permisos acotados (tema 8).
+  </p>
+</details>

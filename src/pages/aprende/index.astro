@@ -1,0 +1,187 @@
+---
+import PageHead from '../../components/PageHead.astro';
+import AprendeLayout from '../../aprende/componentes/AprendeLayout.astro';
+import Definiciones from '../../aprende/componentes/Definiciones.astro';
+import Rich from '../../aprende/componentes/Rich.astro';
+import { TEMAS } from '../../aprende/contenido';
+import { EQUIPO } from '../../aprende/contenido/equipo';
+import { GLOSARIO } from '../../aprende/contenido/glosario';
+import { PREGUNTAS, RETOS } from '../../aprende/contenido/repaso';
+import { terminosUsados, textosDe } from '../../aprende/marcado';
+import { canonica, ETIQUETA_CAPA, rel } from '../../aprende/ruta';
+import { minutosPractica } from '../../aprende/tiempos';
+
+const glosario = rel('', 'glosario/');
+const lead =
+  'Ocho temas que suben de escala: primero las piezas, después el sistema y la red que las sostienen, y al final lo que las lanza solas y la IA. Del tema 1 al 7, cada uno acaba con un apartado de IA; el 8 la trata a fondo.';
+const totalPreguntas = Object.values(PREGUNTAS).reduce((n, p) => n + p.length, 0);
+const cifras = [
+  [TEMAS.length, 'temas'],
+  [GLOSARIO.length, 'términos explicados'],
+  [totalPreguntas, 'preguntas de repaso'],
+  [Object.keys(RETOS).length, 'retos prácticos']
+] as const;
+const usos = [
+  'Sigue el orden: cada tema usa conceptos de los anteriores.',
+  'Pasa el cursor por los términos subrayados (o toca uno en el móvil) para ver su definición y abrir su fuente.',
+  'Cada tema empieza con objetivos y una pregunta guía, y termina con un resumen, un cuestionario y un reto práctico.',
+  'Consulta el glosario para ver todos los términos juntos.'
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: 'Fundamentos de informática digital',
+    description: lead,
+    url: canonica(''),
+    inLanguage: 'es',
+    isAccessibleForFree: true,
+    license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    provider: { '@type': 'Organization', name: 'Alexendros', url: 'https://alexendros.dev' },
+    hasPart: TEMAS.map((t) => ({
+      '@type': 'LearningResource',
+      name: t.titulo,
+      url: canonica(`${t.slug}/`)
+    }))
+  }
+];
+---
+
+<AprendeLayout pagina="" jsonLd={jsonLd}>
+  <div class="page-shell ruta">
+    <PageHead kicker="Ruta de aprendizaje" title="Fundamentos de informática digital">
+      <p slot="description" class="ruta-lead">
+        <Rich t={lead} glosario={glosario} />
+      </p>
+    </PageHead>
+
+    <dl class="cifras">
+      {
+        cifras.map(([n, l]) => (
+          <div>
+            <dt class="tnum">{n}</dt>
+            <dd>{l}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <section class="carrusel" aria-labelledby="temas-titulo" data-carrusel>
+      <div class="carrusel-cabecera">
+        <h2 id="temas-titulo" class="aprende-h2">Los ocho temas</h2>
+        <div class="carrusel-flechas js-only">
+          <button
+            class="ds-button ds-button--outline ds-button--icon"
+            type="button"
+            data-dir="-1"
+            aria-label="Tema anterior">←</button
+          >
+          <button
+            class="ds-button ds-button--outline ds-button--icon"
+            type="button"
+            data-dir="1"
+            aria-label="Tema siguiente">→</button
+          >
+        </div>
+      </div>
+      <ol
+        class="carrusel-pista"
+        tabindex="0"
+        aria-label="Temas de la ruta, desplazables"
+        data-pista
+      >
+        {
+          TEMAS.map((t) => (
+            <li class="ds-card diapositiva" data-capa={t.capa}>
+              <p class="eyebrow">
+                Tema {t.num} de {TEMAS.length} · {ETIQUETA_CAPA[t.capa]}
+              </p>
+              <h3 class="diapositiva-titulo">
+                <span class="diapositiva-num tnum" aria-hidden="true">
+                  {t.num}
+                </span>
+                {t.titulo}
+              </h3>
+              <p class="diapositiva-pregunta">{t.pregunta}</p>
+              <ul class="diapositiva-obj">
+                {t.tema.obj.slice(0, 3).map((o) => (
+                  <li>
+                    <Rich t={o} glosario={glosario} />
+                  </li>
+                ))}
+              </ul>
+              <p class="text-muted diapositiva-meta">
+                {t.tema.secs.length} secciones · ≈ {minutosPractica(t.tema)} min de práctica
+              </p>
+              <p class="diapositiva-progreso text-muted" data-progreso={t.num} hidden />
+              <a class="ds-button diapositiva-cta" href={rel('', `${t.slug}/`)}>
+                Abrir tema {t.num}
+                <span class="sr-only">: {t.titulo}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="carrusel-puntos js-only" data-puntos>
+        {
+          TEMAS.map((t) => (
+            <button
+              type="button"
+              class="carrusel-punto"
+              data-ir={t.num - 1}
+              aria-label={`Ir al tema ${t.num}`}
+            />
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="ruta-pie">
+      <section class="ds-card" aria-labelledby="uso-titulo">
+        <h2 id="uso-titulo" class="aprende-h2-s">Cómo usar esta web</h2>
+        <ul>
+          {
+            usos.map((u) => (
+              <li>
+                <Rich t={u} glosario={glosario} />
+              </li>
+            ))
+          }
+        </ul>
+        <label class="ds-checkbox progreso-opcion js-only">
+          <input type="checkbox" data-guardar-progreso />
+          <span>
+            Guardar mi progreso en este navegador. Se queda solo en este dispositivo y se borra al
+            desmarcarlo.
+          </span>
+        </label>
+      </section>
+      <section class="ds-card" aria-labelledby="equipo-titulo">
+        <h2 id="equipo-titulo" class="aprende-h2-s">Equipo de referencia</h2>
+        <p class="text-muted">
+          Los ejemplos se han pensado para esta máquina. En otro equipo Linux, cambia solo lo que
+          dependa del hardware.
+        </p>
+        <dl class="equipo">
+          {
+            EQUIPO.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>
+                  <Rich t={v} glosario={glosario} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
+    <p class="ruta-glosario">
+      <a class="link" href={glosario}>Ver el glosario completo ({GLOSARIO.length} términos)</a>
+    </p>
+    <Definiciones
+      terminos={terminosUsados(textosDe([lead, usos, TEMAS.map((t) => t.tema.obj), EQUIPO]))}
+      tokens={[]}
+    />
+  </div>
+</AprendeLayout>

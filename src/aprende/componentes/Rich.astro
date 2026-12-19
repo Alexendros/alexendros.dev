@@ -1,0 +1,31 @@
+---
+/**
+ * Texto con los términos del glosario marcados. Cada término enlaza a su
+ * entrada del glosario y se describe con la definición oculta de la página
+ * (Definiciones.astro); scripts/aprende.ts muestra esa definición al pasar
+ * el cursor, enfocar o tocar.
+ */
+import { segmentar } from '../marcado';
+
+interface Props {
+  t: string;
+  /** Prefijo relativo hasta la página del glosario ('../glosario/', './glosario/' o ''). */
+  glosario: string;
+  /** Slug que no se marca (la propia entrada en el glosario). */
+  excluir?: string;
+}
+const { t, glosario, excluir } = Astro.props;
+const segmentos = segmentar(t, excluir);
+---
+
+{
+  segmentos.map((s) =>
+    s.tipo === 'texto' ? (
+      s.texto
+    ) : (
+      <a class="term" href={`${glosario}#${s.slug}`} aria-describedby={`def-${s.slug}`}>
+        {s.texto}
+      </a>
+    )
+  )
+}

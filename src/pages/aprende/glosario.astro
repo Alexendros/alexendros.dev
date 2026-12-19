@@ -1,0 +1,117 @@
+---
+import PageHead from '../../components/PageHead.astro';
+import AprendeLayout from '../../aprende/componentes/AprendeLayout.astro';
+import Definiciones from '../../aprende/componentes/Definiciones.astro';
+import Rich from '../../aprende/componentes/Rich.astro';
+import { GLOSARIO } from '../../aprende/contenido/glosario';
+import { nombreFuente, slugTermino, terminosUsados } from '../../aprende/marcado';
+import { canonica } from '../../aprende/ruta';
+
+const letraDe = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').charAt(0).toUpperCase();
+const ordenadas = [...GLOSARIO].sort((a, b) =>
+  a.claves[0].localeCompare(b.claves[0], 'es', { sensitivity: 'base' })
+);
+const letras = new Map<string, typeof ordenadas>();
+for (const e of ordenadas) {
+  const l = letraDe(e.claves[0]);
+  letras.set(l, [...(letras.get(l) ?? []), e]);
+}
+const terminos = terminosUsados(GLOSARIO.map((e) => e.def));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    name: 'Glosario de Fundamentos de informática digital',
+    url: canonica('glosario/'),
+    inLanguage: 'es',
+    hasDefinedTerm: ordenadas.map((e) => ({
+      '@type': 'DefinedTerm',
+      name: e.claves[0],
+      description: e.def,
+      url: `${canonica('glosario/')}#${slugTermino(e)}`
+    }))
+  }
+];
+---
+
+<AprendeLayout pagina="glosario/" migas={[['Glosario', 'glosario/']]} jsonLd={jsonLd}>
+  <div class="page-shell glosario" data-glosario>
+    <PageHead
+      kicker="Referencia · todos los temas"
+      title="Glosario"
+      description="Los términos explicados en la ruta, en orden alfabético, con un ejemplo cuando ayuda y la fuente donde ampliar cada uno."
+    />
+    <div class="glosario-herramientas">
+      <label class="ds-field glosario-buscar js-only">
+        <span>Buscar un término</span>
+        <input class="ds-input" type="search" autocomplete="off" data-buscar />
+      </label>
+      <p class="text-muted" aria-live="polite" data-contador>
+        {GLOSARIO.length} de {GLOSARIO.length} términos
+      </p>
+    </div>
+    <nav class="letras" aria-label="Letras del glosario">
+      <ul class="letras-lista">
+        {
+          [...letras.keys()].map((l) => (
+            <li>
+              <a href={`#letra-${l.toLowerCase()}`}>{l}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      [...letras].map(([l, entradas]) => (
+        <section
+          class="glosario-letra scroll-mt-nav"
+          id={`letra-${l.toLowerCase()}`}
+          aria-labelledby={`h-letra-${l}`}
+          data-letra
+        >
+          <h2 id={`h-letra-${l}`} class="aprende-h2">
+            {l}{' '}
+            <span class="text-muted glosario-n">
+              · {entradas.length} {entradas.length === 1 ? 'término' : 'términos'}
+            </span>
+          </h2>
+          <dl class="glosario-lista">
+            {entradas.map((e) => (
+              <div
+                class="ds-card glosario-entrada scroll-mt-nav"
+                id={slugTermino(e)}
+                data-entrada={e.claves.join(' ').toLowerCase()}
+              >
+                <dt>{e.claves.join(' · ')}</dt>
+                <dd>
+                  <p>
+                    <Rich t={e.def} glosario="" excluir={slugTermino(e)} />
+                  </p>
+                  {e.ejemplo && (
+                    <p class="glosario-ejemplo">
+                      <span class="text-muted">Ejemplo: </span>
+                      <code>{e.ejemplo}</code>
+                    </p>
+                  )}
+                  <p class="glosario-fuente">
+                    <a class="link" href={e.fuente} target="_blank" rel="noopener noreferrer">
+                      {nombreFuente(e.fuente)}
+                      <span class="sr-only">
+                        {' '}
+                        (fuente de «{e.claves[0]}», abre en otra pestaña)
+                      </span>
+                    </a>
+                  </p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))
+    }
+    <p class="text-muted glosario-sin" data-sin-resultados hidden>
+      Ningún término coincide con la búsqueda.
+    </p>
+    <Definiciones terminos={terminos} tokens={[]} />
+  </div>
+</AprendeLayout>
