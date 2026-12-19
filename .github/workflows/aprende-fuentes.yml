@@ -38,7 +38,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # El plazo global del script (10 min) queda por debajo de timeout-minutes
+      # para que siempre lleguen el resumen y, si hace falta, la incidencia.
       - id: check
+        env:
+          FUENTES_PLAZO_MS: '600000'
         run: pnpm run check:fuentes
 
       - name: Abrir o actualizar la incidencia

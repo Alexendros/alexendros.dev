@@ -112,7 +112,7 @@ const NOMBRES_FUENTE: Record<string, string> = {
   'aur.archlinux.org': 'Arch User Repository',
   'www.w3.org': 'W3C',
   'pypi.org': 'PyPI',
-  'hyprland.org': 'Sitio oficial de Hyprland',
+  'wiki.hypr.land': 'Wiki de Hyprland',
   'uapi-group.org': 'UAPI Group'
 };
 
