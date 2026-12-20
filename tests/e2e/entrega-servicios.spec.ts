@@ -20,7 +20,12 @@ test.describe('F02 F03 F10 servicios y selector de necesidades', () => {
         page.getByRole('link', { name: `Conocer más sobre ${product.title}` })
       ).toHaveAttribute('href', `/servicios/${product.slug}/`);
     }
-    const body = await page.locator('main').innerText();
+    // Solo los paquetes publicados (decisión 0049) llevan importes; el catálogo no.
+    const body = await page.locator('main').evaluate((main) => {
+      const copy = main.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('[data-paquetes]').forEach((node) => node.remove());
+      return copy.textContent ?? '';
+    });
     expect(body).not.toMatch(/€|\bEUR\b|\+\s*IVA\b/i);
     await expect(page.locator('[data-services-proposal-note]')).toContainText(/propuesta/i);
   });

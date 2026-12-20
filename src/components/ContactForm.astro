@@ -42,9 +42,11 @@ const {
 } = Astro.props;
 const moduleLabels = initialModules ? portalModuleDisplayNames(initialModules) : '';
 const vias = [
+  // Los paquetes se suman a las vías: los enlaces ?via= del catálogo siguen preseleccionando.
   ...(paquetesPublicados
-    ? paquetesVisibles().map((p) => ({ id: p.id, label: p.nombre, hint: p.paraQuien }))
-    : homeVias.map((v) => ({ id: v.id, label: v.formLabel, hint: v.formHint }))),
+    ? paquetesVisibles().map((p) => ({ id: p.id, label: `Paquete ${p.nombre}`, hint: p.paraQuien }))
+    : []),
+  ...homeVias.map((v) => ({ id: v.id, label: v.formLabel, hint: v.formHint })),
   {
     id: 'otra' as const,
     label: 'Otra necesidad',

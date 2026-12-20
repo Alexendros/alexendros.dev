@@ -50,7 +50,7 @@ test('vías estáticas en home y elevación solo en cards enlazables', async ({ 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
 
-  const homeRoute = page.locator('#servicios article').first();
+  const homeRoute = page.locator('#servicios article[data-via]').first();
   await expect(homeRoute.locator('.badge-brand')).toBeVisible();
   expect(await homeRoute.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none');
   await homeRoute.hover();
@@ -130,7 +130,7 @@ test('catálogo: tres vías conservan sus superficies', async ({ page }) => {
 test('badges: categoría sólida y atributos neutrales', async ({ page }) => {
   await page.goto('/');
 
-  const card = page.locator('#servicios article').first();
+  const card = page.locator('#servicios article[data-via]').first();
   const category = card.locator('.badge-brand');
   const attribute = card.locator('ul[aria-label="Ámbitos"] .ds-badge').first();
   await expect(category).toHaveClass(/badge-brand/);

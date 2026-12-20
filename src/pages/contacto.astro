@@ -30,6 +30,7 @@ const initialServiceSlug = normalizeServiceSlug(params.get('servicio')) ?? '';
 const initialProjectSlug = normalizeProjectSlug(params.get('proyecto')) ?? '';
 const initialModules = serializePortalModuleIds(normalizePortalModuleIds(params.get('modulos')));
 const initialVia = resolveViaId(params.get('via') ?? '') ?? '';
+const directChannels = contact.channels.filter((c) => c.id === 'telegram' || c.id === 'email');
 ---
 
 <Layout
@@ -46,6 +47,29 @@ const initialVia = resolveViaId(params.get('via') ?? '') ?? '';
         opción.
       </p>
     </PageHead>
+    <p class="mt-4 text-muted wrap-anywhere">
+      También se puede escribir directamente por{' '}
+      {
+        directChannels.map((channel, index) => (
+          <>
+            {index > 0 && ' o por correo a '}
+            <a
+              class="link"
+              href={channel.href}
+              {...(channel.href.startsWith('http')
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+            >
+              {channel.label}
+              {channel.href.startsWith('http') && (
+                <span class="sr-only"> (abre en otra pestaña)</span>
+              )}
+            </a>
+          </>
+        ))
+      }
+      . Respuesta en un día laborable.
+    </p>
 
     <div class="stack-block">
       <ContactForm

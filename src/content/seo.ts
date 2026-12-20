@@ -26,7 +26,7 @@ export const seoByPath = {
   '/servicios/': {
     title: 'Servicios profesionales de programación — Alexendros',
     description:
-      'Colaboración técnica y sitio profesional por módulos. Cada encargo define alcance, plazo y condiciones en la propuesta, sin importes genéricos en el portal.'
+      'Paquetes cerrados de web, tienda online y asistente IA con plazo y precio orientativo, y encargos a medida con alcance, plazo y condiciones por escrito.'
   },
   '/referencias/': {
     title: 'Referencias y proyectos ya realizados — Alexendros',

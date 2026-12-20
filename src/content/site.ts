@@ -26,6 +26,7 @@ export const site = {
   social: {
     github: 'https://github.com/alexendros',
     linkedin: 'https://linkedin.com/in/alexendros',
+    telegram: 'https://t.me/xAlexendros',
     email: 'mailto:contratacion@alexendros.dev'
   }
 } as const;

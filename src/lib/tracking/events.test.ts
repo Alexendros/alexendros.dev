@@ -5,6 +5,8 @@ describe('contactChannelFromHref', () => {
   it('clasifica tel y whatsapp', () => {
     expect(contactChannelFromHref('tel:+34600000000')).toBe('phone');
     expect(contactChannelFromHref('https://wa.me/34600000000')).toBe('whatsapp');
+    expect(contactChannelFromHref('https://t.me/xAlexendros')).toBe('telegram');
+    expect(contactChannelFromHref('tg://resolve?domain=xAlexendros')).toBe('telegram');
     expect(contactChannelFromHref('/contacto/')).toBeNull();
   });
 });
