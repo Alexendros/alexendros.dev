@@ -55,6 +55,16 @@
   --ds-ring: var(--focus-color);
   --ds-shadow: var(--shadow-1);
 
+  /* Superficies que VisualManual solo oscurece con data-theme="dark", que el
+     portal no usa (alexdark): sin reasignarlas se quedaban claras en oscuro.
+     --ds-wash (hover y sección activa de ds-section-nav, botón ghost),
+     --ds-separator (ds-table, ds-code, ds-tabs) y el popover (ds-popover,
+     ds-dialog). visualmanual#117. */
+  --ds-wash: var(--bg-subtle);
+  --ds-separator: var(--border-color);
+  --ds-popover: var(--card);
+  --ds-popover-foreground: var(--fg);
+
   /* Primario y secundario de marca: el sitio no adopta el negro/gris de
      VisualManual. Alimentan .ds-button y futuros componentes ds-*. */
   --ds-primary: var(--brand);

@@ -252,11 +252,8 @@ test.describe('aprende', () => {
         await p.locator(`input[value="${valor}"]`).check({ force: true });
       }
       await expect(page.locator('[data-repetir]')).toBeVisible();
-      // El índice de secciones (VisualManual) tiene un fallo de contraste preexistente
-      // en oscuro con la sección activa; se audita aparte del repaso.
-      // Seguimiento: https://github.com/Alexendros/visualmanual/issues/117
+      // Incluye el índice de secciones con la sección activa (visualmanual#117).
       const resultados = await new AxeBuilder({ page })
-        .exclude('nav.ds-section-nav')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(resultados.violations).toEqual([]);
