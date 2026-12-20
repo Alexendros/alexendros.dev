@@ -201,12 +201,16 @@ export function scanLegacyClasses(source, fileLabel = 'input') {
   return hits;
 }
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+}
+
 /** Selectores `.clase` heredados definidos de nuevo en una hoja CSS. */
 export function scanLegacyCss(css, fileLabel = 'input.css') {
   const code = css.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""');
   const hits = [];
   for (const [legacy, replacement] of Object.entries(LEGACY_CLASSES)) {
-    const re = new RegExp(`\\.${legacy.replace(/-/g, '\\-')}(?![\\w-])`);
+    const re = new RegExp(`\\.${escapeRegExp(legacy)}(?![\\w-])`);
     const m = code.match(re);
     if (!m) continue;
     hits.push({
