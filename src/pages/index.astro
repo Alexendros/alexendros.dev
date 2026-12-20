@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/sections/Hero.astro';
+import Problema from '../components/sections/Problema.astro';
 import Servicios from '../components/sections/Servicios.astro';
 import Referencias from '../components/sections/Referencias.astro';
 import Metodo from '../components/sections/Metodo.astro';
@@ -16,6 +17,7 @@ import { faqPageJsonLd } from '../lib/structuredData';
   jsonLd={faqPageJsonLd(homeFaq)}
 >
   <Hero />
+  <Problema />
   <Servicios />
   <Referencias />
   <Metodo />

@@ -15,6 +15,10 @@ export type PaqueteId = (typeof paqueteIds)[number];
 
 export const MANTENIMIENTO_INCLUIDO = '1 año de mantenimiento incluido';
 
+/** Límite de alcance común a todos los paquetes. */
+export const FUERA_DE_ALCANCE =
+  'Lo que no figura en la lista se presupuesta aparte, por escrito y antes de hacerlo.';
+
 export interface Paquete {
   id: PaqueteId;
   nombre: string;

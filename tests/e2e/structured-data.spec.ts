@@ -67,7 +67,7 @@ function pricingKeysIn(value: unknown, path = ''): string[] {
   return hits;
 }
 
-test('SD-01: la portada declara FAQPage con las cinco preguntas', async ({ page }) => {
+test('SD-01: la portada declara FAQPage con las siete preguntas', async ({ page }) => {
   const nodes = await jsonLdNodes(page, '/');
 
   const faqNodes = nodes.filter((node) => typesOf(node).includes('FAQPage'));
@@ -75,7 +75,7 @@ test('SD-01: la portada declara FAQPage con las cinco preguntas', async ({ page 
 
   const faqNode = faqNodes[0];
   const questions = (faqNode?.mainEntity ?? []) as Array<Record<string, unknown>>;
-  expect(questions, 'FAQPage debe llevar las cinco preguntas').toHaveLength(5);
+  expect(questions, 'FAQPage debe llevar las siete preguntas').toHaveLength(7);
 
   for (const question of questions) {
     expect(question['@type']).toBe('Question');

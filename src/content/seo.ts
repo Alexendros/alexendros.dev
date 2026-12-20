@@ -19,9 +19,9 @@ export type SeoSnippet = z.infer<typeof seoSnippetSchema>;
  */
 export const seoByPath = {
   '/': {
-    title: 'Alexendros — Tecnologías y servicios para negocios',
+    title: 'Páginas web y tiendas para negocios locales — Alexendros',
     description:
-      'Auditoría, diseño y construcción de páginas web, tiendas y herramientas para negocios locales y equipos. Desde Valencia y en remoto, con alcance por escrito.'
+      'Páginas web y tiendas para negocios locales con precio de partida publicado, propuesta por escrito en un día laborable y mantenimiento incluido. Valencia y remoto.'
   },
   '/servicios/': {
     title: 'Servicios profesionales de programación — Alexendros',

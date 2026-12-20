@@ -1,10 +1,12 @@
 import { track as trackVercel } from '@vercel/analytics';
 import { hasConsent } from './consent';
+import { currentAttribution } from './attribution';
 
 export type FunnelEvent =
   | 'page_view'
   | 'view_servicios'
   | 'cta_click'
+  | 'section_view'
   | 'form_start'
   | 'form_step'
   | 'form_submit'
@@ -44,9 +46,38 @@ export function contactChannelFromHref(href: string): ContactChannel | null {
   return null;
 }
 
+/** Zona de la página donde está un enlace: la sección con `id`, o cabecera/pie. */
+export function ctaLocation(element: Element): string {
+  if (element.closest('header')) return 'cabecera';
+  if (element.closest('footer')) return 'pie';
+  return element.closest('section[id]')?.id ?? 'pagina';
+}
+
+/** Emite section_view una vez por sección marcada con `data-track-section`. */
+const seenSections = new Set<string>();
+
+function observeSections(): void {
+  if (typeof IntersectionObserver === 'undefined') return;
+  const seen = seenSections;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const section = (entry.target as HTMLElement).dataset.trackSection ?? '';
+        observer.unobserve(entry.target);
+        if (!section || seen.has(section)) continue;
+        seen.add(section);
+        track('section_view', { section, path: window.location.pathname });
+      }
+    },
+    { threshold: 0.4 }
+  );
+  document.querySelectorAll('[data-track-section]').forEach((node) => observer.observe(node));
+}
+
 /**
- * Instala la captura base del embudo: page_view, view_servicios y clicks de CTA.
- * Idempotente.
+ * Instala la captura base del embudo: page_view (con origen de la visita),
+ * view_servicios, section_view y clicks de CTA con su ubicación. Idempotente.
  */
 export function setupFunnelTracking(): void {
   if (typeof window === 'undefined') return;
@@ -56,12 +87,16 @@ export function setupFunnelTracking(): void {
 
   const emitPage = () => {
     const path = window.location.pathname;
-    track('page_view', { path });
+    track('page_view', { path, source: currentAttribution() });
     if (path.startsWith('/servicios')) track('view_servicios', { path });
   };
 
   emitPage();
-  document.addEventListener('astro:page-load', emitPage);
+  observeSections();
+  document.addEventListener('astro:page-load', () => {
+    emitPage();
+    observeSections();
+  });
   document.addEventListener('click', (event) => {
     const element = event.target as Element | null;
     const anchor = element?.closest?.('a[href]');
@@ -74,11 +109,14 @@ export function setupFunnelTracking(): void {
     }
     const ctaLabel = anchor.getAttribute('data-track-cta')?.trim() ?? '';
     if (ctaLabel) {
-      track('cta_click', { href, label: ctaLabel });
+      track('cta_click', { label: ctaLabel, location: ctaLocation(anchor) });
       return;
     }
     if (href.startsWith('/contacto')) {
-      track('cta_click', { href, label: anchor.textContent?.trim().slice(0, 80) ?? '' });
+      track('cta_click', {
+        label: anchor.textContent?.trim().slice(0, 80) ?? '',
+        location: ctaLocation(anchor)
+      });
     }
   });
 }

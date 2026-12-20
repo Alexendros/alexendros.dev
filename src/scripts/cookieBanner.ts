@@ -118,7 +118,7 @@ export function initCookieBanner(): void {
                 {
                   title: 'Analítica (opcionales)',
                   description:
-                    'En claro: cuentan visitas y rendimiento de forma agregada (Vercel Analytics y Speed Insights), solo en el despliegue de Vercel. No sirve para mostrarte anuncios. Base: consentimiento.',
+                    'En claro: cuentan visitas y rendimiento de forma agregada (Vercel Analytics y Speed Insights), solo en el despliegue de Vercel, y recuerdan durante la visita de dónde llegaste. No sirve para mostrarte anuncios. Base: consentimiento.',
                   linkedCategory: 'analytics'
                 }
               ]

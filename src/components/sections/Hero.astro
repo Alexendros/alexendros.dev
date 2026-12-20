@@ -1,5 +1,6 @@
 ---
-import { homeHero } from '../../content/home';
+import { homeHero, homeTrust } from '../../content/home';
+import { projects } from '../../content/projects';
 import Button from '../Button.astro';
 import FlowDiagram from './FlowDiagram.astro';
 ---
@@ -29,6 +30,37 @@ import FlowDiagram from './FlowDiagram.astro';
           {homeHero.secondaryCta.label}
         </Button>
       </div>
+      <ul
+        class="rise rise-4 mt-8 grid gap-2 text-step--1 text-muted sm:grid-cols-2"
+        aria-label={homeTrust.label}
+        data-trust-strip
+      >
+        {
+          homeTrust.items.map((item) => {
+            const text = item.id === 'proyectos' ? `${projects.length} ${item.text}` : item.text;
+            const external = 'href' in item && item.href.startsWith('http');
+            return (
+              <li class="flex min-w-0 items-start gap-2">
+                <span class="text-success" aria-hidden="true">
+                  ✓
+                </span>
+                {'href' in item ? (
+                  <a
+                    class="link"
+                    href={item.href}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {text}
+                    {external && <span class="sr-only"> (abre en otra pestaña)</span>}
+                  </a>
+                ) : (
+                  <span>{text}</span>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
     </div>
     <FlowDiagram />
   </div>

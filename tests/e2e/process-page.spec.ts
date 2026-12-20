@@ -181,7 +181,7 @@ test('proceso: pasos visibles y sin duraciones comerciales', async ({ page }) =>
   const metodo = page.locator(SECTION);
   await expect(metodo.getByRole('heading', { name: 'Un caso', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Pedir presupuesto' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Ver precios' })).toHaveCount(0);
+  // «Ver precios» vuelve a existir en el hero desde la decisión 0049 (paquetes con precio).
   await expect(page.getByRole('link', { name: 'Reservar una llamada' })).toHaveCount(0);
   for (const step of processPage.steps) {
     await expect(metodo.getByRole('heading', { level: 3, name: step.title })).toBeVisible();

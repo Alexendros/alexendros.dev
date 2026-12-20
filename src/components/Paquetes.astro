@@ -1,5 +1,6 @@
 ---
 import {
+  FUERA_DE_ALCANCE,
   paquetesVisibles,
   precioTexto,
   plazoTexto,
@@ -29,6 +30,7 @@ const visibles = paquetesVisibles();
               <li>{item}</li>
             ))}
           </ul>
+          <p class="text-step--1 text-muted">{FUERA_DE_ALCANCE}</p>
           <p class="text-step-1 font-bold text-primary" data-paquete-precio>
             {precioTexto(p)}
           </p>
