@@ -169,6 +169,37 @@ jobs:
           path: .vercel/output/static
           if-no-files-found: error
 
+  amplify:
+    name: amplify
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Instalar poppler-utils (pdftotext para check-leaks)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      # Mismo build que ejecuta AWS Amplify (amplify.jsonc → build:amplify).
+      - run: pnpm build:amplify
+
+      - name: Árbol versionado limpio tras el build
+        run: git diff --exit-code
+
+      # Cabeceras, redirecciones, subdominios y API sobre el emulador oficial del manifiesto.
+      - run: pnpm smoke:amplify
+
   smoke:
     name: smoke
     if: github.event_name != 'schedule'
@@ -441,6 +472,7 @@ jobs:
         test,
         mutate,
         build,
+        amplify,
         smoke,
         e2e-critical,
         secrets,

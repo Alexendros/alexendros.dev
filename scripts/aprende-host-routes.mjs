@@ -74,7 +74,7 @@ export function insertarRutas(config, rutas) {
   return { ...config, routes: limpias };
 }
 
-function paginasConstruidas(dir) {
+export function paginasConstruidas(dir) {
   const paginas = existsSync(join(dir, 'index.html')) ? [''] : [];
   const ficheros = [];
   for (const e of readdirSync(dir)) {

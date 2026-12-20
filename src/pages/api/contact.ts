@@ -24,8 +24,8 @@ let cachedRedis: Redis | null = null;
 
 function getContactRedis(): Redis {
   if (cachedRedis) return cachedRedis;
-  const url = import.meta.env.UPSTASH_REDIS_REST_URL;
-  const token = import.meta.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? import.meta.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? import.meta.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) throw new Error('redis_misconfigured');
   cachedRedis = new Redis({ url, token });
   return cachedRedis;
@@ -33,8 +33,8 @@ function getContactRedis(): Redis {
 
 function getContactRatelimit(): Ratelimit {
   if (cachedRatelimit) return cachedRatelimit;
-  const url = import.meta.env.UPSTASH_REDIS_REST_URL;
-  const token = import.meta.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? import.meta.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? import.meta.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) throw new Error('redis_misconfigured');
   cachedRatelimit = new Ratelimit({
     redis: new Redis({ url, token }),
@@ -47,12 +47,14 @@ function getContactRatelimit(): Ratelimit {
 function createProductionDeps(): ContactDeps {
   return {
     getEnv: () => ({
-      SMTP_HOST: import.meta.env.SMTP_HOST,
-      SMTP_PORT: import.meta.env.SMTP_PORT,
-      SMTP_USER: import.meta.env.SMTP_USER,
-      SMTP_PASS: import.meta.env.SMTP_PASS,
-      UPSTASH_REDIS_REST_URL: import.meta.env.UPSTASH_REDIS_REST_URL,
-      UPSTASH_REDIS_REST_TOKEN: import.meta.env.UPSTASH_REDIS_REST_TOKEN
+      SMTP_HOST: process.env.SMTP_HOST ?? import.meta.env.SMTP_HOST,
+      SMTP_PORT: process.env.SMTP_PORT ?? import.meta.env.SMTP_PORT,
+      SMTP_USER: process.env.SMTP_USER ?? import.meta.env.SMTP_USER,
+      SMTP_PASS: process.env.SMTP_PASS ?? import.meta.env.SMTP_PASS,
+      UPSTASH_REDIS_REST_URL:
+        process.env.UPSTASH_REDIS_REST_URL ?? import.meta.env.UPSTASH_REDIS_REST_URL,
+      UPSTASH_REDIS_REST_TOKEN:
+        process.env.UPSTASH_REDIS_REST_TOKEN ?? import.meta.env.UPSTASH_REDIS_REST_TOKEN
     }),
     rateLimit: async (ip) => {
       const result = await getContactRatelimit().limit(ip);

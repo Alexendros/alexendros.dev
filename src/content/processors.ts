@@ -14,14 +14,26 @@ export type Processor = {
   privacySummary: string;
   /** Si exige consentimiento de analítica antes de cargar scripts. */
   requiresAnalyticsConsent: boolean;
+  /**
+   * Orígenes que la CSP candidata (Report-Only) retira para observar si sobran.
+   * Sin la marca, la candidata los conserva y no genera informes por ellos.
+   */
+  cspCandidateRemoval?: boolean;
   /** Orígenes CSP (sin comillas). */
   scriptSrc?: readonly string[];
   connectSrc?: readonly string[];
   imgSrc?: readonly string[];
 };
 
-export const PROCESSORS: readonly Processor[] = [
-  {
+/** Destino del build (vite.define en astro.config.mjs); fuera de Vite, Vercel. */
+export function hostingTarget(): 'vercel' | 'amplify' {
+  return typeof __DEPLOY_TARGET__ !== 'undefined' && __DEPLOY_TARGET__ === 'amplify'
+    ? 'amplify'
+    : 'vercel';
+}
+
+const HOSTING: Record<'vercel' | 'amplify', Processor> = {
+  vercel: {
     id: 'vercel-hosting',
     name: 'Vercel',
     kind: 'hosting',
@@ -29,6 +41,18 @@ export const PROCESSORS: readonly Processor[] = [
       'Aloja el sitio estático y las funciones serverless del formulario (Estados Unidos / red global).',
     requiresAnalyticsConsent: false
   },
+  amplify: {
+    id: 'aws-amplify',
+    name: 'Amazon Web Services (AWS Amplify)',
+    kind: 'hosting',
+    privacySummary:
+      'Aloja el sitio y la función del formulario en una región de la UE y lo sirve desde su red de distribución global (Amazon Web Services EMEA SARL, Luxemburgo).',
+    requiresAnalyticsConsent: false
+  }
+};
+
+export const PROCESSORS: readonly Processor[] = [
+  HOSTING[hostingTarget()],
   {
     id: 'proton',
     name: 'Proton Mail',
@@ -55,6 +79,16 @@ export const PROCESSORS: readonly Processor[] = [
     // del propio origen (decisión 0048).
   },
   {
+    id: 'umami',
+    name: 'Umami Cloud',
+    kind: 'analytics',
+    privacySummary:
+      'Medición de visitas y de acciones del embudo (clics en botones de contacto, envíos del formulario, origen de campaña) solo tras consentimiento de analítica. No usa cookies ni identificadores persistentes; los datos se guardan en la región de la UE de Umami.',
+    requiresAnalyticsConsent: true,
+    // Envío directo a /api/send con fetch (src/lib/tracking/umami.ts): sin script de terceros.
+    connectSrc: ['https://gateway.umami.is']
+  },
+  {
     id: 'vercel-speed-insights',
     name: 'Vercel Speed Insights',
     kind: 'analytics',
@@ -70,10 +104,17 @@ export function privacyProcessors(): readonly Processor[] {
   return PROCESSORS;
 }
 
-/** Orígenes únicos para una directiva CSP. */
-export function cspOrigins(field: 'scriptSrc' | 'connectSrc' | 'imgSrc'): readonly string[] {
+/**
+ * Orígenes únicos para una directiva CSP. Con `candidate`, sin los de encargados
+ * marcados con `cspCandidateRemoval` (la política Report-Only que observa si sobran).
+ */
+export function cspOrigins(
+  field: 'scriptSrc' | 'connectSrc' | 'imgSrc',
+  { candidate = false }: { candidate?: boolean } = {}
+): readonly string[] {
   const set = new Set<string>();
   for (const p of PROCESSORS) {
+    if (candidate && p.cspCandidateRemoval) continue;
     const list = p[field];
     if (!list) continue;
     for (const origin of list) set.add(origin);

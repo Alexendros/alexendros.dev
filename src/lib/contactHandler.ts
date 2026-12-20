@@ -83,14 +83,45 @@ function logEvent(
   else console.info(line);
 }
 
+export type DeployPlatform = 'vercel' | 'amplify';
+
+/** Plataforma del build (vite.define en astro.config.mjs); en tests, Vercel. */
+export function deployPlatform(): DeployPlatform {
+  return typeof __DEPLOY_TARGET__ !== 'undefined' && __DEPLOY_TARGET__ === 'amplify'
+    ? 'amplify'
+    : 'vercel';
+}
+
+/** Cabecera de IP que fija la plataforma (un cliente no puede forjarla tras su proxy). */
+export const AMPLIFY_DEFAULT_IP_HEADER = 'cloudfront-viewer-address';
+
+/** `198.51.100.10:46532` → `198.51.100.10`; `[2001:db8::1]:443` → `2001:db8::1`. */
+export function stripPort(value: string): string {
+  const v = value.trim();
+  const bracket = v.match(/^\[([^\]]+)\](?::\d+)?$/);
+  if (bracket) return bracket[1] ?? '';
+  return /^[^:]+:\d+$/.test(v) ? v.slice(0, v.lastIndexOf(':')) : v;
+}
+
 /**
- * IP del cliente para rate-limit.
- * En Vercel la plataforma fija `x-real-ip`; no se usa `x-forwarded-for`
- * (el primer salto no es fiable si un cliente lo forja antes del proxy).
+ * IP del cliente para rate-limit. Nunca se usa `x-forwarded-for` (el primer salto
+ * no es fiable si un cliente lo forja antes del proxy).
+ * - Vercel: la plataforma fija `x-real-ip`.
+ * - Amplify (CloudFront): `CloudFront-Viewer-Address` (ip:puerto), o la cabecera que
+ *   nombre `CLIENT_IP_HEADER` si la plataforma usa otra. En Amplify no se lee
+ *   `x-real-ip`, que allí podría llegar del cliente.
  * Sin IP de plataforma: cadena vacía → el handler responde 503 fail-closed.
  */
-export function clientIp(request: Request): string {
-  return request.headers.get('x-real-ip')?.trim() ?? '';
+export function clientIp(
+  request: Request,
+  platform: DeployPlatform = deployPlatform(),
+  ipHeader: string | undefined = typeof process !== 'undefined'
+    ? process.env.CLIENT_IP_HEADER
+    : undefined
+): string {
+  if (platform === 'vercel') return request.headers.get('x-real-ip')?.trim() ?? '';
+  const header = ipHeader?.trim().toLowerCase() || AMPLIFY_DEFAULT_IP_HEADER;
+  return stripPort(request.headers.get(header)?.split(',')[0] ?? '');
 }
 
 export function isJsonContentType(request: Request): boolean {
@@ -174,7 +205,12 @@ export async function handleContactPost(request: Request, deps: ContactDeps): Pr
   const env = deps.getEnv();
   const ip = clientIp(request);
   if (!ip) {
-    logEvent('error', 'contact_ip_missing', requestId, false);
+    // Solo nombres de cabecera (nunca valores): permiten ver en los logs qué
+    // cabecera de IP entrega la plataforma y fijarla con CLIENT_IP_HEADER.
+    logEvent('error', 'contact_ip_missing', requestId, false, {
+      platform: deployPlatform(),
+      headerNames: [...request.headers.keys()].sort().join(',')
+    });
     return json(503, { ok: false, status: 'retryable_failure', error: 'Service unavailable' });
   }
 

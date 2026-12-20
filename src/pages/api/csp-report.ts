@@ -25,8 +25,8 @@ let cachedRedis: Redis | null = null;
 
 function getRedis(): Redis | null {
   if (cachedRedis) return cachedRedis;
-  const url = import.meta.env.UPSTASH_REDIS_REST_URL;
-  const token = import.meta.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? import.meta.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? import.meta.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null;
   cachedRedis = new Redis({ url, token });
   return cachedRedis;
@@ -46,10 +46,10 @@ function getCspReportRatelimit(): Ratelimit | null {
 
 async function sendCspAlert(alert: CspSignalAlert): Promise<void> {
   const smtp = resolveSmtpConfig({
-    SMTP_HOST: import.meta.env.SMTP_HOST,
-    SMTP_PORT: import.meta.env.SMTP_PORT,
-    SMTP_USER: import.meta.env.SMTP_USER,
-    SMTP_PASS: import.meta.env.SMTP_PASS
+    SMTP_HOST: process.env.SMTP_HOST ?? import.meta.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT ?? import.meta.env.SMTP_PORT,
+    SMTP_USER: process.env.SMTP_USER ?? import.meta.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS ?? import.meta.env.SMTP_PASS
   });
   if (!smtp) return;
 

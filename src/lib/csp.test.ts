@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { PROCESSORS } from '../content/processors';
 import {
   buildCsp,
   CSP_REPORT_TARGETS,
@@ -16,7 +17,9 @@ describe('buildCsp', () => {
     expect(policy).not.toMatch(/unsafe-eval/);
     expect(policy).not.toMatch(/googletagmanager|facebook|clarity|posthog|licdn/i);
     expect(policy).toMatch(/script-src 'self'/);
-    expect(policy).not.toMatch(/https:\/\//);
+    // Único origen externo: la ingesta de Umami, solo en connect-src (decisión 0051).
+    expect(policy.match(/https:\/\/[^\s;]+/g)).toEqual(['https://gateway.umami.is']);
+    expect(policy).toContain("connect-src 'self' https://gateway.umami.is;");
     expect(policy).toMatch(/sha256-/);
   });
 
@@ -56,12 +59,24 @@ describe('buildCsp', () => {
     expect(reportingEndpoints.includes('csp-candidate')).toBe(differs);
   });
 
-  it('la candidata conserva las directivas y retira solo los orígenes de terceros', () => {
+  it('la candidata conserva las directivas y retira solo los orígenes marcados', () => {
     const efectiva = buildCsp({ withHashes: true });
     const candidata = buildCsp({ withHashes: true, candidate: true });
-    expect(candidata).not.toMatch(/https:\/\//);
     const directivas = (p: string) => p.split('; ').map((d) => d.split(' ')[0]);
     expect(directivas(candidata)).toEqual(directivas(efectiva));
-    expect(candidata).toContain("connect-src 'self';");
+    const retirados = PROCESSORS.filter((p) => p.cspCandidateRemoval).flatMap((p) => [
+      ...(p.scriptSrc ?? []),
+      ...(p.connectSrc ?? []),
+      ...(p.imgSrc ?? [])
+    ]);
+    for (const origin of retirados) expect(candidata).not.toContain(origin);
+    if (retirados.length === 0) expect(candidata).toBe(efectiva);
+  });
+
+  it('connect-src admite la ingesta de Umami (sin script de terceros)', () => {
+    const efectiva = buildCsp({ withHashes: true });
+    expect(efectiva).toContain("connect-src 'self' https://gateway.umami.is;");
+    expect(efectiva).toMatch(/script-src 'self' 'sha256-[^;]+;/);
+    expect(efectiva).not.toContain("script-src 'self' https://");
   });
 });

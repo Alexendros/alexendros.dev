@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { staticDir } from './lib/deploy-target.mjs';
 
 const PAQUETES_FILE = 'src/content/paquetes.ts';
 const SOURCE_ENTRIES = ['src', 'public', 'README.md', 'docs/standards'];
-const BUILD_ENTRY = '.vercel/output/static';
+const BUILD_ENTRY = staticDir();
 
 /**
  * Copias vendidas de terceros: bytes inmutables verificados por hash

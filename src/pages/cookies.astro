@@ -96,9 +96,10 @@ function ownerCell(cookie: InventoryCookie): string {
 
     <h2>Analítica opcional</h2>
     <p>
-      {analyticsProcessors.map((p) => p.name).join(' y ')} miden visitas y rendimiento en el despliegue
-      de Vercel. Solo se activan con tu consentimiento y sus bibliotecas no documentan cookies propias
-      para esta medición (art. 6.1.a RGPD y art. 22.2 LSSI-CE).
+      {analyticsProcessors.map((p) => p.name).join(', ')} miden visitas, acciones del embudo y rendimiento.
+      Solo se activan con tu consentimiento y no instalan cookies propias para esta medición; Umami no
+      usa identificadores persistentes y las herramientas de Vercel solo funcionan en su despliegue (art.
+      6.1.a RGPD y art. 22.2 LSSI-CE).
     </p>
 
     <h2>Cómo elegir, cambiar o retirar</h2>

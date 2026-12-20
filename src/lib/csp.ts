@@ -38,18 +38,18 @@ export function inlineStyleHashes(): string[] {
 
 export interface CspDirectiveOptions {
   /**
-   * Política candidata: sin orígenes de terceros. En producción Vercel Analytics
-   * y Speed Insights se sirven y envían desde el propio origen (`/_vercel/...`);
-   * la candidata va en Report-Only para confirmarlo antes de retirarlos de la
-   * política efectiva.
+   * Política candidata: sin los orígenes de encargados marcados con
+   * `cspCandidateRemoval` en processors.ts. Va en Report-Only para confirmar que
+   * sobran antes de retirarlos de la efectiva; sin marcados, coincide con la
+   * efectiva y no se emite.
    */
   candidate?: boolean;
 }
 
-/** Allowlists mínimas: self + Vercel Analytics / Speed Insights. */
+/** Allowlists mínimas: self + orígenes de encargados (processors.ts). */
 export function buildCspDirectives(opts: CspDirectiveOptions = {}): CspDirectiveMap {
   const pick = (field: 'scriptSrc' | 'connectSrc' | 'imgSrc') =>
-    opts.candidate ? [] : cspOrigins(field);
+    cspOrigins(field, { candidate: opts.candidate });
   const scriptExtra = pick('scriptSrc');
   const connectExtra = pick('connectSrc');
   const imgExtra = pick('imgSrc');
