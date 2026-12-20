@@ -270,15 +270,12 @@ const vias = [
     </p>
   </fieldset>
 
-  <label
-    class="inline-flex min-h-11 max-w-full items-center gap-x-3 text-step--1"
-    for="contact-consent"
-  >
+  <label class="ds-checkbox min-h-11 max-w-full text-step--1" for="contact-consent">
     <input
       id="contact-consent"
       type="checkbox"
       name="consent"
-      class={`checkbox shrink-0 ${styles['consent-check']}`}
+      class={styles['consent-check']}
       required
     />
     <span class="min-w-0">

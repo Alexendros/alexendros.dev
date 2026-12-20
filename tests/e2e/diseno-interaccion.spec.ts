@@ -260,7 +260,7 @@ test('C-3: plazo, entrega y garantía presentados como lista de datos', async ({
 
 test('C-4: sombra de tarjeta sin desenfoque', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('.surface-raised').first();
+  const card = page.locator('.ds-card').first();
   const shadow = await card.evaluate((element) => getComputedStyle(element).boxShadow);
   expect(shadow).not.toBe('none');
   expect(shadow).not.toContain('24px');

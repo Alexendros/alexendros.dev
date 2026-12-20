@@ -1,0 +1,27 @@
+/* FAQ de portada sobre ds-details (VisualManual). El vendor aporta borde,
+   radio, fondo de card y padding; aquí solo el indicador +/− del portal y
+   el ancho completo de la columna (el vendor limita a --ds-measure). */
+@layer components {
+  .item {
+    max-width: none;
+  }
+
+  .item > summary {
+    list-style: none;
+  }
+
+  .item > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .item > summary::after {
+    content: '+';
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+    font-weight: 700;
+  }
+
+  .item[open] > summary::after {
+    content: '-';
+  }
+}

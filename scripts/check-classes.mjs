@@ -5,6 +5,8 @@
  * style=, is:inline e innerHTML.
  * Además: clases btn* directas en superficies de conversión protegidas
  * (Hero + ContactCta); no escanea Button.astro ni design-system.
+ * Y piezas heredadas ya migradas a VisualManual (faq-item, card*, menu,
+ * checkbox): prohibidas en atributos class y como selectores en global.css.
  * Uso: pnpm check:classes
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -34,6 +36,24 @@ export const BTN_WHITELIST_EXCEPTIONS = [
   'Referencias.astro',
   'Metodo.astro'
 ];
+
+/**
+ * Clases heredadas (DaisyUI) sustituidas por piezas de VisualManual.
+ * Se comparan como token exacto: `card` no casa con `ds-card` ni `card-img`.
+ */
+export const LEGACY_CLASSES = {
+  'faq-item': 'ds-details',
+  card: 'ds-card',
+  'card-body': 'ds-card',
+  'card-title': 'ds-card',
+  'card-actions': 'ds-card',
+  menu: 'ds-popover',
+  'menu-horizontal': 'ds-popover',
+  checkbox: 'ds-checkbox'
+};
+
+/** Hoja donde vivían las reglas retiradas; no deben volver. */
+export const LEGACY_CSS_FILES = ['src/styles/global.css'];
 
 const RULES = [
   {
@@ -163,6 +183,46 @@ export function scanProtectedBtnSurfaces(source, fileLabel) {
   ];
 }
 
+/** Tokens de clase exactos en class / class:list del markup fuente. */
+export function scanLegacyClasses(source, fileLabel = 'input') {
+  const tokens = new Set(
+    extractClassAttrValues(stripFrontmatterAndScripts(source)).match(/[\w-]+/g) ?? []
+  );
+  const hits = [];
+  for (const [legacy, replacement] of Object.entries(LEGACY_CLASSES)) {
+    if (!tokens.has(legacy)) continue;
+    hits.push({
+      file: fileLabel,
+      id: 'legacy-class',
+      snippet: legacy,
+      message: `clase heredada retirada; usa ${replacement} (VisualManual)`
+    });
+  }
+  return hits;
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+}
+
+/** Selectores `.clase` heredados definidos de nuevo en una hoja CSS. */
+export function scanLegacyCss(css, fileLabel = 'input.css') {
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""');
+  const hits = [];
+  for (const [legacy, replacement] of Object.entries(LEGACY_CLASSES)) {
+    const re = new RegExp(`\\.${escapeRegExp(legacy)}(?![\\w-])`);
+    const m = code.match(re);
+    if (!m) continue;
+    hits.push({
+      file: fileLabel,
+      id: 'legacy-css',
+      snippet: m[0],
+      message: `selector heredado retirado; usa ${replacement} (VisualManual)`
+    });
+  }
+  return hits;
+}
+
 export function scanRepo(root = ROOT) {
   const files = [];
   for (const d of TARGET_DIRS) walk(join(root, d), files);
@@ -172,6 +232,10 @@ export function scanRepo(root = ROOT) {
     const source = readFileSync(file, 'utf8');
     hits.push(...scanSource(source, rel));
     hits.push(...scanProtectedBtnSurfaces(source, rel));
+    hits.push(...scanLegacyClasses(source, rel));
+  }
+  for (const rel of LEGACY_CSS_FILES) {
+    hits.push(...scanLegacyCss(readFileSync(join(root, rel), 'utf8'), rel));
   }
   return hits;
 }
