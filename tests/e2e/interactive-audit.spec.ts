@@ -216,7 +216,7 @@ test.describe('home — FAQ y CTAs', () => {
   test('FAQ: abrir cada ítem, contenido visible y exclusividad name=faq', async ({ page }) => {
     await page.setViewportSize(VIEWPORT_DESKTOP);
     await gotoReady(page, '/');
-    const items = page.locator('#faq details.faq-item');
+    const items = page.locator('#faq details.ds-details');
     const count = await items.count();
     expect(count).toBeGreaterThanOrEqual(3);
 

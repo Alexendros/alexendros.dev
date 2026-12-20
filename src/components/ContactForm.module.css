@@ -44,13 +44,17 @@
     outline-offset: 2px;
   }
 
-  /* Consentimiento: dibujo compacto; el label entero aporta el objetivo táctil. */
+  /* Consentimiento sobre ds-checkbox (VisualManual): el vendor dibuja la
+     casilla nativa a 1.5rem; el label entero aporta el objetivo táctil.
+     Aquí solo el relleno iris del portal (el vendor usa la tinta) y el aviso
+     tras interactuar sin marcarla. */
   .consent-check {
-    width: 1.25rem;
-    height: 1.25rem;
-    min-width: 1.25rem;
-    min-height: 1.25rem;
-    background-size: 0.75rem;
+    accent-color: var(--brand);
+  }
+
+  .consent-check:user-invalid {
+    outline: 2px solid var(--color-danger);
+    outline-offset: 1px;
   }
 
   .req-hint {

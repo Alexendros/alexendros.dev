@@ -3,8 +3,12 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   BTN_WHITELIST_EXCEPTIONS,
+  LEGACY_CLASSES,
   PROTECTED_BTN_SURFACES,
+  scanLegacyClasses,
+  scanLegacyCss,
   scanProtectedBtnSurfaces,
+  scanRepo,
   scanSource
 } from '../../scripts/check-classes.mjs';
 
@@ -100,5 +104,65 @@ describe('check:classes — btn en superficies protegidas', () => {
   it('no aplica a Header ni otras excepciones', () => {
     const raw = '<a class="btn btn-primary" href="/contacto">Contacto</a>';
     expect(scanProtectedBtnSurfaces(raw, 'src/components/Header.astro')).toEqual([]);
+  });
+});
+
+describe('check:classes — piezas heredadas migradas a VisualManual', () => {
+  it('lista cerrada de clases heredadas y su sustituta', () => {
+    expect(LEGACY_CLASSES).toEqual({
+      'faq-item': 'ds-details',
+      card: 'ds-card',
+      'card-body': 'ds-card',
+      'card-title': 'ds-card',
+      'card-actions': 'ds-card',
+      menu: 'ds-popover',
+      'menu-horizontal': 'ds-popover',
+      checkbox: 'ds-checkbox'
+    });
+  });
+
+  it('falla con cada clase heredada en class o class:list', () => {
+    for (const name of Object.keys(LEGACY_CLASSES)) {
+      const markup = `<div class="p-6 ${name}"></div>`;
+      const hits = scanLegacyClasses(markup, 'x.astro');
+      expect(hits.map((h) => h.snippet)).toEqual([name]);
+      expect(hits[0]?.message).toContain(LEGACY_CLASSES[name as keyof typeof LEGACY_CLASSES]);
+    }
+    const list = `<li class:list={['menu', cond && 'font-bold']}></li>`;
+    expect(scanLegacyClasses(list, 'x.astro').map((h) => h.snippet)).toEqual(['menu']);
+    const tpl = '<input class={`checkbox ${styles.x}`} />';
+    expect(scanLegacyClasses(tpl, 'x.astro').map((h) => h.snippet)).toEqual(['checkbox']);
+  });
+
+  it('acepta las piezas ds-* y nombres que solo contienen la palabra', () => {
+    const ok = [
+      '<article class="ds-card card-img"></article>',
+      '<details class="ds-details"></details>',
+      '<ul class="ds-popover" data-menu-button></ul>',
+      '<label class="ds-checkbox"><input type="checkbox" /></label>',
+      '<Icon name="menu" />',
+      '<p>Una card con checkbox y menu en prosa.</p>'
+    ].join('\n');
+    expect(scanLegacyClasses(ok, 'ok.astro')).toEqual([]);
+  });
+
+  it('falla si global.css redefine un selector heredado', () => {
+    const css =
+      '@layer components {\n  .menu li > a:focus-visible { outline: 0; }\n  .card { border: 0; }\n}';
+    expect(scanLegacyCss(css, 'global.css').map((h) => h.snippet)).toEqual(['.card', '.menu']);
+  });
+
+  it('ignora ds-*, comentarios, cadenas y nombres más largos en CSS', () => {
+    const css = [
+      '/* antes: .faq-item y .checkbox */',
+      '.ds-card, .ds-checkbox input, .card-img, .menu-icon { color: red; }',
+      ".x::after { content: '.card'; }"
+    ].join('\n');
+    expect(scanLegacyCss(css, 'global.css')).toEqual([]);
+  });
+
+  it('el repo real queda limpio de piezas heredadas', () => {
+    const hits = scanRepo().filter((h) => h.id === 'legacy-class' || h.id === 'legacy-css');
+    expect(hits).toEqual([]);
   });
 });

@@ -108,7 +108,7 @@ Divergencias conservadas (y por qué):
 - El vendor tiñe el borde con `--ds-danger` cuando el script marca `aria-invalid`; el aviso previo era solo el contorno de `:user-invalid`, así que el borde se devuelve a `--border-strong`. Con el campo inválido **enfocado** gana `:focus-visible` (marca el color de foco), igual que antes.
 - El vendor pinta el placeholder opaco con `--ds-muted-foreground`; se conserva el 50 % de `currentColor` de Tailwind.
 - El vendor añade una transición de 180ms a `background-color`, `color` y `border-color`. Al cambiar de tema esos tres valores ahora se funden en vez de saltar; es la única diferencia perceptible y solo dura la transición.
-- El checkbox de consentimiento **no se migra**: `ds-checkbox` es un contenedor flex con un `input` hijo de 1,5rem, mientras que `.checkbox` es el propio control con `appearance: none`, la marca SVG dibujada, 1,25rem y el objetivo táctil del label. No hay equivalencia exacta.
+- El checkbox de consentimiento se migra aparte, en la fase 5 (abajo).
 
 ### Badges (issue #254, fase 3)
 
@@ -145,6 +145,22 @@ El vendor mide 24px de alto, usa `--ds-text-sm` (hasta 16px), interlineado 1 y f
 | `color`, `font-size`, `line-height` | heredados                               | heredados (`inherit`) |
 
 El vendor limita el ancho a 24rem, añade `padding: 1.5rem`, usa `--ds-shadow` (literal de `tokens.css`) y fija `--ds-card-foreground`. Por eso la ficha se declara en `@layer components` —el mismo sitio que tenía `.surface-card`— y no sin capa: así `p-6` y `radius-surface` de las utilidades siguen ganando y la capa `components` ya está por encima de `vendor` en el orden declarado, sin `!important`. Es la única pieza que no va en el bloque sin capa, y es deliberado.
+
+### Piezas heredadas (fase 5)
+
+Se retiran las últimas clases heredadas de DaisyUI y sus reglas en `global.css`:
+
+| Componente          | Antes                                             | Después                                                                                                         |
+| ------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Faq.astro`         | `details.faq-item` (filete inferior)              | `details.ds-details` en rejilla `gap-3`; `Faq.module.css` añade el indicador +/- y quita el tope `--ds-measure` |
+| `Paquetes.astro`    | `card surface-raised` + `card-body/title/actions` | `ds-card flex h-full flex-col gap-4 radius-surface p-6`                                                         |
+| `Header.astro`      | `ul.menu.surface-raised` (menú móvil)             | `ul.ds-popover` con utilidades de lista; el foco y el 44 px apuntan a `#mobile-nav a`                           |
+| `ContactForm.astro` | `input.checkbox` dibujado (1,25rem)               | `label.ds-checkbox` con la casilla nativa de 1,5rem; relleno `--brand` y `:user-invalid` en el módulo           |
+
+- El menú móvil usa `ds-popover` solo como aspecto: sigue abriéndose con `hidden` y `mobileMenu.ts` (foco, `inert`, Escape), sin el atributo `popover`, para conservar el contrato de los e2e.
+- El vendor pinta `ds-details` y `ds-popover` con `--ds-card`/`--ds-popover` y `--ds-border`, ya puenteados a `--card` y `--border-card`; la sombra es `--ds-shadow` → `--shadow-1`, igual que `.surface-raised`.
+- `Paquetes` hereda el hover `--shadow-2` del bloque de paridad de `.ds-card`. Sigue oculto mientras `paquetesPublicados` es falso.
+- **Gate:** `check:classes` falla si el markup de `src/` vuelve a usar `faq-item`, `card`, `card-body`, `card-title`, `card-actions`, `menu`, `menu-horizontal` o `checkbox`, y si `global.css` vuelve a definir esos selectores.
 
 ### Fuera de alcance
 

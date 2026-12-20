@@ -1,5 +1,6 @@
 ---
 import { homeFaq } from '../../content/home';
+import styles from './Faq.module.css';
 
 interface Props {
   heading?: string;
@@ -20,12 +21,12 @@ const { heading = 'Preguntas frecuentes', id = 'faq' } = Astro.props;
       {heading}
     </h2>
   </div>
-  <div class="mx-auto mt-10 max-w-3xl">
+  <div class="mx-auto mt-10 grid max-w-3xl gap-3">
     {
       homeFaq.map((item) => (
-        <details class="faq-item" name="faq">
+        <details class:list={['ds-details', styles.item]} name="faq">
           <summary class="min-h-12 py-4 font-display font-bold">{item.q}</summary>
-          <p class="pb-4 text-muted">{item.a}</p>
+          <p class="text-muted">{item.a}</p>
         </details>
       ))
     }
