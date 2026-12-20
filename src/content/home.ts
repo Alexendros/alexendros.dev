@@ -2,13 +2,55 @@
 import { commitments } from './commitments';
 
 export const homeHero = {
-  title: 'Auditoría, diseño y construcción de páginas web, tiendas y herramientas para negocios.',
-  lead: 'Desde Valencia y en remoto. Cada encargo empieza con alcance, plazo y condiciones por escrito.',
+  title: 'Páginas web y tiendas para negocios locales, publicadas en 7 a 14 días.',
+  lead: 'Precio de partida publicado, propuesta por escrito en un día laborable y un año de mantenimiento incluido. Desde Valencia y en remoto.',
   primaryCta: {
     label: 'Solicitar propuesta',
     href: '/contacto/?origen=home&motivo=propuestaComercial'
   },
-  secondaryCta: { label: 'Ver servicios', href: '/servicios/' }
+  secondaryCta: { label: 'Ver precios', href: '#servicios' }
+} as const;
+
+/**
+ * Franja de confianza bajo el hero. Solo hechos comprobables en el propio sitio:
+ * sin testimonios, valoraciones ni cifras de clientes que no existan.
+ */
+export const homeTrust = {
+  label: 'Garantías',
+  items: [
+    { id: 'proyectos', text: 'proyectos publicados con su ficha', href: '/referencias/' },
+    { id: 'respuesta', text: `Propuesta por escrito en ${commitments.responseTime}` },
+    { id: 'mantenimiento', text: '1 año de mantenimiento incluido en cada paquete' },
+    {
+      id: 'codigo',
+      text: 'Código de este sitio abierto en GitHub',
+      href: 'https://github.com/Alexendros/alexendros.dev'
+    }
+  ]
+} as const;
+
+/** Problema y resultado: lo que suele frenar a un negocio y cómo se resuelve. */
+export const homeProblema = {
+  eyebrow: 'punto de partida',
+  title: 'Lo que suele frenar a un negocio en internet',
+  items: [
+    {
+      id: 'encontrar',
+      problema: 'Los clientes no encuentran el negocio o no saben cómo contactar.',
+      resultado:
+        'Web adaptada al móvil y preparada para buscadores, con el contacto visible en cada página.'
+    },
+    {
+      id: 'precio',
+      problema: 'Pedir presupuesto lleva semanas y nadie dice cuánto cuesta.',
+      resultado: `Precio de partida publicado y propuesta por escrito en ${commitments.responseTime}.`
+    },
+    {
+      id: 'mantener',
+      problema: 'Una web que nadie sabe actualizar y que se queda vieja.',
+      resultado: 'Entrega documentada y un año de mantenimiento incluido en cada paquete.'
+    }
+  ]
 } as const;
 
 export const homeVias = [
@@ -80,12 +122,20 @@ export const homeFaq = [
   {
     q: '¿Qué incluye la entrega?',
     a: 'El trabajo publicado, su documentación y una explicación de cómo mantenerlo.'
+  },
+  {
+    q: '¿Por qué el precio de los paquetes es de partida?',
+    a: 'El importe final depende del contenido y de las funciones que hagan falta. Se fija por escrito en la propuesta, antes de empezar, y no cambia sin acuerdo.'
+  },
+  {
+    q: '¿Los precios incluyen impuestos?',
+    a: 'No. Los importes publicados no incluyen el IVA; la propuesta indica el total con impuestos.'
   }
 ] as const;
 
 export const homeContactoIntro = {
   eyebrow: '// 04',
   title: 'Contacto',
-  lead: 'Se indica por dónde empezar y qué necesita el proyecto. La propuesta llega por escrito.',
+  lead: 'Se indica por dónde empezar y qué necesita el proyecto. La propuesta, con precio, plazo y alcance, llega por escrito en un día laborable.',
   badges: ['Valencia', 'Remoto', 'Propuesta por escrito']
 } as const;

@@ -1,5 +1,6 @@
 import { normalizePortalModuleIds, serializePortalModuleIds } from '../content/portalModuleIds';
 import { track } from '../lib/tracking/events';
+import { currentAttribution } from '../lib/tracking/attribution';
 import { validateContactClient } from '../lib/contactClientValidate';
 import {
   contactOrigins,
@@ -370,7 +371,7 @@ function initContactForm(form: HTMLFormElement): void {
     clearFieldErrors();
     inFlight = true;
     setSending(true);
-    track('form_submit');
+    track('form_submit', { source: currentAttribution() });
 
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
@@ -403,7 +404,7 @@ function initContactForm(form: HTMLFormElement): void {
         success.focus();
         if (body.replay !== true && !successTracked) {
           successTracked = true;
-          track('contact_form_success', { eventId });
+          track('contact_form_success', { eventId, source: currentAttribution() });
         }
       } else {
         showStatus('error');

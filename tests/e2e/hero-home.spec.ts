@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { seoByPath } from '../../src/content/seo';
 
-const H1 = 'Auditoría, diseño y construcción de páginas web, tiendas y herramientas para negocios.';
+const H1 = 'Páginas web y tiendas para negocios locales, publicadas en 7 a 14 días.';
 const TITLE = seoByPath['/'].title;
 
 const OLD_STRINGS = [
@@ -24,10 +24,12 @@ test('Hero home: copy, CTAs, metadatos y sin cadenas antiguas', async ({ page })
     'href',
     '/contacto/?origen=home&motivo=propuestaComercial'
   );
-  await expect(hero.getByRole('link', { name: 'Ver servicios' })).toHaveAttribute(
+  await expect(hero.getByRole('link', { name: 'Ver precios' })).toHaveAttribute(
     'href',
-    '/servicios/'
+    '#servicios'
   );
+  // Franja de confianza: solo hechos comprobables, sin testimonios inventados.
+  await expect(hero.locator('[data-trust-strip] li')).toHaveCount(4);
 
   await expect(page).toHaveTitle(TITLE);
 

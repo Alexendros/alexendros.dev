@@ -40,7 +40,7 @@ describe('faqPageJsonLd', () => {
 
     expect(node['@type']).toBe('FAQPage');
     const questions = node.mainEntity as Array<Record<string, unknown>>;
-    expect(questions).toHaveLength(5);
+    expect(questions).toHaveLength(7);
     expect(questions.map((question) => question.name)).toEqual(homeFaq.map((item) => item.q));
 
     for (const question of questions) {

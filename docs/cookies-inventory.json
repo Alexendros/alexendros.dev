@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-12-20",
   "policy": "Toda cookie emitida por el sitio debe figurar aquí. audit:cookies falla si detecta una cookie no listada. updatedAt (YYYY-MM-DD) es la fecha de publicación del inventario y de la política /cookies/; hay que actualizarla en cada cambio de contenido.",
   "categories": {
     "necessary": "Técnicas imprescindibles; no requieren consentimiento",
@@ -16,6 +16,16 @@
       "party": "first",
       "label": "Técnica",
       "requiresConsent": false
+    },
+    {
+      "name": "attribution_v1",
+      "owner": "alexendros.dev",
+      "category": "analytics",
+      "purpose": "Guarda durante la visita de dónde llegaste (buscador, enlace o campaña) para saber qué canales traen solicitudes. Es sessionStorage, no una cookie, y se borra al cerrar la pestaña.",
+      "duration": "Sesión",
+      "party": "first",
+      "label": "Analítica",
+      "requiresConsent": true
     }
   ]
 }

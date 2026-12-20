@@ -736,6 +736,21 @@
       "context": "Sin anclaje de precio el visitante tenía que escribir para saber si el servicio le encajaba (issue #239). El titular confirmó el 2026-12-20 los importes de src/content/paquetes.ts: Web desde 349 €, Tienda online desde 790 € y Asistente IA desde 290 €, sin IVA.",
       "decision": "paquetesPublicados pasa a true. Las cifras solo salen de src/content/paquetes.ts y solo llegan al HTML dentro de los huecos data-paquete-precio y data-paquete-letra, como ya preveía check-public-pricing. Esta decisión acota la 0025 a los servicios por propuesta: módulos del portal, fichas de servicio y JSON-LD siguen sin importes (assertNoPricingFields).",
       "consequences": "Portada, /servicios/ y el formulario muestran los paquetes. Cualquier importe fuera de los huecos marcados sigue rompiendo el build. Las renovaciones anuales (120/240/180 €) y la suscripción de terceros del Asistente IA quedan pendientes de revisar según el issue #240."
+    },
+    {
+      "id": "0050",
+      "sequence": 50,
+      "timestamp": "2026-12-20T20:00:00Z",
+      "active": true,
+      "title": "Portada orientada a conversión y medición por origen",
+      "summary": "La portada adopta titular de resultado y público, franja de confianza con hechos comprobables y bloque problema→resultado; la medición añade ubicación del CTA, vistas de sección y origen de la visita.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Auditoría contra la spec de página de comercialización (v1.7) del 2026-12-20: el titular enumeraba servicios, no había prueba de confianza cerca del CTA ni bloque de problema, y los eventos no distinguían ubicación del CTA ni canal de llegada.",
+      "decision": "H1 «Páginas web y tiendas para negocios locales, publicadas en 7 a 14 días» y CTA secundario «Ver precios» (#servicios). homeTrust solo admite hechos comprobables en el sitio (número de fichas en /referencias/, plazo de respuesta, mantenimiento de los paquetes, código abierto); nunca testimonios ni valoraciones inventados. cta_click lleva label y location; section_view se emite una vez por [data-track-section]; page_view, form_submit y contact_form_success llevan source (utm o referente). El origen se guarda en sessionStorage attribution_v1 solo con consentimiento de analítica.",
+      "consequences": "En Vercel Hobby los eventos personalizados y los UTM no se recogen: hace falta Pro (2 propiedades por evento) o Web Analytics Plus para verlos. attribution_v1 figura en el inventario de cookies como analítica."
     }
   ]
 }

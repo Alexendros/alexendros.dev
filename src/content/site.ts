@@ -1,9 +1,9 @@
 export const site = {
   name: 'Alexendros',
   url: 'https://alexendros.dev',
-  titleDefault: 'Alexendros — Tecnologías y servicios para negocios',
+  titleDefault: 'Páginas web y tiendas para negocios locales — Alexendros',
   descriptionDefault:
-    'Auditoría, diseño y construcción de páginas web, tiendas y herramientas para negocios locales y equipos. Desde Valencia y en remoto, con alcance por escrito.',
+    'Páginas web y tiendas para negocios locales con precio de partida publicado, propuesta por escrito en un día laborable y mantenimiento incluido. Valencia y remoto.',
   locale: 'es',
   ogLocale: 'es_ES',
   nav: [
