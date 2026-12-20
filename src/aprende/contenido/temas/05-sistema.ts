@@ -328,7 +328,7 @@ export const tema: Tema = {
     {
       id: 't5-ia',
       regla:
-        'Regla práctica: antes de descargar un modelo, compara su tamaño con la memoria de tu GPU, y a un agente dale solo los permisos que darías a una persona recién incorporada.',
+        'Antes de descargar un modelo, compara su tamaño con la memoria de tu GPU, y a un agente dale solo los permisos que darías a una persona recién incorporada.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Lo que el sistema operativo decide sobre la IA que puedes ejecutar.',

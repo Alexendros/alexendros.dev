@@ -296,7 +296,7 @@ export const tema: Tema = {
     {
       id: 't2l-ia',
       regla:
-        'Regla práctica: comprueba en el registro que cada paquete existe, es el correcto y tiene licencia antes de instalarlo, lo sugiera quien lo sugiera.',
+        'Comprueba en el registro que cada paquete existe, es el correcto y tiene licencia antes de instalarlo, lo sugiera quien lo sugiera.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Librerías que dan acceso a modelos y riesgos nuevos.',

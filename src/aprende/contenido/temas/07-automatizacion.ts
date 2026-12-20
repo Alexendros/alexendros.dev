@@ -308,7 +308,7 @@ export const tema: Tema = {
     {
       id: 't7-ia',
       regla:
-        'Regla práctica: automatiza con scripts lo determinista y deja que el modelo proponga mientras una persona decide.',
+        'Automatiza con scripts lo determinista y deja que el modelo proponga mientras una persona decide.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Cuándo un disparador debe lanzar un modelo y cuándo no.',

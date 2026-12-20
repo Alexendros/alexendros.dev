@@ -118,7 +118,8 @@
   font-size: var(--ds-text-md);
 }
 
-.tema-meta {
+.tema-meta,
+.ruta-cifras {
   margin-block-start: 0.75rem;
   font-size: var(--ds-text-sm);
 }
@@ -127,6 +128,8 @@
   display: grid;
   gap: var(--space-gap);
   margin-block-start: var(--space-block);
+  padding-block-start: var(--space-gap);
+  border-block-start: 1px solid var(--border-color);
 }
 
 @media (width >= 48rem) {
@@ -139,6 +142,189 @@
   margin-block-start: 0.5rem;
   font-size: var(--step-2);
   line-height: var(--leading-tight);
+}
+
+/* ---------- Subnavegación de la ruta ---------- */
+
+.aprende-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem var(--space-page-x);
+  border-block-end: 1px solid var(--border-color);
+  font-size: var(--ds-text-sm);
+}
+
+.aprende-nav-marca {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  align-content: center;
+  flex-wrap: wrap;
+  color: var(--fg);
+  font-weight: var(--ds-weight-semibold);
+  text-decoration: none;
+}
+
+.aprende-nav-sub {
+  color: var(--fg-muted);
+  font-weight: var(--ds-weight-regular);
+}
+
+@media (width < 40rem) {
+  .aprende-nav-sub {
+    display: none;
+  }
+}
+
+.aprende-nav-enlaces {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  list-style: none;
+}
+
+.aprende-nav-enlaces a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.aprende-nav [aria-current='page'] {
+  font-weight: var(--ds-weight-semibold);
+}
+
+/* ---------- Índice de temas (portada) ---------- */
+
+.ruta-temas {
+  max-width: 56rem;
+  margin-block-start: var(--space-section-y);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.ruta-bloque {
+  margin-block-start: var(--space-block);
+}
+
+.ruta-bloque-titulo {
+  color: var(--fg-muted);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+}
+
+.ruta-lista {
+  margin-block-start: 0.5rem;
+  list-style: none;
+  border-block-start: 1px solid var(--border-color);
+}
+
+.ruta-tema {
+  position: relative;
+  max-width: none;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border-color);
+}
+
+.ruta-tema:hover {
+  background: var(--bg-subtle);
+}
+
+.ruta-tema-num {
+  color: var(--fg-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  line-height: 1.9;
+  text-align: end;
+}
+
+.ruta-tema-titulo {
+  font-size: var(--step-1);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.ruta-tema-titulo a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Toda la fila es el enlace, sin anidar contenido dentro de <a>. */
+.ruta-tema-titulo a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ruta-tema-titulo a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ruta-tema-titulo a:focus-visible {
+  outline: none;
+}
+
+.ruta-tema:has(a:focus-visible) {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.ruta-tema-pregunta {
+  margin-block-start: 0.25rem;
+  color: var(--fg-muted);
+}
+
+.ruta-tema-meta {
+  margin-block-start: 0.25rem;
+  font-size: var(--ds-text-sm);
+}
+
+@media (width >= 48rem) {
+  .ruta-tema-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    align-items: baseline;
+  }
+
+  .ruta-tema-pregunta {
+    grid-column: 1;
+  }
+
+  .ruta-tema-meta {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+  }
+}
+
+.ruta-pie {
+  display: grid;
+  gap: var(--space-block);
+  margin-block-start: var(--space-section-y);
+  max-width: var(--measure);
+}
+
+.ruta-glosario {
+  margin-block-start: 1rem;
+}
+
+.progreso-opcion {
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  font-size: var(--ds-text-sm);
+}
+
+.equipo-detalle > p {
+  margin-block-start: 0.5rem;
+  font-size: var(--ds-text-sm);
 }
 
 /* ---------- Secciones ---------- */
@@ -194,8 +380,13 @@
   gap: var(--space-gap);
 }
 
+.tarjeta {
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--border-color);
+}
+
 .tarjeta dt {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tarjeta dd {
@@ -240,13 +431,10 @@
 }
 
 .aprende .ds-table thead th {
-  font-family: var(--ds-font-mono);
   font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--ds-weight-semibold);
   color: var(--ds-muted-foreground);
-  background: var(--bg-subtle);
+  background: transparent;
 }
 
 .ejemplos {
@@ -426,130 +614,6 @@
   margin-block-start: var(--space-section-y);
 }
 
-.carrusel {
-  margin-block-start: var(--space-section-y);
-}
-
-.carrusel-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.aprende .ds-carousel {
-  margin-block-start: 1.25rem;
-  padding-block-start: 0.25rem;
-}
-
-.carrusel-flechas {
-  gap: 0.5rem;
-}
-
-.diapositiva {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  scroll-snap-align: start;
-  min-height: 25rem;
-  justify-content: space-between;
-}
-
-.diapositiva-titulo {
-  display: flex;
-  font-family: var(--font-display);
-  line-height: var(--leading-tight);
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  font-size: var(--ds-text-xl);
-  font-weight: var(--ds-weight-semibold);
-}
-
-.diapositiva-num {
-  flex: none;
-  color: transparent;
-  font: var(--ds-weight-semibold) 5.5rem / 0.85 var(--ds-font-mono);
-  letter-spacing: -0.05em;
-  -webkit-text-stroke: 1.5px var(--ds-border);
-}
-
-.diapositiva-pregunta {
-  color: var(--ds-muted-foreground);
-  font-weight: var(--ds-weight-regular);
-}
-
-.diapositiva-obj {
-  display: grid;
-  gap: 0.375rem;
-  padding-inline-start: 1.125rem;
-  list-style: disc;
-  color: var(--fg-muted);
-  font-size: var(--ds-text-sm);
-}
-
-.diapositiva-meta {
-  margin-block-start: auto;
-  font-size: var(--ds-text-sm);
-}
-
-.diapositiva-cta {
-  align-self: flex-start;
-}
-
-.carrusel-puntos {
-  justify-content: center;
-  gap: 0.25rem;
-}
-
-.carrusel-punto {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 999px;
-}
-
-.carrusel-punto::before {
-  content: '';
-  border-radius: 999px;
-  width: 0.625rem;
-  height: 0.625rem;
-  background: transparent;
-  border: 1px solid var(--ds-border);
-  transition: width var(--ds-duration-fast) var(--ds-ease-out);
-}
-
-.carrusel-punto[aria-current='true']::before {
-  width: 1.5rem;
-  background: var(--ds-primary);
-  border-color: var(--ds-primary);
-  transform: none;
-}
-
-.carrusel-punto:focus-visible {
-  outline: 2px solid var(--focus-color);
-}
-
-.ruta-pie {
-  display: grid;
-  gap: var(--space-gap);
-  margin-block-start: var(--space-section-y);
-}
-
-@media (width >= 56rem) {
-  .ruta-pie {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.progreso-opcion {
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-block-start: 1rem;
-  font-size: var(--ds-text-sm);
-}
-
 .equipo {
   display: grid;
   gap: 0.5rem;
@@ -565,11 +629,6 @@
 
 .equipo dt {
   color: var(--fg-muted);
-}
-
-.ruta-glosario {
-  margin-block-start: var(--space-block);
-  text-align: center;
 }
 
 /* ---------- Glosario ---------- */
@@ -600,13 +659,15 @@
 
 .glosario-lista {
   display: grid;
-  gap: 0.75rem;
   margin-block-start: 1rem;
+  border-block-start: 1px solid var(--border-color);
 }
 
 .glosario-entrada {
   display: grid;
   gap: 0.375rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border-color);
   scroll-margin-top: calc(var(--header-h) + var(--aprende-subnav-h) + 1rem);
 }
 
@@ -618,7 +679,7 @@
 }
 
 .glosario-entrada:target {
-  border-color: var(--brand);
+  background: var(--bg-subtle);
 }
 
 .glosario-entrada dt {
@@ -648,28 +709,12 @@
   text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .carrusel-punto::before {
-    transition: none;
-  }
-
-  .ds-carousel {
-    scroll-behavior: auto;
-  }
-}
-
 @media print {
   .ds-section-nav,
-  .carrusel-flechas,
-  .carrusel-puntos,
+  .aprende-nav,
   .aprende-tip,
   [data-copiar] {
     display: none;
-  }
-
-  .ds-carousel {
-    grid-auto-flow: row;
-    overflow: visible;
   }
 
   .ejemplo:not([open]) > :not(summary) {
@@ -686,40 +731,16 @@
   color: var(--ds-muted-foreground);
 }
 
-.diapositiva .eyebrow {
-  align-self: flex-start;
-  padding: 2px var(--ds-space-3);
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-pill);
-}
-
 /* PageHead: antetítulo alineado con el título. */
 .aprende .page-shell > div:first-child > .eyebrow {
   margin-inline: 0;
   text-align: start;
 }
 
-/* ---------- Cifras (ds-stats) con la voz del portal ---------- */
-
-.aprende .ds-stats {
-  margin-block-start: var(--space-block);
-  text-align: start;
-  border: 1px solid var(--border-color);
-  border-radius: var(--ds-radius);
-  overflow: hidden;
-}
-
-.aprende .ds-stats dt {
-  color: var(--fg);
-  font-size: 1.75rem;
-  font-family: var(--ds-font-mono);
-  font-weight: var(--ds-weight-semibold);
-}
-
 /* ==========================================================================
    Diseño original de la ruta (Fundamentos de informática digital):
-   monocromo neutro con Geist, cabecera de temas, tarjetas planas, número
-   hueco en los temas y cifras en tira. Solo tokens --ds-* de VisualManual.
+   monocromo neutro con Geist bajo la cabecera del portal, índice de temas
+   en lista y tarjetas planas. Solo tokens --ds-* de VisualManual.
    ========================================================================== */
 
 body.aprende-chrome {
@@ -728,81 +749,8 @@ body.aprende-chrome {
   --font-mono: 'Geist Mono', ui-monospace, monospace;
   --ds-font-sans: var(--font-sans);
   --ds-font-mono: var(--font-mono);
-  --header-h: 3.25rem;
 
   font-family: var(--font-sans);
-}
-
-.aprende-cabecera {
-  position: sticky;
-  top: env(safe-area-inset-top, 0);
-  z-index: 50;
-  background: var(--ds-background);
-  border-block-end: 1px solid var(--border-color);
-}
-
-.aprende-cabecera-barra {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: var(--ds-space-2) var(--ds-space-5);
-}
-
-.aprende-temas {
-  display: flex;
-  flex: 1;
-  gap: var(--ds-space-1);
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.aprende-temas::-webkit-scrollbar {
-  display: none;
-}
-
-.aprende-cabecera-acciones {
-  display: flex;
-  flex: none;
-  gap: var(--ds-space-1);
-}
-
-.aprende-tema {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  min-height: var(--ds-control-height-sm);
-  padding-inline: var(--ds-space-3);
-  border-radius: var(--ds-radius-sm);
-  color: var(--ds-foreground);
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-medium);
-  text-decoration: none;
-  transition: background var(--ds-duration-fast) var(--ds-ease-out);
-}
-
-.aprende-tema:hover {
-  background: var(--brand-soft);
-}
-
-.aprende-tema[aria-current='page'] {
-  background: var(--ds-primary);
-  color: var(--ds-primary-foreground);
-}
-
-.aprende-tema:focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-ring);
-  outline-offset: var(--ds-focus-offset);
-}
-
-.aprende-tema-icono {
-  min-width: 2.75rem;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
 }
 
 .aprende h1 {
@@ -829,11 +777,6 @@ body.aprende-chrome {
   text-align: start;
 }
 
-.aprende :where([class*='centered']) {
-  text-align: start;
-  margin-inline: 0;
-}
-
 /* Anterior y siguiente en plano */
 .aprende .ds-prevnext a {
   border-color: var(--border-color);
@@ -842,8 +785,4 @@ body.aprende-chrome {
 .aprende .ds-prevnext a:hover {
   background: var(--brand-soft);
   border-color: var(--border-color);
-}
-
-.aprende .ds-stats > div {
-  padding: var(--ds-space-4) var(--ds-space-5);
 }

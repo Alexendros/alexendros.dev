@@ -86,12 +86,10 @@ describe('VisualManual 2.3.0 · clases usadas por el portal', () => {
   it('/aprende usa todas las piezas formativas migradas', () => {
     const enAprende = (clase: string) => (usos.get(clase) ?? []).some((f) => f.includes('aprende'));
     for (const clase of [
-      'ds-carousel',
       'ds-section-nav',
       'ds-term',
       'ds-code-block',
       'ds-annotated',
-      'ds-stats',
       'ds-card--fluid'
     ]) {
       expect(enAprende(clase), clase).toBe(true);

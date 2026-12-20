@@ -1,6 +1,6 @@
 /**
  * Interacción de /aprende: definiciones emergentes, copiar código, filtros de
- * tabla, selector, repaso, carrusel, búsqueda del glosario y progreso opcional.
+ * tabla, selector, repaso, búsqueda del glosario y progreso opcional.
  * Sin innerHTML: todo el contenido sale del HTML ya renderizado.
  */
 import { decidir, type Respuestas } from '../contenido/selector';
@@ -245,48 +245,16 @@ function initRepaso(raiz: HTMLElement): void {
   });
 }
 
-/* ---------- Carrusel y progreso ---------- */
+/* ---------- Progreso en el índice ---------- */
 
-function initCarrusel(raiz: HTMLElement): void {
-  const c = raiz.querySelector<HTMLElement>('[data-carrusel]');
-  const pista = c?.querySelector<HTMLElement>('[data-pista]');
-  if (!c || !pista) return;
-  const diapositivas = [...pista.children] as HTMLElement[];
-  const puntos = [...c.querySelectorAll<HTMLButtonElement>('[data-ir]')];
-  const ir = (i: number) => {
-    const d = diapositivas[Math.max(0, Math.min(diapositivas.length - 1, i))];
-    pista.scrollTo({ left: d.offsetLeft - pista.offsetLeft, behavior: 'smooth' });
-  };
-  const indice = () => {
-    const x = pista.scrollLeft;
-    let mejor = 0;
-    diapositivas.forEach((d, i) => {
-      if (
-        Math.abs(d.offsetLeft - pista.offsetLeft - x) <
-        Math.abs(diapositivas[mejor].offsetLeft - pista.offsetLeft - x)
-      )
-        mejor = i;
-    });
-    return mejor;
-  };
-  const marcar = () => {
-    const i = indice();
-    puntos.forEach((p, n) => p.setAttribute('aria-current', n === i ? 'true' : 'false'));
-  };
-  c.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) =>
-    b.addEventListener('click', () => ir(indice() + Number(b.dataset.dir)))
-  );
-  puntos.forEach((p) => p.addEventListener('click', () => ir(Number(p.dataset.ir))));
-  pista.addEventListener('scroll', marcar, { passive: true });
-  marcar();
-
+function initProgreso(raiz: HTMLElement): void {
   const casilla = raiz.querySelector<HTMLInputElement>('[data-guardar-progreso]');
   const pintar = () => {
     const p = leerProgreso();
     raiz.querySelectorAll<HTMLElement>('[data-progreso]').forEach((el) => {
       const r = p?.[el.dataset.progreso ?? ''];
       el.hidden = !r;
-      el.textContent = r ? `Repaso: ${r.aciertos} de ${r.total} aciertos` : '';
+      el.textContent = r ? ` · Repaso: ${r.aciertos} de ${r.total} aciertos` : '';
     });
   };
   if (casilla) {
@@ -365,7 +333,7 @@ export function initAprende(): void {
   initFiltros(raiz);
   initSelector(raiz);
   initRepaso(raiz);
-  initCarrusel(raiz);
+  initProgreso(raiz);
   initGlosario(raiz);
   initSubnav(raiz);
 }

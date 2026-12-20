@@ -1,0 +1,51 @@
+---
+/**
+ * Subnavegación de /aprende bajo la cabecera del portal: nombre de la ruta,
+ * índice de temas y glosario. En un tema indica también en cuál se está.
+ */
+import { TEMAS } from '../contenido';
+import { rel, type Pagina } from '../ruta';
+
+interface Props {
+  pagina: Pagina;
+}
+const { pagina } = Astro.props;
+const tema = TEMAS.find((t) => `${t.slug}/` === pagina);
+const enlaces = [
+  { etiqueta: 'Temas', destino: '', hash: '#temas' },
+  { etiqueta: 'Glosario', destino: 'glosario/', hash: '' }
+];
+---
+
+<nav class="aprende-nav" aria-label="Aprende">
+  <a
+    class="aprende-nav-marca"
+    href={rel(pagina, '')}
+    aria-current={pagina === '' ? 'page' : undefined}
+  >
+    Aprende
+    <span class="aprende-nav-sub">Fundamentos de informática digital</span>
+  </a>
+  <ul class="aprende-nav-enlaces">
+    {
+      tema && (
+        <li class="aprende-nav-actual text-muted">
+          Tema {tema.num} de {TEMAS.length}
+        </li>
+      )
+    }
+    {
+      enlaces.map((e) => (
+        <li>
+          <a
+            class="link"
+            href={`${rel(pagina, e.destino)}${e.hash}`}
+            aria-current={e.destino === pagina && !e.hash ? 'page' : undefined}
+          >
+            {e.etiqueta}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

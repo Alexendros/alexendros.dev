@@ -326,7 +326,7 @@ export const tema: Tema = {
     {
       id: 't3-ia',
       regla:
-        'Regla práctica: trata un servicio de IA como cualquier otro: local por defecto, autenticado y con permisos mínimos.',
+        'Trata un servicio de IA como cualquier otro: local por defecto, autenticado y con permisos mínimos.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Servicios que ejecutan modelos o dan herramientas a un agente.',

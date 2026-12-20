@@ -429,7 +429,7 @@ export const tema: Tema = {
     {
       id: 'ia1',
       regla:
-        'Regla práctica: el script hace lo exacto y repetible; el modelo, solo lo que exige interpretar. Valida siempre su salida.',
+        'El script hace lo exacto y repetible; el modelo, solo lo que exige interpretar. Valida siempre su salida.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Qué cambia cuando un script trabaja con un modelo de IA.',

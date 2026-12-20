@@ -9,6 +9,9 @@ interface Props {
   glosario: string;
 }
 const { b, glosario } = Astro.props;
+/** Por debajo de este número de filas, un filtro solo añade ruido. */
+const FILTRO_MIN_FILAS = 12;
+const conFiltro = b.k === 'tabla' && !!b.filtro && b.rows.length >= FILTRO_MIN_FILAS;
 const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
 ---
 
@@ -16,7 +19,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
   b.k === 'cards' && (
     <dl class:list={['tarjetas', b.num && 'tarjetas-num']}>
       {b.items.map(([t, d], i) => (
-        <div class="ds-card ds-card--fluid tarjeta">
+        <div class="tarjeta">
           <dt>
             {b.num && (
               <span class="tarjeta-num" aria-hidden="true">
@@ -36,7 +39,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
 {
   b.k === 'tabla' && (
     <div class="tabla" data-tabla>
-      {b.filtro && (
+      {conFiltro && (
         <label class="ds-field tabla-filtro js-only">
           <span>Filtrar filas</span>
           <input class="ds-input" type="search" data-filtro autocomplete="off" />
@@ -70,7 +73,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
           </tbody>
         </table>
       </div>
-      {b.filtro && (
+      {conFiltro && (
         <p class="tabla-vacia" data-vacia hidden>
           Ninguna fila coincide.
         </p>

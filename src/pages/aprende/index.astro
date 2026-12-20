@@ -15,12 +15,10 @@ const glosario = rel('', 'glosario/');
 const lead =
   'Ocho temas que suben de escala: primero las piezas, después el sistema y la red que las sostienen, y al final lo que las lanza solas y la IA. Del tema 1 al 7, cada uno acaba con un apartado de IA; el 8 la trata a fondo.';
 const totalPreguntas = Object.values(PREGUNTAS).reduce((n, p) => n + p.length, 0);
-const cifras = [
-  [TEMAS.length, 'temas'],
-  [GLOSARIO.length, 'términos explicados'],
-  [totalPreguntas, 'preguntas de repaso'],
-  [Object.keys(RETOS).length, 'retos prácticos']
-] as const;
+const cifras = `${TEMAS.length} temas · ${GLOSARIO.length} términos explicados · ${totalPreguntas} preguntas de repaso · ${Object.keys(RETOS).length} retos prácticos`;
+const bloques = Object.entries(ETIQUETA_CAPA)
+  .map(([capa, etiqueta]) => ({ capa, etiqueta, temas: TEMAS.filter((t) => t.capa === capa) }))
+  .filter((b) => b.temas.length > 0);
 const usos = [
   'Sigue el orden: cada tema usa conceptos de los anteriores.',
   'Pasa el cursor por los términos subrayados (o toca uno en el móvil) para ver su definición y abrir su fuente.',
@@ -49,95 +47,54 @@ const jsonLd = [
 
 <AprendeLayout pagina="" jsonLd={jsonLd}>
   <div class="page-shell ruta">
-    <PageHead kicker="Ruta de aprendizaje" title="Fundamentos de informática digital">
-      <p slot="description" class="ruta-lead">
-        <Rich t={lead} glosario={glosario} />
-      </p>
+    <PageHead
+      kicker="Ruta de aprendizaje"
+      title="Fundamentos de informática digital"
+      centered={false}
+    >
+      <div slot="description">
+        <p class="ruta-lead"><Rich t={lead} glosario={glosario} /></p>
+        <p class="ruta-cifras text-muted tnum">{cifras}</p>
+      </div>
     </PageHead>
 
-    <dl class="ds-stats">
+    <section id="temas" class="ruta-temas" aria-labelledby="temas-titulo">
+      <h2 id="temas-titulo" class="aprende-h2">Temas</h2>
       {
-        cifras.map(([n, l]) => (
-          <div>
-            <dt class="tnum">{n}</dt>
-            <dd>{l}</dd>
-          </div>
+        bloques.map((b) => (
+          <section class="ruta-bloque" aria-labelledby={`bloque-${b.capa}`}>
+            <h3 id={`bloque-${b.capa}`} class="ruta-bloque-titulo">
+              {b.etiqueta}
+            </h3>
+            <ol class="ruta-lista">
+              {b.temas.map((t) => (
+                <li class="ruta-tema" data-capa={t.capa}>
+                  <span class="ruta-tema-num tnum" aria-hidden="true">
+                    {String(t.num).padStart(2, '0')}
+                  </span>
+                  <div class="ruta-tema-cuerpo">
+                    <h4 class="ruta-tema-titulo">
+                      <a href={rel('', `${t.slug}/`)}>
+                        <span class="sr-only">Tema {t.num}: </span>
+                        {t.titulo}
+                      </a>
+                    </h4>
+                    <p class="ruta-tema-pregunta">{t.pregunta}</p>
+                    <p class="ruta-tema-meta text-muted">
+                      {t.tema.secs.length} secciones · ≈ {minutosPractica(t.tema)} min de práctica
+                      <span class="ruta-tema-progreso" data-progreso={t.num} hidden />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
         ))
       }
-    </dl>
-
-    <section class="carrusel" aria-labelledby="temas-titulo" data-carrusel>
-      <div class="carrusel-cabecera">
-        <h2 id="temas-titulo" class="aprende-h2">Los ocho temas</h2>
-        <div class="carrusel-flechas js-only">
-          <button
-            class="ds-button ds-button--outline ds-button--icon"
-            type="button"
-            data-dir="-1"
-            aria-label="Tema anterior">←</button
-          >
-          <button
-            class="ds-button ds-button--outline ds-button--icon"
-            type="button"
-            data-dir="1"
-            aria-label="Tema siguiente">→</button
-          >
-        </div>
-      </div>
-      <ol
-        class="ds-carousel carrusel-pista"
-        tabindex="0"
-        aria-label="Temas de la ruta, desplazables"
-        data-pista
-      >
-        {
-          TEMAS.map((t) => (
-            <li class="ds-card ds-card--fluid diapositiva" data-capa={t.capa}>
-              <p class="eyebrow">
-                Tema {t.num} de {TEMAS.length} · {ETIQUETA_CAPA[t.capa]}
-              </p>
-              <h3 class="diapositiva-titulo">
-                <span class="diapositiva-num tnum" aria-hidden="true">
-                  {t.num}
-                </span>
-                {t.titulo}
-              </h3>
-              <p class="diapositiva-pregunta">{t.pregunta}</p>
-              <ul class="diapositiva-obj">
-                {t.tema.obj.slice(0, 3).map((o) => (
-                  <li>
-                    <Rich t={o} glosario={glosario} />
-                  </li>
-                ))}
-              </ul>
-              <p class="text-muted diapositiva-meta">
-                {t.tema.secs.length} secciones · ≈ {minutosPractica(t.tema)} min de práctica
-              </p>
-              <p class="diapositiva-progreso text-muted" data-progreso={t.num} hidden />
-              <a class="ds-button diapositiva-cta" href={rel('', `${t.slug}/`)}>
-                Abrir tema {t.num}
-                <span class="sr-only">: {t.titulo}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-      <div class="carrusel-puntos js-only" data-puntos>
-        {
-          TEMAS.map((t) => (
-            <button
-              type="button"
-              class="carrusel-punto"
-              data-ir={t.num - 1}
-              aria-label={`Ir al tema ${t.num}`}
-            />
-          ))
-        }
-      </div>
     </section>
 
     <div class="ruta-pie">
-      <section class="ds-card ds-card--fluid" aria-labelledby="uso-titulo">
+      <section aria-labelledby="uso-titulo">
         <h2 id="uso-titulo" class="aprende-h2-s">Cómo usar esta web</h2>
         <ul>
           {
@@ -148,6 +105,9 @@ const jsonLd = [
             ))
           }
         </ul>
+        <p class="ruta-glosario">
+          <a class="link" href={glosario}>Ver el glosario completo ({GLOSARIO.length} términos)</a>
+        </p>
         <label class="ds-checkbox progreso-opcion js-only">
           <input type="checkbox" data-guardar-progreso />
           <span>
@@ -156,8 +116,8 @@ const jsonLd = [
           </span>
         </label>
       </section>
-      <section class="ds-card ds-card--fluid" aria-labelledby="equipo-titulo">
-        <h2 id="equipo-titulo" class="aprende-h2-s">Equipo de referencia</h2>
+      <details class="ds-details equipo-detalle">
+        <summary>Equipo de referencia de los ejemplos</summary>
         <p class="text-muted">
           Los ejemplos se han pensado para esta máquina. En otro equipo Linux, cambia solo lo que
           dependa del hardware.
@@ -174,14 +134,8 @@ const jsonLd = [
             ))
           }
         </dl>
-      </section>
+      </details>
     </div>
-    <p class="ruta-glosario">
-      <a class="link" href={glosario}>Ver el glosario completo ({GLOSARIO.length} términos)</a>
-    </p>
-    <Definiciones
-      terminos={terminosUsados(textosDe([lead, usos, TEMAS.map((t) => t.tema.obj), EQUIPO]))}
-      tokens={[]}
-    />
+    <Definiciones terminos={terminosUsados(textosDe([lead, usos, EQUIPO]))} tokens={[]} />
   </div>
 </AprendeLayout>

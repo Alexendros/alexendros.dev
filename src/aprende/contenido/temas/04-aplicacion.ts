@@ -356,7 +356,7 @@ export const tema: Tema = {
     {
       id: 't4-ia',
       regla:
-        'Regla práctica: la llamada al modelo vive en el backend, y la persona siempre puede corregir o rechazar lo que se genere.',
+        'La llamada al modelo vive en el backend, y la persona siempre puede corregir o rechazar lo que se genere.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Funciones con IA dentro de una aplicación.',

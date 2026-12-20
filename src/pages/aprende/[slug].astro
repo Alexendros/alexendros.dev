@@ -64,6 +64,7 @@ const jsonLd = [
     <PageHead
       kicker={`Tema ${num} de ${TEMAS.length} · ${ETIQUETA_CAPA[entrada.capa]}`}
       title={tema.h1}
+      centered={false}
     >
       <div slot="description" class="tema-intro">
         <p class="tema-lead"><Rich t={tema.lead} glosario={glosario} /></p>
@@ -74,11 +75,11 @@ const jsonLd = [
     </PageHead>
 
     <div class="tema-apertura">
-      <div class="ds-card ds-card--fluid pregunta-guia">
+      <div class="pregunta-guia">
         <p class="eyebrow">Pregunta guía</p>
         <p class="pregunta-guia-texto">{entrada.pregunta}</p>
       </div>
-      <section class="ds-card ds-card--fluid objetivos" aria-labelledby="objetivos-titulo">
+      <section class="objetivos" aria-labelledby="objetivos-titulo">
         <h2 id="objetivos-titulo" class="aprende-h2-s">Al terminar este tema sabrás</h2>
         <ul>
           {
