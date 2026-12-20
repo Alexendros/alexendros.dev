@@ -38,7 +38,8 @@ describe('security headers (vercel.json)', () => {
     expect(csp).toMatch(/frame-ancestors\s+'none'/);
     expect(csp).not.toMatch(/unsafe-eval/);
     expect(csp).not.toMatch(/unsafe-inline/);
-    expect(csp).toMatch(/va\.vercel-scripts\.com/);
+    expect(csp).not.toMatch(/https:\/\//);
+    expect(csp).toContain('report-uri /api/csp-report/?d=enforce');
     expect(csp).not.toMatch(/googletagmanager|facebook|clarity|posthog|licdn/i);
   });
 
@@ -53,10 +54,10 @@ describe('security headers (vercel.json)', () => {
     expect(byKey['referrer-policy']).toBeTruthy();
   });
 
-  it('observa una CSP Report-Only sin unsafe-inline', () => {
-    const reportOnly = byKey['content-security-policy-report-only'] ?? '';
+  it('si hay CSP Report-Only, no usa unsafe-inline', () => {
+    const reportOnly = byKey['content-security-policy-report-only'];
+    if (reportOnly === undefined) return;
     expect(reportOnly).toContain(`report-uri ${CSP_REPORT_URI}`);
-    expect(reportOnly).toContain('report-uri /api/csp-report/');
     expect(reportOnly).not.toMatch(/unsafe-inline/);
     expect(reportOnly).not.toMatch(/unsafe-eval/);
     expect(reportOnly).toMatch(/frame-ancestors\s+'none'/);
@@ -80,6 +81,5 @@ describe('security headers (vercel.json)', () => {
       expect(reporting).toMatch(new RegExp(`${group}\\s*=`));
     }
     expect(reporting).toContain('csp-enforce="/api/csp-report/?d=enforce"');
-    expect(reporting).toContain('csp-candidate="/api/csp-report/?d=report"');
   });
 });

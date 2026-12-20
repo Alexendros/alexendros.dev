@@ -20,11 +20,6 @@ export const CSP_REPORT_TARGETS: Record<CspDisposition, { uri: string; group: st
   report: { uri: `${CSP_REPORT_URI}?d=report`, group: 'csp-candidate' }
 };
 
-/** Valor de la cabecera Reporting-Endpoints con un grupo por política. */
-export const REPORTING_ENDPOINTS = Object.values(CSP_REPORT_TARGETS)
-  .map(({ uri, group }) => `${group}="${uri}"`)
-  .join(', ');
-
 export type CspDirectiveMap = Record<string, string[]>;
 
 function sha256Csp(content: string): string {
@@ -99,4 +94,38 @@ export function buildCsp(opts: BuildCspOptions = {}): string {
     .join('; ');
   if (!opts.reportUri) return body;
   return `${body}; report-uri ${opts.reportUri}; report-to ${opts.reportGroup ?? 'csp-endpoint'}`;
+}
+
+export interface CspHeaderValues {
+  enforce: string;
+  /** null cuando la candidata coincide con la efectiva: no hay nada que observar. */
+  reportOnly: string | null;
+  reportingEndpoints: string;
+}
+
+/**
+ * Cabeceras CSP de vercel.json (SSOT para inject-csp-hashes y los tests).
+ * La Report-Only solo se emite si la candidata difiere de la efectiva; si no,
+ * cada violación se reportaría dos veces.
+ */
+export function cspHeaderValues(): CspHeaderValues {
+  const same = buildCsp({ withHashes: true }) === buildCsp({ withHashes: true, candidate: true });
+  const enforce = buildCsp({
+    withHashes: true,
+    reportUri: CSP_REPORT_TARGETS.enforce.uri,
+    reportGroup: CSP_REPORT_TARGETS.enforce.group
+  });
+  const targets = same ? [CSP_REPORT_TARGETS.enforce] : Object.values(CSP_REPORT_TARGETS);
+  return {
+    enforce,
+    reportOnly: same
+      ? null
+      : buildCsp({
+          withHashes: true,
+          candidate: true,
+          reportUri: CSP_REPORT_TARGETS.report.uri,
+          reportGroup: CSP_REPORT_TARGETS.report.group
+        }),
+    reportingEndpoints: targets.map(({ uri, group }) => `${group}="${uri}"`).join(', ')
+  };
 }

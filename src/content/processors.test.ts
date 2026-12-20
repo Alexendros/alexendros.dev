@@ -15,11 +15,9 @@ describe('processors', () => {
     ]);
   });
 
-  it('solo autoriza hosts de Vercel Analytics', () => {
-    expect(cspOrigins('scriptSrc')).toEqual(['https://va.vercel-scripts.com']);
-    expect(allowedThirdPartyHosts()).toEqual([
-      'va.vercel-scripts.com',
-      'vitals.vercel-insights.com'
-    ]);
+  it('no autoriza hosts de terceros: la medición de Vercel va por /_vercel (0048)', () => {
+    expect(cspOrigins('scriptSrc')).toEqual([]);
+    expect(cspOrigins('connectSrc')).toEqual([]);
+    expect(allowedThirdPartyHosts()).toEqual([]);
   });
 });

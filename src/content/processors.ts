@@ -50,9 +50,9 @@ export const PROCESSORS: readonly Processor[] = [
     kind: 'analytics',
     privacySummary:
       'Medición agregada de visitas (Web Analytics) solo tras consentimiento de analítica y solo en despliegues de Vercel. No usa cookies propias documentadas por la librería.',
-    requiresAnalyticsConsent: true,
-    scriptSrc: ['https://va.vercel-scripts.com'],
-    connectSrc: ['https://va.vercel-scripts.com', 'https://vitals.vercel-insights.com']
+    requiresAnalyticsConsent: true
+    // Sin orígenes CSP: en Vercel el script y los envíos van por /_vercel/insights,
+    // del propio origen (decisión 0048).
   },
   {
     id: 'vercel-speed-insights',
@@ -60,9 +60,8 @@ export const PROCESSORS: readonly Processor[] = [
     kind: 'analytics',
     privacySummary:
       'Métricas de rendimiento (Core Web Vitals) solo tras consentimiento de analítica y solo en despliegues de Vercel.',
-    requiresAnalyticsConsent: true,
-    scriptSrc: ['https://va.vercel-scripts.com'],
-    connectSrc: ['https://vitals.vercel-insights.com', 'https://va.vercel-scripts.com']
+    requiresAnalyticsConsent: true
+    // Sin orígenes CSP: script y envíos por /_vercel/speed-insights (decisión 0048).
   }
 ] as const;
 
