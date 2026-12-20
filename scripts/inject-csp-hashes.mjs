@@ -5,16 +5,26 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCsp, CSP_REPORT_URI } from '../src/lib/csp.ts';
+import { buildCsp, CSP_REPORT_TARGETS, REPORTING_ENDPOINTS } from '../src/lib/csp.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REPORTING_ENDPOINTS = `csp-endpoint="${CSP_REPORT_URI}"`;
 
 function main() {
   const vercelPath = join(root, 'vercel.json');
   const data = JSON.parse(readFileSync(vercelPath, 'utf8'));
-  const enforce = buildCsp({ withHashes: true });
-  const reportOnly = buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI });
+  // La efectiva también reporta: sus bloqueos son los que rompen la página.
+  const enforce = buildCsp({
+    withHashes: true,
+    reportUri: CSP_REPORT_TARGETS.enforce.uri,
+    reportGroup: CSP_REPORT_TARGETS.enforce.group
+  });
+  // Report-Only observa la candidata (sin orígenes de terceros).
+  const reportOnly = buildCsp({
+    withHashes: true,
+    candidate: true,
+    reportUri: CSP_REPORT_TARGETS.report.uri,
+    reportGroup: CSP_REPORT_TARGETS.report.group
+  });
 
   let updated = 0;
   let reportingFound = false;

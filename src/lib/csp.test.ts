@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildCsp, CSP_REPORT_URI, THEME_INIT_SOURCE } from './csp';
+import {
+  buildCsp,
+  CSP_REPORT_TARGETS,
+  CSP_REPORT_URI,
+  REPORTING_ENDPOINTS,
+  THEME_INIT_SOURCE
+} from './csp';
 
 describe('buildCsp', () => {
   it('no emite unsafe-inline ni orígenes de trackers retirados', () => {
@@ -32,10 +38,34 @@ describe('buildCsp', () => {
     };
     const globalHeaders = config.headers?.find((h) => h.source === '/(.*)')?.headers ?? [];
     const byKey = Object.fromEntries(globalHeaders.map((h) => [h.key.toLowerCase(), h.value]));
-    expect(byKey['content-security-policy']).toBe(buildCsp({ withHashes: true }));
-    expect(byKey['content-security-policy-report-only']).toBe(
-      buildCsp({ withHashes: true, reportUri: CSP_REPORT_URI })
+    expect(byKey['content-security-policy']).toBe(
+      buildCsp({
+        withHashes: true,
+        reportUri: CSP_REPORT_TARGETS.enforce.uri,
+        reportGroup: CSP_REPORT_TARGETS.enforce.group
+      })
     );
-    expect(byKey['reporting-endpoints']).toBe(`csp-endpoint="${CSP_REPORT_URI}"`);
+    expect(byKey['content-security-policy-report-only']).toBe(
+      buildCsp({
+        withHashes: true,
+        candidate: true,
+        reportUri: CSP_REPORT_TARGETS.report.uri,
+        reportGroup: CSP_REPORT_TARGETS.report.group
+      })
+    );
+    expect(byKey['reporting-endpoints']).toBe(REPORTING_ENDPOINTS);
+    expect(REPORTING_ENDPOINTS).toBe(
+      'csp-enforce="/api/csp-report/?d=enforce", csp-candidate="/api/csp-report/?d=report"'
+    );
+  });
+
+  it('la candidata conserva las directivas y retira solo los orígenes de terceros', () => {
+    const efectiva = buildCsp({ withHashes: true });
+    const candidata = buildCsp({ withHashes: true, candidate: true });
+    expect(efectiva).toContain('https://va.vercel-scripts.com');
+    expect(candidata).not.toMatch(/https:\/\//);
+    const directivas = (p: string) => p.split('; ').map((d) => d.split(' ')[0]);
+    expect(directivas(candidata)).toEqual(directivas(efectiva));
+    expect(candidata).toContain("connect-src 'self';");
   });
 });

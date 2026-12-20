@@ -691,6 +691,21 @@
       "context": "Con cssCodeSplit: false, src/aprende/aprende.css iba en el bundle global y main transfería 25992 B de CSS en todas las URL de LHCI, por encima de 25600 B, sin que se detectara porque LHCI es opt-in. Al servir aprende.css como hoja aparte (PR #287), el portal baja a 23382 B y /aprende sube a 27020 B (tres hojas, con cabeceras). Retirar del todo las declaraciones anuladas de aprende.css (estilos computados idénticos) lo deja en 26914 B: no basta para volver a 25600 B sin cambiar estilos.",
       "decision": "lighthouserc.json usa assertMatrix: las aserciones comunes para todas las URL, resource-summary:stylesheet:size a 25600 B para las URL fuera de /aprende/ y a 27136 B solo para las de /aprende/. El límite es el valor medido con un margen pequeño.",
       "consequences": "La excepción no se extiende a otras rutas. Si aprende.css crece por encima del margen, LHCI falla y hay que recortar antes de subir el límite. El portal deja de pagar los ~2,6 KB de aprende.css."
+    },
+    {
+      "id": "0047",
+      "sequence": 47,
+      "timestamp": "2026-12-19T23:50:00Z",
+      "active": true,
+      "title": "CSP: la política efectiva reporta y Report-Only observa una candidata",
+      "summary": "Content-Security-Policy añade report-uri y report-to; Content-Security-Policy-Report-Only pasa a ser la candidata sin orígenes de terceros; cada política reporta a su propia dirección y el colector separa contadores, cupo y desbordamiento por disposición.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Auditoría del 2026-12-19: la CSP efectiva y la Report-Only eran idénticas y solo la Report-Only reportaba, así que los bloqueos reales no llegaban al colector y la Report-Only no observaba nada nuevo. En producción Vercel Analytics y Speed Insights se cargan y envían desde el propio origen (/_vercel/insights y /_vercel/speed-insights), así que va.vercel-scripts.com y vitals.vercel-insights.com probablemente sobran en la allowlist. Amplía la decisión 0038.",
+      "decision": "buildCsp acepta candidate: true, que conserva las directivas y retira los orígenes de terceros de src/content/processors.ts. inject-csp-hashes escribe la efectiva con report-uri /api/csp-report/?d=enforce y report-to csp-enforce, y la Report-Only con la candidata, report-uri /api/csp-report/?d=report y report-to csp-candidate; Reporting-Endpoints define los dos grupos. El colector toma la disposición de ?d= (el campo disposition del cuerpo solo si falta, porque algunos navegadores no lo envían). La clave del contador, el cupo de 50 claves, el campo de desbordamiento y el aviso por correo son propios de cada disposición.",
+      "consequences": "Los bloqueos reales cuentan y avisan aparte de las observaciones de la candidata, y el ruido de una no agota el cupo de la otra. Tras un periodo sin informes report de la candidata con analítica aceptada, se pueden retirar los orígenes de Vercel de processors.ts y la efectiva queda igual que la candidata. Los contadores de Upstash cambian de clave (window:v3); los de la ventana en curso empiezan de cero."
     }
   ]
 }

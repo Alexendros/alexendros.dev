@@ -79,6 +79,7 @@ describe('security headers (vercel.json)', () => {
     for (const group of groups) {
       expect(reporting).toMatch(new RegExp(`${group}\\s*=`));
     }
-    expect(reporting).toContain('csp-endpoint="/api/csp-report/"');
+    expect(reporting).toContain('csp-enforce="/api/csp-report/?d=enforce"');
+    expect(reporting).toContain('csp-candidate="/api/csp-report/?d=report"');
   });
 });

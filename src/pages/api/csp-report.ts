@@ -53,9 +53,10 @@ async function sendCspAlert(alert: CspSignalAlert): Promise<void> {
   });
   if (!smtp) return;
 
-  const subject = `[alexendros.dev] CSP umbral ${alert.directive} (${alert.count})`;
+  const subject = `[alexendros.dev] CSP umbral ${alert.disposition} ${alert.directive} (${alert.count})`;
   const text = [
     'Umbral de violaciones CSP cruzado.',
+    `Disposición: ${alert.disposition} (enforce = bloqueado; report = candidata Report-Only)`,
     `Directiva: ${alert.directive}`,
     `Origen: ${alert.origin}`,
     `Conteo (ventana ${CSP_SIGNAL_WINDOW_SECONDS}s): ${alert.count}`,
