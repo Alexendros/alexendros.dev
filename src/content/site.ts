@@ -12,7 +12,7 @@ export const site = {
     { label: 'Metodología', href: '/metodologia/' }
   ],
   footerNav: [
-    { label: 'Identidad', href: '/identidad/' },
+    { label: 'Aviso legal', href: '/identidad/' },
     { label: 'Privacidad', href: '/privacidad/' },
     { label: 'Cookies', href: '/cookies/' },
     { label: 'Accesibilidad', href: '/accesibilidad/' }

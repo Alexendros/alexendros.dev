@@ -21,9 +21,22 @@ test('F07: el pie no tiene tagline, hola@ ni párrafo de cookies', async ({ page
   await expect(footer.getByRole('link', { name: /LinkedIn/ })).toBeVisible();
 });
 
-test('F08: Identidad publica NIF, domicilio completo y contacto', async ({ page }) => {
+test('F08: el aviso legal publica NIF, domicilio completo, contacto y secciones LSSI', async ({
+  page
+}) => {
   await page.goto('/identidad');
   const main = page.locator('main');
+  await expect(main.getByRole('heading', { level: 1, name: 'Aviso legal' })).toBeVisible();
+  for (const heading of [
+    'Titular',
+    'Actividad',
+    'Condiciones de uso',
+    'Propiedad intelectual e industrial',
+    'Responsabilidad y enlaces',
+    'Legislación aplicable y jurisdicción'
+  ]) {
+    await expect(main.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+  }
   await expect(main).toContainText('21002968N');
   await expect(main).toContainText('Calle Pobla de Farnals');
   await expect(main).toContainText('46022');
