@@ -147,3 +147,75 @@ describe('check-visualmanual', () => {
     expect(result.stderr).toContain('LICENSE: no declara «MIT License»');
   });
 });
+
+describe('check-visualmanual: cobertura del tema oscuro', () => {
+  const DARK_TOKENS = `:root { --ds-scrim: #000; }
+[data-theme="light"] { --ds-background: #fff; --ds-info: #00f; }
+[data-theme="dark"] { --ds-background: #000; --ds-info: #9cf; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --ds-background: #000; --ds-info: #9cf; --ds-warning: #fa0; }
+}
+`;
+
+  function bridge(root: string, css: string) {
+    mkdirSync(join(root, 'src/styles'), { recursive: true });
+    writeFileSync(join(root, 'src/styles/alexendros.css'), css);
+  }
+
+  const COMPLETE = `/* puente */
+:root, :root[data-theme='alexdark'] {
+  --ds-background: var(--bg);
+  --ds-info: var(--info);
+  --ds-warning: var(--warning);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ds-background: var(--bg);
+    --ds-info: var(--info);
+    --ds-warning: var(--warning);
+  }
+}
+`;
+
+  it('acepta un puente que cubre todos los tokens oscuros del vendor', () => {
+    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
+    bridge(root, COMPLETE);
+    const result = run(root);
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('3 tokens oscuros cubiertos');
+  });
+
+  it('falla si un token oscuro no está mapeado en :root', () => {
+    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
+    bridge(root, COMPLETE.replace('  --ds-warning: var(--warning);\n}', '}'));
+    const result = run(root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('--ds-warning no está mapeado en :root');
+  });
+
+  it('falla si falta en el bloque de paridad de prefers-color-scheme', () => {
+    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
+    bridge(root, COMPLETE.replace('    --ds-info: var(--info);\n', ''));
+    const result = run(root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('--ds-info falta en el bloque @media');
+  });
+
+  it('falla si la paridad difiere del bloque principal', () => {
+    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
+    bridge(
+      root,
+      COMPLETE.replace('    --ds-background: var(--bg);', '    --ds-background: var(--card);')
+    );
+    const result = run(root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('--ds-background vale var(--card) en el bloque oscuro');
+  });
+
+  it('falla si el vendor oscurece tokens y no hay capa de personalización', () => {
+    const result = run(tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS }));
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('src/styles/alexendros.css: falta la capa de personalización');
+  });
+});

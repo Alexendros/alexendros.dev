@@ -78,17 +78,29 @@
   --ds-accent-foreground: var(--brand-fg);
   --ds-accent-soft: var(--brand-soft);
 
-  /* Semánticos de estado. */
+  /* Semánticos de estado: texto, superficie suave (ds-badge, ds-alert) y
+     botón destructivo. El velo de ds-dialog usa --scrim, siempre oscuro. */
   --ds-danger: var(--danger);
+  --ds-danger-soft: var(--danger-soft);
   --ds-destructive: var(--danger);
+  --ds-destructive-hover: var(--danger-hover);
+  --ds-destructive-foreground: var(--danger-fg);
   --ds-success: var(--success);
+  --ds-success-soft: var(--success-soft);
+  --ds-warning: var(--warning);
+  --ds-warning-soft: var(--warning-soft);
+  --ds-info: var(--info);
+  --ds-info-soft: var(--info-soft);
+  --ds-scrim: var(--scrim);
 }
 
 /* Puente para quien sigue al sistema operativo. No duplica valores de tema:
    los tokens del sitio (--bg, --fg, …) ya cambian solos y basta con reasignar.
    Este bloque existe solo por especificidad: el vendor define el tema oscuro
    con `:root:not([data-theme])` (0,2,0) dentro de la media query, y esa regla
-   ganaría a nuestro `:root` (0,1,0) aunque vaya antes en el archivo. */
+   ganaría a nuestro `:root` (0,1,0) aunque vaya antes en el archivo.
+   check-visualmanual exige que aquí estén todos los tokens que el vendor
+   oscurece y con el mismo valor que en el bloque principal. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --ds-background: var(--bg);
@@ -115,8 +127,16 @@
     --ds-accent-foreground: var(--brand-fg);
     --ds-accent-soft: var(--brand-soft);
     --ds-danger: var(--danger);
+    --ds-danger-soft: var(--danger-soft);
     --ds-destructive: var(--danger);
+    --ds-destructive-hover: var(--danger-hover);
+    --ds-destructive-foreground: var(--danger-fg);
     --ds-success: var(--success);
+    --ds-success-soft: var(--success-soft);
+    --ds-warning: var(--warning);
+    --ds-warning-soft: var(--warning-soft);
+    --ds-info: var(--info);
+    --ds-info-soft: var(--info-soft);
   }
 }
 
