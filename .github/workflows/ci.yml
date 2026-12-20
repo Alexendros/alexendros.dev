@@ -69,6 +69,8 @@ jobs:
 
       - run: pnpm run check:contrast
 
+      - run: pnpm run check:visualmanual
+
       - run: pnpm run check:ejemplos
 
       - name: Instalar poppler-utils (pdftotext para check-leaks)
