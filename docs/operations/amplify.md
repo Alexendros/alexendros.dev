@@ -1,7 +1,8 @@
 # Migración a AWS Amplify (decisión 0051)
 
 Runbook para pasar alexendros.dev de Vercel Hobby a AWS Amplify (plan **Basic**, gratuito) y
-activar la medición del embudo con Umami Cloud. No contiene secretos: los valores se copian de
+activar la medición del embudo con Umami Cloud. Para delegar los pasos 1 a 5 en un agente de
+navegador, usa el [guion para GrokBot](amplify-grokbot.md). No contiene secretos: los valores se copian de
 Proton, Upstash y Umami directamente a la consola de AWS, nunca a un chat ni al repositorio.
 
 ## Estado
