@@ -74,6 +74,19 @@ async function waitUp(child) {
   throw new Error('el emulador no respondió');
 }
 
+/**
+ * El emulador arranca el servidor de cómputo (Astro) aparte y sin avisar: hasta que escucha,
+ * lo que no es estático devuelve 502. Una ruta desconocida cae en el cómputo, así que se
+ * espera a que deje de dar 502 (máx. 30 s, el startupTimeout del emulador).
+ */
+async function waitCompute() {
+  for (let i = 0; i < 120; i += 1) {
+    if ((await get('/no-existe-esta-ruta/')).status !== 502) return;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error('el cómputo no arrancó en 30 s');
+}
+
 async function run() {
   const home = await get('/');
   check('/ responde 200', home.status === 200, String(home.status));
@@ -164,6 +177,7 @@ const child = spawn(
 );
 try {
   await waitUp(child);
+  await waitCompute();
   await run();
 } catch (err) {
   failures.push(err.message);
