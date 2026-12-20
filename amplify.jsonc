@@ -1,0 +1,20 @@
+// AWS Amplify (Gen 3): build y salida del sitio. Referencia:
+// https://docs.aws.amazon.com/amplify/latest/userguide/yml-specification-syntax.html
+// Cabeceras, redirecciones y subdominios NO van aquí: `routes` no puede fijar
+// cabeceras ni copiar `:param` al destino. Los añade scripts/amplify-manifest.mjs
+// al manifiesto que genera @aws-amplifygen3/adapter-astro.
+// Guía de alta y corte de DNS: docs/operations/amplify.md
+{
+  "name": "alexendros-dev",
+  "deploy": {
+    // pnpm fijado a la versión del repo: el build de Amplify instala la última
+    // (pnpm 11), que ignora package.json#pnpm.overrides y rompería el lockfile.
+    "install": "npx -y pnpm@9.15.9 install --frozen-lockfile",
+    "build": "npx -y pnpm@9.15.9 run build:amplify",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}

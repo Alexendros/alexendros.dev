@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const HTML_ROOTS = ['.vercel/output/static', 'dist/client', 'dist'];
+const HTML_ROOTS = ['.vercel/output/static', '.amplify/static', 'dist/client', 'dist'];
 
 function walk(dir) {
   const files = [];

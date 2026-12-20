@@ -38,7 +38,9 @@ describe('security headers (vercel.json)', () => {
     expect(csp).toMatch(/frame-ancestors\s+'none'/);
     expect(csp).not.toMatch(/unsafe-eval/);
     expect(csp).not.toMatch(/unsafe-inline/);
-    expect(csp).not.toMatch(/https:\/\//);
+    // Único origen externo: la ingesta de Umami, solo en connect-src (decisión 0051).
+    expect(csp.match(/https:\/\/[^\s;]+/g)).toEqual(['https://gateway.umami.is']);
+    expect(csp).toContain("connect-src 'self' https://gateway.umami.is;");
     expect(csp).toContain('report-uri /api/csp-report/?d=enforce');
     expect(csp).not.toMatch(/googletagmanager|facebook|clarity|posthog|licdn/i);
   });

@@ -64,3 +64,4 @@ specs/
 # Stryker
 .stryker-tmp/
 reports/mutation/
+.amplify/

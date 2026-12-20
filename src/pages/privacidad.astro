@@ -4,7 +4,7 @@ import { privacyPublishedAt } from '../content/legal';
 import Layout from '../layouts/Layout.astro';
 import { seoForPath } from '../content/seo';
 import { breadcrumbFromHome } from '../lib/breadcrumb';
-import { privacyProcessors } from '../content/processors';
+import { hostingTarget, privacyProcessors } from '../content/processors';
 import { CONTACT_RATE_LIMIT_PER_MINUTE } from '../lib/contactLimits';
 
 const seo = seoForPath('/privacidad/');
@@ -75,10 +75,13 @@ const processors = privacyProcessors();
       }
     </ul>
     <p>
-      Vercel tiene sede en Estados Unidos; el alojamiento y la medición agregada pueden implicar
-      transferencias internacionales amparadas en el Marco de Privacidad de Datos UE-EE. UU. y, en
-      su defecto, en cláusulas contractuales tipo. Upstash opera el límite de abuso en Frankfurt
-      (UE). Proton Mail opera desde Suiza.
+      {
+        hostingTarget() === 'amplify'
+          ? 'El alojamiento está en una región de la UE de Amazon Web Services; su red de distribución y la medición de Vercel (solo en su despliegue) pueden implicar transferencias internacionales amparadas en el Marco de Privacidad de Datos UE-EE. UU. y, en su defecto, en cláusulas contractuales tipo.'
+          : 'Vercel tiene sede en Estados Unidos; el alojamiento y la medición agregada pueden implicar transferencias internacionales amparadas en el Marco de Privacidad de Datos UE-EE. UU. y, en su defecto, en cláusulas contractuales tipo.'
+      }{' '}
+      Umami guarda la medición en su región de la UE. Upstash opera el límite de abuso en Frankfurt (UE).
+      Proton Mail opera desde Suiza.
     </p>
 
     <h2>Derechos</h2>
@@ -93,8 +96,8 @@ const processors = privacyProcessors();
     <h2>Cookies</h2>
     <p>
       El sitio usa un gestor de consentimiento. Lo técnico recuerda tu decisión; la analítica
-      (Vercel Analytics y Speed Insights) solo se enciende si tú lo permites. Explicación completa
-      en
+      (Umami, Vercel Analytics y Speed Insights) solo se enciende si tú lo permites. Explicación
+      completa en
       <a href="/cookies/">Cookies</a>.
     </p>
     <p>

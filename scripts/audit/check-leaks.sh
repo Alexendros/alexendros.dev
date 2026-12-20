@@ -9,6 +9,9 @@ if [ "${#targets[@]}" -eq 0 ]; then
   if [ -d .vercel/output/static ]; then
     targets+=(.vercel/output/static)
   fi
+  if [ -d .amplify/static ]; then
+    targets+=(.amplify/static)
+  fi
 fi
 
 # Restos de desarrollo, en dos grupos:

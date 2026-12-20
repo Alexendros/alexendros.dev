@@ -751,6 +751,21 @@
       "context": "Auditoría contra la spec de página de comercialización (v1.7) del 2026-12-20: el titular enumeraba servicios, no había prueba de confianza cerca del CTA ni bloque de problema, y los eventos no distinguían ubicación del CTA ni canal de llegada.",
       "decision": "H1 «Páginas web y tiendas para negocios locales, publicadas en 7 a 14 días» y CTA secundario «Ver precios» (#servicios). homeTrust solo admite hechos comprobables en el sitio (número de fichas en /referencias/, plazo de respuesta, mantenimiento de los paquetes, código abierto); nunca testimonios ni valoraciones inventados. cta_click lleva label y location; section_view se emite una vez por [data-track-section]; page_view, form_submit y contact_form_success llevan source (utm o referente). El origen se guarda en sessionStorage attribution_v1 solo con consentimiento de analítica.",
       "consequences": "En Vercel Hobby los eventos personalizados y los UTM no se recogen: hace falta Pro (2 propiedades por evento) o Web Analytics Plus para verlos. attribution_v1 figura en el inventario de cookies como analítica."
+    },
+    {
+      "id": "0051",
+      "sequence": 51,
+      "timestamp": "2026-12-20T21:00:00Z",
+      "active": true,
+      "title": "Migración de Vercel Hobby a AWS Amplify (plan Basic) y medición con Umami",
+      "summary": "El sitio se prepara para AWS Amplify (Gen 3, plan Basic gratuito) con build dual mientras Vercel sigue en producción; la medición del embudo pasa a Umami Cloud por envío directo y con consentimiento.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Vercel Hobby prohíbe el uso comercial y no recoge eventos personalizados ni UTM (decisión 0050); Pro cuesta 20 $/mes. AWS Amplify Basic es gratuito sin límite de tiempo (diciembre de 2026: 5 vCPU-hora de cómputo y builds, 1 M de peticiones y 100 GB al mes; al superar entrega o peticiones deja de servir hasta el mes siguiente, sin cobrar). Amplify no lee vercel.json ni customHttp.yml: las cabeceras de un sitio Astro van en el código o en el manifiesto.",
+      "decision": "DEPLOY_TARGET=amplify construye con @aws-amplifygen3/adapter-astro (amplify.jsonc → pnpm build:amplify); sin la variable, el build de Vercel no cambia. scripts/amplify-manifest.mjs añade al manifiesto las cabeceras del grupo /(.*) de vercel.json (CSP de src/lib/csp.ts) como ruta headers del CDN, sin middleware ni cómputo; las redirecciones sin host de vercel.json; designsystem y aprende por cabecera Host; y retira /_image y sharp (0039). www → apex es redirección de dominio en la consola. En Amplify la IP del cliente sale de CloudFront-Viewer-Address (o CLIENT_IP_HEADER) y nunca de x-real-ip ni x-forwarded-for; los secretos se leen con process.env en tiempo de ejecución. Medición: Umami Cloud (región UE) vía fetch a gateway.umami.is/api/send con PUBLIC_UMAMI_WEBSITE_ID, solo con consentimiento de analítica; único origen externo de la CSP, solo en connect-src. Vercel y su DNS siguen hasta confirmar Amplify en producción.",
+      "consequences": "vercel.json sigue siendo la fuente de cabeceras y redirecciones hasta el corte; después se moverán a un módulo propio y se retirarán @astrojs/vercel, @vercel/analytics, @vercel/speed-insights y los scripts de .vercel/output. El job amplify de CI construye y prueba la salida en el emulador oficial. Las vistas previas por PR de Vercel siguen hasta el corte; en Amplify Basic hay dos entornos (production y preview). PUBLIC_COOKIE_CONSENT_VERSION pasa a 4 donde se active Umami, para pedir de nuevo el consentimiento con el encargado nuevo."
     }
   ]
 }

@@ -20,7 +20,7 @@ const SOURCE_EXTENSIONS = new Set([
   '.svelte',
   '.mdx'
 ]);
-const HTML_ROOTS = ['.vercel/output/static', 'dist'];
+const HTML_ROOTS = ['.vercel/output/static', '.amplify/static', 'dist'];
 const STYLE_PATTERN = /\sstyle=/;
 
 export function inspectTree(root) {

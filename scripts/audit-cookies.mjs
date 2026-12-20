@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { staticDir } from './lib/deploy-target.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const INVENTORY_PATH = join(ROOT, 'docs', 'cookies-inventory.json');
@@ -9,7 +10,7 @@ const SELF = fileURLToPath(import.meta.url);
 
 const SCAN_ROOTS = [
   { label: 'src', dir: join(ROOT, 'src') },
-  { label: 'static', dir: join(ROOT, '.vercel', 'output', 'static') }
+  { label: 'static', dir: join(ROOT, staticDir()) }
 ];
 
 const TEXT_EXTENSIONS = new Set([

@@ -1,6 +1,7 @@
 import { track as trackVercel } from '@vercel/analytics';
 import { hasConsent } from './consent';
 import { currentAttribution } from './attribution';
+import { sendUmami } from './umami';
 
 export type FunnelEvent =
   | 'page_view'
@@ -20,11 +21,14 @@ export type FunnelEvent =
 type Props = Record<string, string | number | boolean | null | undefined>;
 
 /**
- * Emite un evento del embudo a Vercel Analytics cuando hay consentimiento
- * de analítica. form_submit = intento; contact_form_success = aceptación.
+ * Emite un evento del embudo cuando hay consentimiento de analítica: a Umami
+ * (si `PUBLIC_UMAMI_WEBSITE_ID` está definido; `page_view` va como visita de
+ * página, con UTM y referente) y a Vercel Analytics (solo registra en Vercel).
+ * form_submit = intento; contact_form_success = aceptación.
  */
 export function track(event: FunnelEvent, props: Props = {}): void {
   if (!hasConsent('analytics')) return;
+  sendUmami(event === 'page_view' ? null : event, event === 'page_view' ? {} : props);
   trackVercel(event, props);
 }
 

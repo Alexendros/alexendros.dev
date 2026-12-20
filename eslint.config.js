@@ -6,6 +6,7 @@ export default [
     ignores: [
       'dist/**',
       '.vercel/**',
+      '.amplify/**',
       '.astro/**',
       'node_modules/**',
       'playwright-report/**',

@@ -98,6 +98,35 @@ describe('clientIp', () => {
   it('sin x-real-ip devuelve cadena vacía', () => {
     expect(clientIp(new Request('https://alexendros.dev/api/contact'))).toBe('');
   });
+
+  it('en Amplify usa CloudFront-Viewer-Address sin puerto e ignora x-real-ip', () => {
+    const req = new Request('https://alexendros.dev/api/contact', {
+      headers: {
+        'x-real-ip': '1.1.1.1',
+        'x-forwarded-for': '2.2.2.2',
+        'cloudfront-viewer-address': '198.51.100.10:46532'
+      }
+    });
+    expect(clientIp(req, 'amplify', undefined)).toBe('198.51.100.10');
+  });
+
+  it('en Amplify admite IPv6 con corchetes y una cabecera configurada', () => {
+    const v6 = new Request('https://alexendros.dev/api/contact', {
+      headers: { 'cloudfront-viewer-address': '[2001:db8::1]:443' }
+    });
+    expect(clientIp(v6, 'amplify', undefined)).toBe('2001:db8::1');
+    const custom = new Request('https://alexendros.dev/api/contact', {
+      headers: { 'x-amplify-client-ip': '203.0.113.7' }
+    });
+    expect(clientIp(custom, 'amplify', 'X-Amplify-Client-IP')).toBe('203.0.113.7');
+  });
+
+  it('en Amplify sin cabecera de plataforma devuelve cadena vacía', () => {
+    const req = new Request('https://alexendros.dev/api/contact', {
+      headers: { 'x-real-ip': '1.1.1.1' }
+    });
+    expect(clientIp(req, 'amplify', undefined)).toBe('');
+  });
 });
 
 describe('methodNotAllowed', () => {

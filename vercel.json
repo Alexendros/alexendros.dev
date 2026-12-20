@@ -233,7 +233,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-ar8Uiqw7CwJ04XkJlXTKrUkGfZnTf2kIB9UHvq6jXlk='; style-src 'self' 'sha256-67mLhTlKlcmRhr54amcP8qxARjKeq5uYiTz/utarYdY='; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report/?d=enforce; report-to csp-enforce"
+          "value": "default-src 'self'; script-src 'self' 'sha256-ar8Uiqw7CwJ04XkJlXTKrUkGfZnTf2kIB9UHvq6jXlk='; style-src 'self' 'sha256-67mLhTlKlcmRhr54amcP8qxARjKeq5uYiTz/utarYdY='; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://gateway.umami.is; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report/?d=enforce; report-to csp-enforce"
         },
         {
           "key": "Reporting-Endpoints",
