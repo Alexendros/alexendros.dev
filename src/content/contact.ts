@@ -48,10 +48,17 @@ export const contact = contactSchema.parse({
       external: true
     },
     {
+      id: 'telegram',
+      label: 'Telegram @xAlexendros',
+      href: 'https://t.me/xAlexendros',
+      priority: 4,
+      external: true
+    },
+    {
       id: 'email',
       label: 'contratacion@alexendros.dev',
       href: 'mailto:contratacion@alexendros.dev',
-      priority: 4,
+      priority: 5,
       external: true
     }
   ],

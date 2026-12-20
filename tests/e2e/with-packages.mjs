@@ -25,8 +25,12 @@ process.on('SIGTERM', () => stop('SIGTERM'));
 process.on('exit', restore);
 
 try {
-  if (!original.includes(flag)) throw new Error('No se encontró la bandera de paquetes ocultos');
-  writeFileSync(sourcePath, original.replace(flag, flag.replace('false', 'true')));
+  // Desde la decisión 0049 la bandera ya vale true en el repositorio: se construye tal cual.
+  const enabled = flag.replace('false', 'true');
+  if (!original.includes(flag) && !original.includes(enabled)) {
+    throw new Error('No se encontró la bandera de paquetes');
+  }
+  writeFileSync(sourcePath, original.replace(flag, enabled));
   run(['exec', 'astro', 'check']);
   run(['exec', 'astro', 'build']);
   run(['exec', 'node', 'scripts/fix-vercel-runtime.mjs']);

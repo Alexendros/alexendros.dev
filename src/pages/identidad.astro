@@ -2,28 +2,96 @@
 import Layout from '../layouts/Layout.astro';
 import { seoForPath } from '../content/seo';
 import { breadcrumbFromHome } from '../lib/breadcrumb';
-
+import { formatDateEs } from '../lib/formatDateEs';
+import { legalNoticePublishedAt } from '../content/legal';
 const seo = seoForPath('/identidad/');
 ---
 
 <Layout
   title={seo.title}
   description={seo.description}
-  jsonLd={breadcrumbFromHome({ name: 'Identidad', path: '/identidad/' })}
+  jsonLd={breadcrumbFromHome({ name: 'Aviso legal', path: '/identidad/' })}
 >
   <div class="page-shell page-shell-narrow legal-prose">
     <p class="font-mono">LEGAL</p>
-    <h1>Identidad</h1>
+    <h1>Aviso legal</h1>
+    <p>
+      Información general del prestador de servicios de la sociedad de la información, conforme al
+      artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio
+      electrónico (LSSI-CE).
+    </p>
+
+    <h2>Titular</h2>
     <p>
       Titular de Alexendros.dev: Alejandro Domingo Agustí, NIF 21002968N, Calle Pobla de Farnals
       51-18, 46022 Valencia, España. Correo de contacto:
       <a href="mailto:contratacion@alexendros.dev">contratacion@alexendros.dev</a>.
     </p>
     <p>
-      Responsabilidad legal y cumplimiento mercantil sobre la presentación de servicios
-      profesionales en este portal público. El sitio informa sobre servicios y productos digitales;
-      no es un marketplace ni un SaaS de terceros.
+      El titular es una persona física y no está inscrito en el Registro Mercantil. La actividad no
+      es una profesión regulada ni requiere colegiación.
     </p>
-    <p>Última actualización: 29 de octubre de 2026.</p>
+
+    <h2>Actividad</h2>
+    <p>
+      Servicios informáticos y tecnológicos: auditoría, diseño y construcción de páginas web,
+      tiendas y herramientas digitales para negocios, equipos y particulares. El sitio informa sobre
+      esos servicios; no es un marketplace ni un SaaS de terceros y no permite contratar ni pagar en
+      línea. Cada encargo se acuerda con un presupuesto y un alcance por escrito antes de empezar.
+    </p>
+    <p>
+      Cuando el sitio muestre importes, se indicará de forma clara si incluyen o no los impuestos
+      aplicables.
+    </p>
+
+    <h2>Condiciones de uso</h2>
+    <p>
+      El acceso al sitio es libre y gratuito, y supone aceptar este aviso. Las personas usuarias se
+      comprometen a hacer un uso lícito del sitio y del formulario de contacto, sin enviar
+      contenidos ilícitos, publicidad no solicitada ni código que pueda dañar el servicio o a
+      terceros.
+    </p>
+
+    <h2>Propiedad intelectual e industrial</h2>
+    <p>
+      Los textos, la marca Alexendros, el diseño y las imágenes propias del sitio pertenecen a su
+      titular o se usan con licencia. No se permite su reproducción con fines comerciales sin
+      autorización por escrito. El código fuente del sitio se publica con licencia MIT, que se
+      aplica solo a ese código. Las tipografías conservan sus licencias (SIL Open Font License) y
+      las marcas de terceros citadas pertenecen a sus titulares.
+    </p>
+
+    <h2>Responsabilidad y enlaces</h2>
+    <p>
+      El titular procura que la información sea correcta y esté actualizada, pero no garantiza la
+      ausencia de errores ni la disponibilidad continua del sitio. Los contenidos son informativos y
+      no constituyen una oferta vinculante: las condiciones de cada encargo son las del presupuesto
+      aceptado.
+    </p>
+    <p>
+      Los enlaces a sitios de terceros se ofrecen como referencia. El titular no controla esos
+      sitios ni responde de su contenido, y retirará cualquier enlace en cuanto tenga conocimiento
+      efectivo de que lleva a contenidos ilícitos.
+    </p>
+
+    <h2>Datos personales y cookies</h2>
+    <p>
+      El tratamiento de datos personales se explica en <a href="/privacidad/">Privacidad</a> y el uso
+      de cookies y almacenamiento local en <a href="/cookies/">Cookies</a>. Las medidas de
+      accesibilidad se describen en <a href="/accesibilidad/">Accesibilidad</a>.
+    </p>
+
+    <h2>Legislación aplicable y jurisdicción</h2>
+    <p>
+      Este aviso se rige por la legislación española. Para cualquier controversia serán competentes
+      los juzgados y tribunales de Valencia, salvo que la persona usuaria tenga la condición de
+      consumidora, en cuyo caso serán competentes los de su domicilio.
+    </p>
+
+    <p>
+      Última actualización: <time datetime={legalNoticePublishedAt}
+        >{formatDateEs(legalNoticePublishedAt)}</time
+      >.
+    </p>
   </div>
 </Layout>

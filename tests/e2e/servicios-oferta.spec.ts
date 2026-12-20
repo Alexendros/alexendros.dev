@@ -7,7 +7,7 @@ test('DIS-05: /servicios/ solo contiene catálogo, sin fichas de producto en ín
   page
 }) => {
   await page.goto('/servicios/');
-  await expect(page.locator('[data-paquete]')).toHaveCount(0);
+  await expect(page.locator('[data-paquete]')).toHaveCount(3);
   await expect(page.locator('[data-product-card]')).toHaveCount(0);
   for (const slug of retiredSlugs) {
     await expect(page.locator(`[data-product-card="${slug}"]`)).toHaveCount(0);
@@ -20,11 +20,13 @@ test('DIS-05: /servicios/ solo contiene catálogo, sin fichas de producto en ín
 
 async function mainText(page: Page, route: string) {
   await page.goto(route);
-  return page
-    .locator('main h2, main h3, main p')
-    .evaluateAll((nodes) =>
-      nodes.map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean)
-    );
+  return page.locator('main h2, main h3, main p').evaluateAll((nodes) =>
+    nodes
+      // Los paquetes (decisión 0049) son el mismo componente en portada y catálogo.
+      .filter((node) => !node.closest('[data-paquetes]'))
+      .map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+  );
 }
 
 test('DIS-05: /servicios/ no repite encabezados ni párrafos principales de portada', async ({

@@ -13,10 +13,16 @@ import { paquetesPublicados } from '../../content/paquetes';
     title={homeServiciosIntro.title}
     description={homeServiciosIntro.lead}
   />
+  {paquetesPublicados && <Paquetes />}
   {
-    paquetesPublicados ? (
-      <Paquetes />
-    ) : (
+    paquetesPublicados && (
+      <h3 class="stack-block font-display text-step-1 font-bold leading-tight">
+        Encargos a medida
+      </h3>
+    )
+  }
+  {
+    (
       <div class="stack-block grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
         {homeVias.map((via) => (
           <article

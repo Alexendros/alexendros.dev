@@ -15,6 +15,9 @@ describe('reservas públicas de contacto R05', () => {
     expect(contact.channels.some((c) => c.id === 'form')).toBe(true);
     expect(contact.channels.some((c) => c.id === 'github')).toBe(true);
     expect(contact.channels.some((c) => c.id === 'linkedin')).toBe(true);
+    expect(contact.channels.find((c) => c.id === 'telegram')?.href).toBe(
+      'https://t.me/xAlexendros'
+    );
     expect(contact.channels.find((c) => c.id === 'email')?.href).toBe(
       'mailto:contratacion@alexendros.dev'
     );

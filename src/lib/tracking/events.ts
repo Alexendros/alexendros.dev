@@ -26,16 +26,18 @@ export function track(event: FunnelEvent, props: Props = {}): void {
   trackVercel(event, props);
 }
 
-export type ContactChannel = 'phone' | 'whatsapp';
+export type ContactChannel = 'phone' | 'whatsapp' | 'telegram';
 
-/** Clasifica un href de contacto directo (tel:, wa.me, api.whatsapp.com). */
+/** Clasifica un href de contacto directo (tel:, wa.me, api.whatsapp.com, t.me). */
 export function contactChannelFromHref(href: string): ContactChannel | null {
   const value = href.trim().toLowerCase();
   if (value.startsWith('tel:')) return 'phone';
   if (value.startsWith('whatsapp:')) return 'whatsapp';
+  if (value.startsWith('tg:')) return 'telegram';
   try {
     const host = new URL(value).hostname;
     if (host === 'wa.me' || host === 'api.whatsapp.com') return 'whatsapp';
+    if (host === 't.me' || host === 'telegram.me') return 'telegram';
   } catch {
     return null;
   }

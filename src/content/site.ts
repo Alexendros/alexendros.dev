@@ -12,7 +12,7 @@ export const site = {
     { label: 'Metodología', href: '/metodologia/' }
   ],
   footerNav: [
-    { label: 'Identidad', href: '/identidad/' },
+    { label: 'Aviso legal', href: '/identidad/' },
     { label: 'Privacidad', href: '/privacidad/' },
     { label: 'Cookies', href: '/cookies/' },
     { label: 'Accesibilidad', href: '/accesibilidad/' }
@@ -26,6 +26,7 @@ export const site = {
   social: {
     github: 'https://github.com/alexendros',
     linkedin: 'https://linkedin.com/in/alexendros',
+    telegram: 'https://t.me/xAlexendros',
     email: 'mailto:contratacion@alexendros.dev'
   }
 } as const;

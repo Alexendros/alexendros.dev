@@ -26,7 +26,7 @@ export const seoByPath = {
   '/servicios/': {
     title: 'Servicios profesionales de programación — Alexendros',
     description:
-      'Colaboración técnica y sitio profesional por módulos. Cada encargo define alcance, plazo y condiciones en la propuesta, sin importes genéricos en el portal.'
+      'Paquetes cerrados de web, tienda online y asistente IA con plazo y precio orientativo, y encargos a medida con alcance, plazo y condiciones por escrito.'
   },
   '/referencias/': {
     title: 'Referencias y proyectos ya realizados — Alexendros',
@@ -54,9 +54,9 @@ export const seoByPath = {
       'Alejandro Domingo Agustí: diseño y desarrollo web en Valencia para profesionales y pequeños negocios. Trato directo, alcance acordado por escrito y casos publicados.'
   },
   '/identidad/': {
-    title: 'Identidad legal y datos del titular del sitio — Alexendros',
+    title: 'Aviso legal y datos del titular del sitio — Alexendros',
     description:
-      'Titular de alexendros.dev, NIF, domicilio en Valencia y correo de contacto. Responsabilidad legal sobre la presentación de servicios profesionales en este portal.'
+      'Aviso legal de alexendros.dev: titular, NIF, domicilio en Valencia y correo de contacto, actividad, condiciones de uso, propiedad intelectual y jurisdicción.'
   },
   '/privacidad/': {
     title: 'Privacidad: tratamiento de datos personales — Alexendros',

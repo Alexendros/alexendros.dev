@@ -721,6 +721,21 @@
       "context": "La decisión 0047 dejó una candidata Report-Only sin esos orígenes. El 2026-12-20, en producción y con la analítica aceptada (portal, contacto y una lección de /aprende), solo se cargaron /_vercel/insights/script.js y /_vercel/speed-insights/script.js del propio origen, ninguna petición a otro host y ningún aviso de la candidata en consola.",
       "decision": "processors.ts deja de declarar orígenes CSP para Vercel Analytics y Speed Insights. cspHeaderValues (src/lib/csp.ts) es la fuente de las cabeceras: si la candidata coincide con la efectiva, inject-csp-hashes no escribe Content-Security-Policy-Report-Only y Reporting-Endpoints solo define csp-enforce.",
       "consequences": "La CSP efectiva solo admite el propio origen y los hashes de theme-init y @layer. Si una versión futura de @vercel/analytics vuelve a pedir un host externo, el bloqueo llega al colector como enforce y avisa por umbral. Para probar una política más estricta basta con que candidate: true difiera; la Report-Only reaparece sola."
+    },
+    {
+      "id": "0049",
+      "sequence": 49,
+      "timestamp": "2026-12-20T16:00:00Z",
+      "active": true,
+      "title": "Paquetes con precio orientativo publicado",
+      "summary": "Se publican los tres paquetes cerrados con su precio «desde X € + IVA», plazo y letra pequeña; el resto del catálogo sigue por propuesta.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Sin anclaje de precio el visitante tenía que escribir para saber si el servicio le encajaba (issue #239). El titular confirmó el 2026-12-20 los importes de src/content/paquetes.ts: Web desde 349 €, Tienda online desde 790 € y Asistente IA desde 290 €, sin IVA.",
+      "decision": "paquetesPublicados pasa a true. Las cifras solo salen de src/content/paquetes.ts y solo llegan al HTML dentro de los huecos data-paquete-precio y data-paquete-letra, como ya preveía check-public-pricing. Esta decisión acota la 0025 a los servicios por propuesta: módulos del portal, fichas de servicio y JSON-LD siguen sin importes (assertNoPricingFields).",
+      "consequences": "Portada, /servicios/ y el formulario muestran los paquetes. Cualquier importe fuera de los huecos marcados sigue rompiendo el build. Las renovaciones anuales (120/240/180 €) y la suscripción de terceros del Asistente IA quedan pendientes de revisar según el issue #240."
     }
   ]
 }

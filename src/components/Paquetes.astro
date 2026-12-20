@@ -18,7 +18,10 @@ const visibles = paquetesVisibles();
   visibles.length > 0 ? (
     <div class="stack-block grid gap-6 md:grid-cols-3" data-paquetes>
       {visibles.map((p) => (
-        <article class="ds-card flex h-full flex-col gap-4 radius-surface p-6" data-paquete={p.id}>
+        <article
+          class="ds-card flex h-full min-w-0 flex-col gap-4 radius-surface p-6 wrap-break-word"
+          data-paquete={p.id}
+        >
           <Heading class="text-step-1 leading-tight">{p.nombre}</Heading>
           <p class="text-muted">{p.paraQuien}</p>
           <ul class="list-disc space-y-1 ps-5 text-step--1">

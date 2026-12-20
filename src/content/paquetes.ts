@@ -6,9 +6,9 @@
  * `paquetesPublicados` decide si los paquetes se ven en la web. Mientras valga
  * `false`, portada, /servicios/ y el formulario siguen mostrando las vías actuales
  * y ninguna cifra llega al HTML (lo comprueba scripts/check-public-pricing.mjs).
- * Cámbialo a `true` solo cuando Alejandro confirme los precios.
+ * Alejandro confirmó los precios «desde» el 2026-12-20 (decisión 0049).
  */
-export const paquetesPublicados: boolean = false;
+export const paquetesPublicados: boolean = true;
 
 export const paqueteIds = ['web', 'tienda', 'asistente'] as const;
 export type PaqueteId = (typeof paqueteIds)[number];
@@ -102,7 +102,7 @@ export function paquetesVisibles(
 }
 
 export function precioTexto(p: Paquete): string {
-  return `${p.precioDesde.toLocaleString('es-ES')} € + IVA`;
+  return `Desde ${p.precioDesde.toLocaleString('es-ES')} € + IVA`;
 }
 
 export function plazoTexto(p: Paquete): string {
