@@ -13,7 +13,7 @@
 3. **Reglas duras.** Sin `!important` fuera de la excepción de impresión, `transition: all`, colores literales fuera de las capas autorizadas, sombras Tailwind prohibidas por `check:classes` ni `font-size` literal donde exista `--step-*`.
 4. **Temas coherentes.** El selector avanza sistema → `alexlight` → `alexdark` y salta cualquier paso que no cambie el aspecto (p. ej. `alexdark` → sistema con OS oscuro), para que ningún clic sea nulo. Persiste en `localStorage` y el script inline de `src/scripts/theme-init.js` (inyectado en `Layout.astro`) evita el parpadeo. Las variantes oscuras por media query y `data-theme` deben contener los mismos valores; `check:contrast` las compara.
 5. **Accesibilidad medible.** Contraste ≥4.5:1 para texto y ≥3:1 para foco e indicadores no textuales necesarios, objetivos táctiles ≥44px en acciones de contenido y reduced motion en todo movimiento.
-6. **Movimiento acotado.** Solo `transform`/`opacity`; hover de cards únicamente con `(hover: hover)` y `prefers-reduced-motion: no-preference`. Las sombras y bordes cambian sin animación. Con reduced motion, `html` usa `scroll-behavior: auto`. Las duraciones propias usan `--duration-fast` (180ms) y `--duration-normal` (200ms) con `--ease-out`.
+6. **Movimiento acotado.** Solo `transform`/`opacity`; hover de cards únicamente con `(hover: hover)` y `prefers-reduced-motion: no-preference`. Las sombras y bordes cambian sin animación. Con reduced motion, `html` usa `scroll-behavior: auto`. Todas las duraciones y curvas salen de VisualManual: `--ds-duration-fast` (150 ms), `--ds-duration-base` (250 ms) y `--ds-ease-out`; con reduced motion los tokens bajan a 0.01 ms. Los escalonados y el periodo de `.flow-pulse` se derivan con `calc()` de esos tokens. Única excepción: el spinner del botón (700 ms `linear`, rotación continua).
 7. **Frontera global/módulo.** `global.css` contiene tokens y patrones con varios consumidores (p. ej. `.title-accent`, `.surface-panel`, `.surface-inset`, `.heading-2`, `.steps-column`, `.section-more-link`, `.cards a`). Las reglas específicas viven en `Component.module.css` (p. ej. `PageHead.module.css`) y se importan como `import styles from './Component.module.css'`, usando `styles.clase` o `styles['clase-kebab']`. Los tests usan IDs/`data-*`, nunca los nombres hash generados. No se usan `@apply` ni estilos inline. No se inventan módulos de página que solo dupliquen un patrón global.
 
 ## 2. Tokens
@@ -195,7 +195,7 @@ Primer foco de la página, salta a `#main`, visible con teclado y por encima de 
 - H1 y copy fijos, sin rotación. Los CTAs del Hero y de `ContactCta` usan `Button.astro`.
 - El hero es de dos columnas: el texto y el diagrama del método real (los cuatro pasos), con un pulso de `transform` y `opacity`.
 - El fondo de página es liso (`--bg`). No hay rejilla. La cabecera es un velo fijo. El cierre de contacto conserva `--gradient-section` y un resplandor `.glow`. El pie usa `.footer-veil`.
-- La entrada `.rise-1…4` (solo hero) usa `transform`/`opacity` con `--duration-normal` (200 ms). Las secciones usan `data-reveal` y `.is-in`. Con reduced motion no hay animación y el contenido sigue visible. Sin View Transitions ni librerías de motion.
+- La entrada `.rise-1…4` (solo hero) usa `transform`/`opacity` con `--ds-duration-base` (250 ms). Las secciones usan `data-reveal` y `.is-in`. Con reduced motion no hay animación y el contenido sigue visible. Sin View Transitions ni librerías de motion.
 
 ### Cards y elevación
 

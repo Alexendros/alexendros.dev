@@ -143,9 +143,6 @@
 
     --border: 1px;
     --header-h: 4rem;
-    --duration-fast: 180ms;
-    --duration-normal: 200ms;
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --space-page-x: 1rem;
     --space-section-y: clamp(4rem, 6vw, 6rem);
     --space-block: 2.5rem;
@@ -722,35 +719,40 @@
       }
     }
 
+    /* Escalonado y pulso derivados de los tokens VisualManual. */
     .js .rise-1,
     .js .rise-2,
     .js .rise-3,
     .js .rise-4 {
-      animation: rise-in var(--duration-normal) var(--ease-out) both;
+      animation: rise-in var(--ds-duration-base) var(--ds-ease-out) both;
     }
 
     .js .rise-2 {
-      animation-delay: 40ms;
+      animation-delay: calc(var(--ds-duration-fast) * 1 / 4);
     }
 
     .js .rise-3 {
-      animation-delay: 80ms;
+      animation-delay: calc(var(--ds-duration-fast) * 2 / 4);
     }
 
     .js .rise-4 {
-      animation-delay: 120ms;
+      animation-delay: calc(var(--ds-duration-fast) * 3 / 4);
+    }
+
+    .flow-card {
+      --flow-pulse-period: calc(var(--ds-duration-base) * 6.4);
     }
 
     .flow-pulse {
-      animation: flow-pulse 1.6s var(--ease-out) infinite;
+      animation: flow-pulse var(--flow-pulse-period) var(--ds-ease-out) infinite;
     }
 
     .flow-card > ol > li:nth-child(2) .flow-pulse {
-      animation-delay: 0.4s;
+      animation-delay: calc(var(--flow-pulse-period) / 4);
     }
 
     .flow-card > ol > li:nth-child(3) .flow-pulse {
-      animation-delay: 0.8s;
+      animation-delay: calc(var(--flow-pulse-period) / 2);
     }
 
     .js [data-reveal] {
@@ -759,7 +761,7 @@
     }
 
     .js [data-reveal].is-in {
-      animation: rise-in var(--duration-normal) var(--ease-out) both;
+      animation: rise-in var(--ds-duration-base) var(--ds-ease-out) both;
     }
   }
 }
@@ -868,7 +870,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pagehead-rule {
-    animation: pagehead-rule-in var(--duration-normal) var(--ease-out) both;
+    animation: pagehead-rule-in var(--ds-duration-base) var(--ds-ease-out) both;
   }
 
   @keyframes pagehead-rule-in {
