@@ -102,6 +102,10 @@
     --ds-input: var(--border-strong);
     --ds-ring: var(--focus-color);
     --ds-shadow: var(--shadow-1);
+    --ds-wash: var(--bg-subtle);
+    --ds-separator: var(--border-color);
+    --ds-popover: var(--card);
+    --ds-popover-foreground: var(--fg);
     --ds-primary: var(--brand);
     --ds-primary-hover: var(--brand-hover);
     --ds-primary-foreground: var(--brand-fg);

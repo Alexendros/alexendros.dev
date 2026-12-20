@@ -260,6 +260,41 @@ test.describe('aprende', () => {
     });
   }
 
+  test('oscuro del sistema sin tema guardado: superficies ds-* de la paleta propia y axe limpio', async ({
+    page
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto('/aprende/3-servicio/#repaso');
+    expect(await page.locator('html').getAttribute('data-theme')).toBeNull();
+    // Cada --ds-* debe resolver al mismo color que su token del sitio, no al gris del vendor.
+    const pares = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      document.body.append(probe);
+      const resolve = (v: string) => {
+        probe.style.backgroundColor = `var(${v})`;
+        return getComputedStyle(probe).backgroundColor;
+      };
+      const out = Object.fromEntries(
+        [
+          ['--ds-wash', '--bg-subtle'],
+          ['--ds-separator', '--border-color'],
+          ['--ds-popover', '--card'],
+          ['--ds-popover-foreground', '--fg']
+        ].map(([ds, propio]) => [ds, [resolve(ds), resolve(propio)]])
+      );
+      probe.remove();
+      return out;
+    });
+    for (const [ds, [valor, esperado]] of Object.entries(pares)) {
+      expect(valor, ds).toBe(esperado);
+    }
+    const resultados = await new AxeBuilder({ page })
+      .include('nav.ds-section-nav')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(resultados.violations).toEqual([]);
+  });
+
   test('la búsqueda del glosario filtra y cuenta', async ({ page }) => {
     await page.goto('/aprende/glosario/');
     await page.locator('[data-buscar]').fill('systemd');
