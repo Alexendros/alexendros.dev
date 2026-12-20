@@ -311,7 +311,7 @@ export const tema: Tema = {
     {
       id: 't6-ia',
       regla:
-        'Regla práctica: envía a un modelo remoto solo lo que enviarías a un tercero de confianza; lo sensible, en local.',
+        'Envía a un modelo remoto solo lo que enviarías a un tercero de confianza; lo sensible, en local.',
       nav: 'IA',
       t: 'Inteligencia artificial',
       s: 'Los modelos remotos son servicios de red como cualquier otro.',

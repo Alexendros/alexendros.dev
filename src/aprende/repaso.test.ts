@@ -27,7 +27,7 @@ describe('aprende · repetir el repaso', () => {
   it('initRepaso lo muestra al terminar y reinicia el estado sin eventos nuevos', () => {
     const repaso = script.slice(
       script.indexOf('function initRepaso'),
-      script.indexOf('/* ---------- Carrusel')
+      script.indexOf('/* ---------- Progreso en el índice')
     );
     expect(repaso).toContain('repetir.hidden = false');
     for (const paso of [

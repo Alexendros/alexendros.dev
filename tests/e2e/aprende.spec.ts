@@ -28,17 +28,21 @@ test.describe('aprende', () => {
     await expect(tip).toBeHidden();
   });
 
-  test('portada: cifras y carrusel de temas con desplazamiento por teclado', async ({ page }) => {
+  test('portada: índice de los ocho temas, todos visibles y enlazados', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/aprende/');
-    const cifras = page.locator('.ds-stats > div');
-    expect(await cifras.count()).toBeGreaterThanOrEqual(2);
-    const carrusel = page.locator('.ds-carousel');
-    await expect(carrusel).toHaveAttribute('tabindex', '0');
-    expect(await carrusel.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-    await carrusel.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => carrusel.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(page.getByRole('navigation', { name: 'Aprende' })).toBeVisible();
+    const temas = page.locator('.ruta-tema');
+    await expect(temas).toHaveCount(8);
+    const enlaces = page.locator('.ruta-tema-titulo a');
+    await expect(enlaces).toHaveCount(8);
+    for (const a of await enlaces.all()) await expect(a).toBeVisible();
+    // Sin desbordamiento horizontal en móvil.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390
+    );
+    await enlaces.first().click();
+    await expect(page).toHaveURL(/\/aprende\/1-programa\/$/);
   });
 
   test('tema: el índice de secciones marca la sección actual al navegar', async ({ page }) => {

@@ -39,6 +39,7 @@ const jsonLd = [
     <PageHead
       kicker="Referencia · todos los temas"
       title="Glosario"
+      centered={false}
       description="Los términos explicados en la ruta, en orden alfabético, con un ejemplo cuando ayuda y la fuente donde ampliar cada uno."
     />
     <div class="glosario-herramientas">
@@ -78,7 +79,7 @@ const jsonLd = [
           <dl class="glosario-lista">
             {entradas.map((e) => (
               <div
-                class="ds-card ds-card--fluid glosario-entrada scroll-mt-nav"
+                class="glosario-entrada scroll-mt-nav"
                 id={slugTermino(e)}
                 data-entrada={e.claves.join(' ').toLowerCase()}
               >

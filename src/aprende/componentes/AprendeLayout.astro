@@ -1,13 +1,13 @@
 ---
 /**
  * Envoltorio de las páginas de /aprende sobre el Layout del portal (cabecera,
- * pie, tema y consentimiento). Fija el canónico en aprende.alexendros.dev y
- * carga los estilos y el script propios de la ruta.
+ * pie, tema y consentimiento). Fija el canónico en aprende.alexendros.dev,
+ * añade la subnavegación de la ruta y carga sus estilos y su script.
  */
 import Layout from '../../layouts/Layout.astro';
 import { SEO_APRENDE } from '../seo';
 import { canonica, ORIGEN_APRENDE, type Pagina } from '../ruta';
-import AprendeCabecera from './AprendeCabecera.astro';
+import AprendeNav from './AprendeNav.astro';
 import aprendeCssUrl from '../aprende.css?url';
 
 interface Props {
@@ -41,8 +41,8 @@ const breadcrumb = {
   fuentes="aprende"
 >
   <link slot="head" rel="stylesheet" href={aprendeCssUrl} />
-  <AprendeCabecera slot="header" pagina={pagina} />
   <div class="aprende" data-aprende data-origen={ORIGEN_APRENDE}>
+    <AprendeNav pagina={pagina} />
     <slot />
     <p class="aprende-licencia">
       Fundamentos de informática digital · Textos bajo licencia{' '}
