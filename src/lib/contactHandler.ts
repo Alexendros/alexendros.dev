@@ -37,7 +37,16 @@ export type ContactEnv = {
   SMTP_PASS?: string;
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
+  /** Backend de Amplify (decisión 0052): sustituye a Upstash en ese despliegue. */
+  AMPLIFY_BACKEND_URL?: string;
 };
+
+/** Hay almacén para límite e idempotencia: Upstash (Vercel) o el backend de Amplify. */
+export function hasContactStore(env: ContactEnv): boolean {
+  return Boolean(
+    env.AMPLIFY_BACKEND_URL || (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN)
+  );
+}
 
 export type RateLimitResult = {
   success: boolean;
@@ -214,7 +223,7 @@ export async function handleContactPost(request: Request, deps: ContactDeps): Pr
     return json(503, { ok: false, status: 'retryable_failure', error: 'Service unavailable' });
   }
 
-  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
+  if (!hasContactStore(env)) {
     logEvent('error', 'contact_redis_misconfigured', requestId, false);
     return json(503, { ok: false, status: 'retryable_failure', error: 'Service unavailable' });
   }

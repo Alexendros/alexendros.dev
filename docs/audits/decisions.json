@@ -766,6 +766,21 @@
       "context": "Vercel Hobby prohíbe el uso comercial y no recoge eventos personalizados ni UTM (decisión 0050); Pro cuesta 20 $/mes. AWS Amplify Basic es gratuito sin límite de tiempo (diciembre de 2026: 5 vCPU-hora de cómputo y builds, 1 M de peticiones y 100 GB al mes; al superar entrega o peticiones deja de servir hasta el mes siguiente, sin cobrar). Amplify no lee vercel.json ni customHttp.yml: las cabeceras de un sitio Astro van en el código o en el manifiesto.",
       "decision": "DEPLOY_TARGET=amplify construye con @aws-amplifygen3/adapter-astro (amplify.jsonc → pnpm build:amplify); sin la variable, el build de Vercel no cambia. scripts/amplify-manifest.mjs añade al manifiesto las cabeceras del grupo /(.*) de vercel.json (CSP de src/lib/csp.ts) como ruta headers del CDN, sin middleware ni cómputo; las redirecciones sin host de vercel.json; designsystem y aprende por cabecera Host; y retira /_image y sharp (0039). www → apex es redirección de dominio en la consola. En Amplify la IP del cliente sale de CloudFront-Viewer-Address (o CLIENT_IP_HEADER) y nunca de x-real-ip ni x-forwarded-for; los secretos se leen con process.env en tiempo de ejecución. Medición: Umami Cloud (región UE) vía fetch a gateway.umami.is/api/send con PUBLIC_UMAMI_WEBSITE_ID, solo con consentimiento de analítica; único origen externo de la CSP, solo en connect-src. Vercel y su DNS siguen hasta confirmar Amplify en producción.",
       "consequences": "vercel.json sigue siendo la fuente de cabeceras y redirecciones hasta el corte; después se moverán a un módulo propio y se retirarán @astrojs/vercel, @vercel/analytics, @vercel/speed-insights y los scripts de .vercel/output. El job amplify de CI construye y prueba la salida en el emulador oficial. Las vistas previas por PR de Vercel siguen hasta el corte; en Amplify Basic hay dos entornos (production y preview). PUBLIC_COOKIE_CONSENT_VERSION pasa a 4 donde se active Umami, para pedir de nuevo el consentimiento con el encargado nuevo."
+    },
+    {
+      "id": "0052",
+      "sequence": 52,
+      "timestamp": "2026-12-21T15:00:00Z",
+      "active": true,
+      "title": "Almacén del formulario y del colector CSP en la base de Amplify en lugar de Upstash",
+      "summary": "En los builds DEPLOY_TARGET=amplify, el límite de envíos, la idempotencia del formulario y los contadores CSP usan la base Postgres del backend de Amplify (plan Basic) en vez de Upstash; Vercel sigue con Upstash hasta el corte.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "La persona pidió una opción gratuita que sustituya a Upstash. El plan Basic de Amplify incluye un backend con Postgres (100 BCU-hora al mes por backend, 2 GB de almacenamiento, sin cobro por exceso) dentro de la misma cuenta y región de la UE, sin secretos externos: la función SSR firma con el rol IAM del entorno y actúa como service_role. Riesgo conocido: en Basic, un backend sin uso durante 7 días se pausa y una petición no lo reanuda (aws amplifygen3 backend resume).",
+      "decision": "migrations/20261221150000_contact_store.sql crea tres tablas con RLS activa y funciones atómicas (rate_limit_hit, contact_idempotency_get/try_create/compare_and_set, csp_signal_increment, store_health) ejecutables solo por service_role. src/lib/amplifyStore.ts las llama con @aws-amplifygen3/backend-client-js; el SDK solo entra en el build de Amplify (__DEPLOY_TARGET__). La IP del límite se guarda como SHA-256. amplify.jsonc activa el bloque backend con el registro de usuarios apagado. En Amplify, /privacidad no lista Upstash: el control de abusos lo hace AWS en la misma región. Los nombres de los eventos de log se conservan (contact_redis_misconfigured, contact_redis_error).",
+      "consequences": "Sin AMPLIFY_BACKEND_URL el formulario responde 503 (fail-closed, 0037) y el colector CSP sigue en 204 sin contadores. Si el backend se pausa por inactividad o por agotar las BCU-hora, el formulario devuelve 503 hasta reanudarlo. Al retirar Vercel se eliminan @upstash/ratelimit, @upstash/redis, los adaptadores Redis y las variables UPSTASH_*. Supersede parcialmente a 0035 solo en el despliegue de Amplify."
     }
   ]
 }

@@ -33,4 +33,16 @@ describe('processors', () => {
     vi.unstubAllGlobals();
     expect(hostingTarget()).toBe('vercel');
   });
+
+  it('en Amplify no hay Upstash: el control de abusos va en la base del backend (0052)', async () => {
+    vi.stubGlobal('__DEPLOY_TARGET__', 'amplify');
+    vi.resetModules();
+    const mod = await import('./processors');
+    const ids = mod.privacyProcessors().map((p) => p.id);
+    expect(ids).toContain('aws-amplify');
+    expect(ids).not.toContain('upstash');
+    expect(mod.privacyProcessors()[0]?.privacySummary).toContain('SHA-256');
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
 });

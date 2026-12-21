@@ -5,6 +5,7 @@ import { Redis } from '@upstash/redis';
 import {
   buildContactEmailHtml,
   CONTACT_RATE_LIMIT_PER_MINUTE,
+  deployPlatform,
   handleContactPost,
   methodNotAllowed,
   type ContactDeps,
@@ -12,6 +13,13 @@ import {
 } from '../../lib/contactHandler';
 import { createRedisContactIdempotencyStore } from '../../lib/contactIdempotency';
 import { smtpTransportOptions } from '../../lib/smtpConfig';
+import {
+  amplifyBackendUrl,
+  amplifyRpc,
+  createAmplifyContactIdempotencyStore,
+  createAmplifyRateLimiter,
+  type RpcCaller
+} from '../../lib/amplifyStore';
 
 export const prerender = false;
 
@@ -44,13 +52,20 @@ function getContactRatelimit(): Ratelimit {
   return cachedRatelimit;
 }
 
-function createProductionDeps(): ContactDeps {
+function smtpEnv() {
+  return {
+    SMTP_HOST: process.env.SMTP_HOST ?? import.meta.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT ?? import.meta.env.SMTP_PORT,
+    SMTP_USER: process.env.SMTP_USER ?? import.meta.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS ?? import.meta.env.SMTP_PASS
+  };
+}
+
+/** Vercel: Upstash (decisión 0035). */
+function createVercelDeps(): ContactDeps {
   return {
     getEnv: () => ({
-      SMTP_HOST: process.env.SMTP_HOST ?? import.meta.env.SMTP_HOST,
-      SMTP_PORT: process.env.SMTP_PORT ?? import.meta.env.SMTP_PORT,
-      SMTP_USER: process.env.SMTP_USER ?? import.meta.env.SMTP_USER,
-      SMTP_PASS: process.env.SMTP_PASS ?? import.meta.env.SMTP_PASS,
+      ...smtpEnv(),
       UPSTASH_REDIS_REST_URL:
         process.env.UPSTASH_REDIS_REST_URL ?? import.meta.env.UPSTASH_REDIS_REST_URL,
       UPSTASH_REDIS_REST_TOKEN:
@@ -73,6 +88,29 @@ function createProductionDeps(): ContactDeps {
     }),
     sendMail: async (payload) => sendContactMail(payload)
   };
+}
+
+/** Amplify: base Postgres del backend (decisión 0052). */
+function createAmplifyDeps(): ContactDeps {
+  const rpc: RpcCaller = async (fn, args) => {
+    const caller = await amplifyRpc();
+    if (!caller) throw new Error('amplify_backend_misconfigured');
+    return caller(fn, args);
+  };
+  return {
+    getEnv: () => ({ ...smtpEnv(), AMPLIFY_BACKEND_URL: amplifyBackendUrl() }),
+    rateLimit: createAmplifyRateLimiter(rpc, {
+      bucket: 'contact',
+      limit: CONTACT_RATE_LIMIT_PER_MINUTE,
+      windowSeconds: 60
+    }),
+    idempotencyStore: createAmplifyContactIdempotencyStore(rpc),
+    sendMail: async (payload) => sendContactMail(payload)
+  };
+}
+
+function createProductionDeps(): ContactDeps {
+  return deployPlatform() === 'amplify' ? createAmplifyDeps() : createVercelDeps();
 }
 
 async function sendContactMail({

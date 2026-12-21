@@ -7,6 +7,7 @@ import {
   completeManifest,
   globalHeaders,
   redirectRoutes,
+  restoreTrailingSlash,
   sourceRegex,
   statusOf,
   targetUri
@@ -145,5 +146,23 @@ describe('amplify-manifest · subdominios y cabeceras', () => {
       status: 308,
       uri: 'https://aprende.alexendros.dev/glosario/'
     });
+  });
+});
+
+describe('restoreTrailingSlash', () => {
+  it('repone la barra que el cómputo de Amplify quita (bucle 301 en /api/contact/)', () => {
+    expect(restoreTrailingSlash('/api/contact')).toBe('/api/contact/');
+    expect(restoreTrailingSlash('/api/csp-report?d=enforce')).toBe('/api/csp-report/?d=enforce');
+    expect(restoreTrailingSlash('/servicios/software-a-medida')).toBe(
+      '/servicios/software-a-medida/'
+    );
+  });
+
+  it('no toca la raíz, rutas con barra, internas ni ficheros', () => {
+    expect(restoreTrailingSlash('/')).toBe('/');
+    expect(restoreTrailingSlash('/api/contact/')).toBe('/api/contact/');
+    expect(restoreTrailingSlash('/_astro/x')).toBe('/_astro/x');
+    expect(restoreTrailingSlash('/og/home.png')).toBe('/og/home.png');
+    expect(restoreTrailingSlash('/robots.txt?x=1')).toBe('/robots.txt?x=1');
   });
 });

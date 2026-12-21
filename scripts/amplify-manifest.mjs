@@ -202,6 +202,46 @@ export function completeManifest(
   };
 }
 
+/**
+ * El cómputo de Amplify recibe la ruta sin la barra final (`/api/contact/` llega como
+ * `/api/contact`) y Astro, con `trailingSlash: 'always'`, la redirige a sí misma en
+ * bucle. El CDN ya exige la barra en las páginas, así que se repone antes de Astro:
+ * nunca en la raíz, rutas internas (`/_…`) ni ficheros con extensión.
+ */
+export function restoreTrailingSlash(url) {
+  const q = url.indexOf('?');
+  const path = q === -1 ? url : url.slice(0, q);
+  const rest = q === -1 ? '' : url.slice(q);
+  if (path === '' || path.endsWith('/') || path.startsWith('/_')) return url;
+  const last = path.slice(path.lastIndexOf('/') + 1);
+  if (last.includes('.')) return url;
+  return `${path}/${rest}`;
+}
+
+export const SLASH_ENTRY = 'restore-trailing-slash.mjs';
+
+/**
+ * Instala {@link restoreTrailingSlash} en el cómputo: un módulo propio que parchea
+ * `http.Server` y que el punto de entrada importa en su primera línea (los imports
+ * ESM se evalúan antes que el cuerpo, así que el parche está antes de arrancar Astro).
+ */
+function installSlashRestore(computeRoot, entrypoint) {
+  const code = `// Generado por scripts/amplify-manifest.mjs: repone la barra final antes de Astro.
+import http from 'node:http';
+${restoreTrailingSlash.toString()}
+const emit = http.Server.prototype.emit;
+http.Server.prototype.emit = function (event, req, ...rest) {
+  if (event === 'request' && req && typeof req.url === 'string') req.url = restoreTrailingSlash(req.url);
+  return emit.call(this, event, req, ...rest);
+};
+`;
+  writeFileSync(join(computeRoot, SLASH_ENTRY), code);
+  const entry = join(computeRoot, entrypoint);
+  const original = readFileSync(entry, 'utf8');
+  const line = `import './${SLASH_ENTRY}';\n`;
+  if (!original.startsWith(line)) writeFileSync(entry, line + original);
+}
+
 const SHARP_RE = /(?:^|[/\\])(?:@img(?:[/\\]|$)|sharp(?:@|[/\\._-]|$)|libvips)/i;
 
 /** Retira sharp/libvips/@img del cómputo: las imágenes ya se optimizan en el build. */
@@ -245,6 +285,9 @@ async function main() {
   const { assertValidRegex } = await import('@aws-amplifygen3/deployment-manifest/regex');
   for (const r of next.routes) assertValidRegex(r.source);
   validateHostingManifest(next);
+  for (const c of Object.values(next.compute ?? {})) {
+    if (c.directory && c.entrypoint) installSlashRestore(join(root, c.directory), c.entrypoint);
+  }
   writeFileSync(manifestPath, `${JSON.stringify(next, null, 2)}\n`);
 
   let removed = 0;
