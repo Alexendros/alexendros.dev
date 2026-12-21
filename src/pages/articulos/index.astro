@@ -22,18 +22,18 @@ const fechaLarga = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZon
   <div class="page-shell">
     <PageHead>
       Notas sobre presupuesto y alcance,{' '}
-      <span class="title-accent">escritas antes de firmar.</span>
-      <p slot="description" class="mx-auto mt-3 max-w-3xl text-muted">
+      escritas antes de firmar.
+      <p slot="description" class="mx-auto mt-3 max-w-3xl text-muted-foreground">
         Dos lecturas breves para ordenar la conversación previa a un encargo: qué debe contener un
         presupuesto y cuándo conviene una página web o una herramienta a medida.
       </p>
     </PageHead>
 
-    <ul class="stack-block grid gap-6 md:grid-cols-2">
+    <ul class="mt-12 grid gap-6 md:grid-cols-2">
       {
         articles.map((article) => (
-          <li class="surface-panel radius-surface p-6">
-            <h2 class="text-step-1 font-bold leading-tight">
+          <li class="ds-card ds-card--fluid">
+            <h2 class="text-md">
               <Link
                 href={`/articulos/${article.slug}/`}
                 variant="arrow"
@@ -42,8 +42,8 @@ const fechaLarga = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZon
                 {article.title}
               </Link>
             </h2>
-            <p class="mt-3 text-step--1 text-muted">{article.description}</p>
-            <p class="mt-3 text-step--1 text-muted">
+            <p class="mt-3 text-muted-foreground">{article.description}</p>
+            <p class="mt-3 text-muted-foreground">
               <time datetime={article.published}>
                 {fechaLarga.format(new Date(article.published))}
               </time>

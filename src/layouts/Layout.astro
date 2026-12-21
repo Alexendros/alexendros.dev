@@ -1,27 +1,20 @@
 ---
-import bodyFontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
-import displayFontUrl from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 import geistFontUrl from '../styles/vendor/visualmanual/fonts/Geist-Variable.woff2?url';
-// VisualManual 2.3.0 (copia vendida, MIT): tokens --ds-* antes de la paleta propia.
-// vendor-components.css trae components.css (ds-*) en la capa vendor.
+// VisualManual 2.3.0 (copia vendida, MIT) es el sistema canónico: tokens --ds-* y
+// piezas ds-* en la capa vendor. global.css los expone como utilidades y
+// extension.css añade lo que el sistema no tiene; va la última.
 import '../styles/vendor/visualmanual/tokens.css';
 import '../styles/vendor-components.css';
 import '../styles/global.css';
-// Capa propia después de la paleta: mismos selectores, gana la última.
-import '../styles/alexendros.css';
+import '../styles/extension.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SkipLink from '../components/SkipLink.astro';
 import { site } from '../content/site';
 import { profile } from '../content/profile';
-import { THEME_BG_LIGHT, THEME_BG_DARK } from '../lib/themeColors';
+import { themeBackground } from '../lib/themeColors';
 import { LAYER_ORDER_STYLE, THEME_INIT_SOURCE } from '../lib/cspInline';
-import paletteCss from '../styles/global.css?raw';
-function paletteColor(property: string): string {
-  const value = paletteCss.match(new RegExp(`${property}:\\s*([^;]+);`))?.[1];
-  if (!value) throw new Error(`Falta ${property} en la paleta`);
-  return value;
-}
+import tokensCss from '../styles/vendor/visualmanual/tokens.css?raw';
 
 interface Props {
   title?: string;
@@ -32,10 +25,6 @@ interface Props {
   canonical?: string;
   ogType?: 'website' | 'article';
   publishedTime?: string;
-  /** Clase extra del body: /aprende usa `aprende-chrome` para su diseño propio. */
-  bodyClass?: string;
-  /** Fuentes a precargar: `portal` (Plus Jakarta Sans + Space Grotesk) o `aprende` (Geist). */
-  fuentes?: 'portal' | 'aprende';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 const {
@@ -47,11 +36,8 @@ const {
   canonical: canonicalPath,
   ogType = 'website',
   publishedTime,
-  bodyClass,
-  fuentes = 'portal',
   jsonLd
 } = Astro.props;
-const fuentesPrecarga = fuentes === 'aprende' ? [geistFontUrl] : [bodyFontUrl, displayFontUrl];
 const resolvedOgAlt = ogImageAlt ?? title;
 const extraJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const pathname = Astro.url.pathname;
@@ -111,15 +97,11 @@ const graph = {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <!--
       Orden de capas en línea (sin request ni directiva inline de Astro). Si un
-      módulo abre @layer components primero, esa capa queda bajo base y el texto
-      del botón deja de ser --brand-fg.
+      módulo abre @layer components primero, esa capa queda bajo base y las
+      utilidades dejan de ganar a las piezas.
     -->
     <Fragment set:html={`<style>${LAYER_ORDER_STYLE}</style>`} />
-    {
-      fuentesPrecarga.map((href) => (
-        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
-      ))
-    }
+    <link rel="preload" href={geistFontUrl} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
@@ -146,12 +128,12 @@ const graph = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta
       name="theme-color"
-      content={paletteColor(THEME_BG_LIGHT)}
+      content={themeBackground(tokensCss, 'light')}
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content={paletteColor(THEME_BG_DARK)}
+      content={themeBackground(tokensCss, 'dark')}
       media="(prefers-color-scheme: dark)"
     />
     <meta property="og:image:alt" content={resolvedOgAlt} />
@@ -164,7 +146,7 @@ const graph = {
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
     <slot name="head" />
   </head>
-  <body class:list={['antialiased min-h-screen flex flex-col bg-bg text-fg', bodyClass]}>
+  <body class="flex min-h-screen flex-col antialiased">
     <SkipLink />
     <slot name="header"><Header /></slot>
     <main id="main" class="flex-1" tabindex="-1">
@@ -192,24 +174,6 @@ const graph = {
       initTracking();
       setupFunnelTracking();
       initCookieBanner();
-
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const revealNodes = document.querySelectorAll('[data-reveal]');
-      if (!reduceMotion && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              entry.target.classList.add('is-in');
-              observer.unobserve(entry.target);
-            }
-          },
-          { threshold: 0.2 }
-        );
-        for (const node of revealNodes) observer.observe(node);
-      } else if (!reduceMotion) {
-        for (const node of revealNodes) node.classList.add('is-in');
-      }
     </script>
   </body>
 </html>

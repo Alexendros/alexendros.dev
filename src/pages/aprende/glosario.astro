@@ -47,7 +47,7 @@ const jsonLd = [
         <span>Buscar un término</span>
         <input class="ds-input" type="search" autocomplete="off" data-buscar />
       </label>
-      <p class="text-muted" aria-live="polite" data-contador>
+      <p class="text-muted-foreground" aria-live="polite" data-contador>
         {GLOSARIO.length} de {GLOSARIO.length} términos
       </p>
     </div>
@@ -72,7 +72,7 @@ const jsonLd = [
         >
           <h2 id={`h-letra-${l}`} class="aprende-h2">
             {l}{' '}
-            <span class="text-muted glosario-n">
+            <span class="text-muted-foreground glosario-n">
               · {entradas.length} {entradas.length === 1 ? 'término' : 'términos'}
             </span>
           </h2>
@@ -90,7 +90,7 @@ const jsonLd = [
                   </p>
                   {e.ejemplo && (
                     <p class="glosario-ejemplo">
-                      <span class="text-muted">Ejemplo: </span>
+                      <span class="text-muted-foreground">Ejemplo: </span>
                       <code>{e.ejemplo}</code>
                     </p>
                   )}
@@ -110,7 +110,7 @@ const jsonLd = [
         </section>
       ))
     }
-    <p class="text-muted glosario-sin" data-sin-resultados hidden>
+    <p class="text-muted-foreground glosario-sin" data-sin-resultados hidden>
       Ningún término coincide con la búsqueda.
     </p>
     <Definiciones terminos={terminos} tokens={[]} />

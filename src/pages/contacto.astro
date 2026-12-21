@@ -42,12 +42,12 @@ const directChannels = contact.channels.filter((c) => c.id === 'telegram' || c.i
 >
   <div class="page-shell page-shell-narrow">
     <PageHead title="Formulario de contacto" titleId="contact-page-heading" centered={false}>
-      <p slot="description" class="mt-2 max-w-2xl text-muted">
+      <p slot="description" class="mt-2 max-w-2xl text-muted-foreground">
         Para solicitar una propuesta o consultar sobre un servicio. Puedes seleccionar más de una
         opción.
       </p>
     </PageHead>
-    <p class="mt-4 text-muted wrap-anywhere">
+    <p class="mt-4 text-muted-foreground wrap-anywhere">
       También se puede escribir directamente por{' '}
       {
         directChannels.map((channel, index) => (
@@ -71,7 +71,7 @@ const directChannels = contact.channels.filter((c) => c.id === 'telegram' || c.i
       . Respuesta en un día laborable.
     </p>
 
-    <div class="stack-block">
+    <div class="mt-12">
       <ContactForm
         successMessage={contact.messages.success}
         errorMessage={contact.messages.error}

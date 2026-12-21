@@ -1,32 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-test('tipografía: Plus Jakarta para lectura, Space Grotesk en el titular y mono de sistema en la ceja', async ({
-  page
-}) => {
+test('tipografía: Geist en cuerpo, titular y antetítulo', async ({ page }) => {
   await page.goto('/');
-
-  const bodyFont = await page.locator('body').evaluate((el) => getComputedStyle(el).fontFamily);
-  const headingFont = await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily);
-  const eyebrowFont = await page
-    .locator('#top .eyebrow')
-    .evaluate((el) => getComputedStyle(el).fontFamily);
-
-  expect(bodyFont).toContain('Plus Jakarta Sans Variable');
-  expect(headingFont).toContain('Space Grotesk');
-  expect(eyebrowFont).not.toContain('JetBrains');
-  expect(eyebrowFont.toLowerCase()).toMatch(/monospace|menlo|consolas|cascadia/);
+  for (const selector of ['body', 'h1', '#top .eyebrow']) {
+    const font = await page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(font, selector).toMatch(/^"?Geist"?,/);
+  }
 });
 
-test('tipografía: preload de lectura y de titular (LCP)', async ({ page }) => {
+test('tipografía: un único preload, Geist (LCP)', async ({ page }) => {
   await page.goto('/');
-
-  const preloads = page.locator('link[rel="preload"][as="font"]');
-  await expect(preloads).toHaveCount(2);
-  const hrefs = await preloads.evaluateAll((nodes) =>
-    nodes.map((n) => n.getAttribute('href') ?? '')
-  );
-  expect(hrefs.some((h) => /plus-jakarta-sans-latin-wght-normal.*\.woff2$/.test(h))).toBe(true);
-  expect(hrefs.some((h) => /space-grotesk-latin-700-normal.*\.woff2$/.test(h))).toBe(true);
+  const preload = page.locator('link[rel="preload"][as="font"]');
+  await expect(preload).toHaveCount(1);
+  await expect(preload).toHaveAttribute('href', /Geist-Variable.*\.woff2$/);
 });
 
 test('hero: dos columnas, esquema del método y fondo liso', async ({ page }) => {
@@ -37,21 +26,18 @@ test('hero: dos columnas, esquema del método y fondo liso', async ({ page }) =>
   const grid = await page.evaluate(
     () => getComputedStyle(document.body, '::before').backgroundImage
   );
-  // Los pasos del método van en .steps.surface-panel (no .surface-raised).
-  const processSurface = page.locator('#metodo .steps.surface-panel');
+  const processSurface = page.locator('#metodo .steps');
   await expect(processSurface).toBeVisible();
-  const processShadow = await processSurface.evaluate((el) => getComputedStyle(el).boxShadow);
 
   expect(grid).toBe('none');
-  expect(processShadow).not.toBe('none');
 });
 
-test('vías estáticas en home y elevación solo en cards enlazables', async ({ page }) => {
+test('tarjetas: sombra del sistema y sin desplazamiento al pasar el puntero', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
 
   const homeRoute = page.locator('#servicios article[data-via]').first();
-  await expect(homeRoute.locator('.badge-brand')).toBeVisible();
+  await expect(homeRoute.locator('.ds-badge').first()).toBeVisible();
   expect(await homeRoute.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none');
   await homeRoute.hover();
   expect(await homeRoute.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
@@ -79,30 +65,31 @@ test('cards enlazables: reduced motion elimina la elevación por movimiento', as
   );
 });
 
-test('referencias: tipología visible y zoom sutil condicionado por movimiento', async ({
-  page
-}) => {
+test('referencias: tipología visible e imagen sin zoom', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/referencias/');
 
   const card = page.locator('#main .ds-card').first();
-  await expect(card.locator('[data-project-type]')).toHaveClass(/badge-outline/);
+  await expect(card.locator('[data-project-type]')).toHaveClass(/ds-badge/);
   await card.hover();
   expect(await card.locator('img').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
 });
 
-test('cabecera: glass con superficie semántica y foco con anillo', async ({ page }) => {
+test('cabecera: plana sobre el lienzo, sin desenfoque, y foco con anillo', async ({ page }) => {
   await page.goto('/');
 
-  const header = page.locator('#site-header');
-  const styles = await header.evaluate((el) => {
+  const styles = await page.locator('#site-header').evaluate((el) => {
     const computed = getComputedStyle(el);
-    return { backdrop: computed.backdropFilter, background: computed.backgroundColor };
+    return {
+      backdrop: computed.backdropFilter,
+      background: computed.backgroundColor,
+      canvas: getComputedStyle(document.body).backgroundColor
+    };
   });
-  expect(styles.backdrop).toBe('blur(8px)');
-  expect(styles.background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(styles.backdrop).toBe('none');
+  expect(styles.background).toBe(styles.canvas);
 
-  const contactCta = page.locator('#site-header a.btn-primary');
+  const contactCta = page.locator('#site-header a.ds-button');
   await contactCta.focus();
   expect(await contactCta.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
 });
@@ -127,15 +114,13 @@ test('catálogo: tres vías conservan sus superficies', async ({ page }) => {
   }
 });
 
-test('badges: categoría sólida y atributos neutrales', async ({ page }) => {
+test('badges: neutras, sin color de marca', async ({ page }) => {
   await page.goto('/');
-
-  const card = page.locator('#servicios article[data-via]').first();
-  const category = card.locator('.badge-brand');
-  const attribute = card.locator('ul[aria-label="Ámbitos"] .ds-badge').first();
-  await expect(category).toHaveClass(/badge-brand/);
-  await expect(category).not.toHaveClass(/badge-outline/);
-  await expect(attribute).toHaveClass(/badge-ghost/);
+  const classes = await page
+    .locator('#servicios .ds-badge')
+    .evaluateAll((nodes) => nodes.map((node) => node.className));
+  expect(classes.length).toBeGreaterThan(0);
+  for (const value of classes) expect(value).not.toMatch(/ds-badge--/);
 });
 
 test('home: cuatro encabezados compartidos conservan su relación accesible', async ({ page }) => {
@@ -151,50 +136,35 @@ test('home: cuatro encabezados compartidos conservan su relación accesible', as
   }
 });
 
-for (const theme of ['alexlight', 'alexdark'] as const) {
-  test(`color del borde de tarjeta separado del grosor en ${theme}`, async ({ page }) => {
+for (const theme of ['light', 'dark'] as const) {
+  test(`borde de tarjeta de VisualManual en ${theme}`, async ({ page }) => {
     await page.addInitScript((selectedTheme) => {
       localStorage.setItem('theme', selectedTheme);
     }, theme);
     await page.goto('/servicios/');
 
-    const result = await page
+    const { actual, expected } = await page
       .locator('[data-catalogo-item]')
       .first()
       .evaluate((el) => {
-        const root = getComputedStyle(document.documentElement);
         const probe = document.createElement('span');
-        probe.style.color = 'var(--border-card)';
+        probe.style.color = 'var(--ds-border)';
         document.body.append(probe);
-        const expected = getComputedStyle(probe).color;
+        const color = getComputedStyle(probe).color;
         probe.remove();
-        return {
-          widthToken: root.getPropertyValue('--border').trim(),
-          colorToken: root.getPropertyValue('--border-card').trim(),
-          expected,
-          actual: getComputedStyle(el).borderColor
-        };
+        return { actual: getComputedStyle(el).borderColor, expected: color };
       });
-
-    expect(result.widthToken).toBe('1px');
-    expect(result.colorToken).not.toBe('');
-    expect(result.colorToken).not.toBe('1px');
-    expect(result.actual).toBe(result.expected);
-
-    const catalogBorder = await page
-      .locator('[data-catalogo-item]')
-      .first()
-      .evaluate((el) => getComputedStyle(el).borderColor);
-    expect(catalogBorder).toBe(result.expected);
+    expect(actual).toBe(expected);
   });
 }
 
-test('cierre de contacto: superficie propia y formulario con la sans elegida', async ({ page }) => {
+test('cierre de contacto: tarjeta lisa y formulario en Geist', async ({ page }) => {
   await page.goto('/');
 
   const panel = page.locator('#contacto [data-contact-panel]');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('.glow')).toHaveCount(1);
+  await expect(panel).toHaveClass(/ds-card/);
+  expect(await panel.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
   const background = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(background).not.toBe('rgba(0, 0, 0, 0)');
 
@@ -202,11 +172,11 @@ test('cierre de contacto: superficie propia y formulario con la sans elegida', a
   const inputFont = await page
     .locator('input[name="name"]')
     .evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(inputFont).toContain('Plus Jakarta Sans Variable');
+  expect(inputFont).toContain('Geist');
 });
 
-for (const theme of ['alexlight', 'alexdark'] as const) {
-  test(`proceso ${theme}: marcadores de marca sin estado de progreso`, async ({ page }) => {
+for (const theme of ['light', 'dark'] as const) {
+  test(`proceso ${theme}: marcadores en tinta sin estado de progreso`, async ({ page }) => {
     await page.addInitScript((selectedTheme) => {
       localStorage.setItem('theme', selectedTheme);
     }, theme);
@@ -229,29 +199,5 @@ for (const theme of ['alexlight', 'alexdark'] as const) {
       .evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(marker.background).toBe(primary);
     expect(marker.foreground).not.toBe(marker.background);
-  });
-}
-
-for (const theme of ['alexlight', 'alexdark'] as const) {
-  test(`tokens visuales disponibles en ${theme}`, async ({ page }) => {
-    await page.addInitScript((selectedTheme) => {
-      localStorage.setItem('theme', selectedTheme);
-    }, theme);
-    await page.goto('/');
-
-    const tokens = await page.locator('html').evaluate((el) => {
-      const styles = getComputedStyle(el);
-      return {
-        elevation: styles.getPropertyValue('--shadow-1').trim(),
-        elevationHover: styles.getPropertyValue('--shadow-2').trim(),
-        headerGlass: styles.getPropertyValue('--surface-header-glass').trim(),
-        sectionGradient: styles.getPropertyValue('--gradient-section').trim()
-      };
-    });
-
-    expect(tokens.elevation).toContain('color-mix');
-    expect(tokens.elevationHover).toContain('color-mix');
-    expect(tokens.headerGlass).toContain('color-mix');
-    expect(tokens.sectionGradient).toContain('gradient');
   });
 }

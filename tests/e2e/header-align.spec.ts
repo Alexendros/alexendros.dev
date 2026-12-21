@@ -40,7 +40,7 @@ for (const width of [1024, 1280] as const) {
     const info = await page.evaluate(() => {
       const header = document.getElementById('site-header');
       const logo = header?.querySelector('a[href="/#top"]');
-      const cta = header?.querySelector('a.btn-primary');
+      const cta = header?.querySelector('a.ds-button');
       const links = [...(header?.querySelectorAll('.header-nav a') ?? [])];
       if (!header || !logo || !cta || links.length < 3) return null;
       const logoTop = logo.getBoundingClientRect().top;

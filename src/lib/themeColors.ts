@@ -1,11 +1,12 @@
-/** Fondos de la paleta, leídos del CSS para el `theme-color` del navegador. */
-export const THEME_BG_LIGHT = '--bg-day';
-export const THEME_BG_DARK = '--bg-night';
+export type Theme = 'light' | 'dark';
 
-/** Resuelve el color desde la hoja ya aplicada; no duplica valores cromáticos. */
-export function getThemeColor(property: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(property).trim();
-  // Si el CSS aún no aplicó (carrera con hojas externas), no tumbar el boot
-  // de cabecera: devolver vacío y dejar que applyThemeColor omita el meta.
+/**
+ * Fondo de cada tema tal como lo declara VisualManual en `tokens.css`, para el
+ * `theme-color` del navegador (`<meta>` no resuelve `var()`).
+ */
+export function themeBackground(tokensCss: string, theme: Theme): string {
+  const block = tokensCss.match(new RegExp(`\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1];
+  const value = block?.match(/--ds-background:\s*([^;]+);/)?.[1]?.trim();
+  if (!value) throw new Error(`VisualManual no declara --ds-background en el tema ${theme}`);
   return value;
 }

@@ -6,20 +6,20 @@ import SectionHeader from '../SectionHeader.astro';
 
 <section id="metodo" class="section-shell scroll-mt-nav" aria-labelledby="metodo-heading">
   <SectionHeader id="metodo-heading" eyebrow={processPage.eyebrow} title={processPage.title} />
-  <ul class="steps surface-panel stack-block" id="steps">
+  <ul class="steps ds-card ds-card--fluid mt-12" id="steps">
     {
       processPage.steps.map((step, i) => (
         <li class="step" data-content={String(i + 1)}>
           <div class="py-2 text-left lg:px-2">
-            <h3 class="text-step-1 font-bold">{step.title}</h3>
-            <p class="text-step--1 text-muted">{step.description}</p>
+            <h3>{step.title}</h3>
+            <p class="text-muted-foreground">{step.description}</p>
           </div>
         </li>
       ))
     }
   </ul>
-  <p class="stack-gap">
-    <a class="btn btn-outline section-more-link" href="/metodologia/">
+  <p class="mt-8">
+    <a class="ds-button ds-button--outline section-more-link" href="/metodologia/">
       Ver el método completo
       <Icon name="arrow-right" size={16} />
     </a>

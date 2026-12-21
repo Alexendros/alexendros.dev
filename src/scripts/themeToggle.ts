@@ -1,28 +1,26 @@
 /** Ciclo sistema → claro → oscuro; sincroniza tema, iconos y localStorage. */
 
-import { THEME_BG_LIGHT, THEME_BG_DARK, getThemeColor } from '../lib/themeColors';
+export type ThemeMode = 'system' | 'light' | 'dark';
 
-export type ThemeMode = 'system' | 'alexlight' | 'alexdark';
-
-const ORDER: readonly ThemeMode[] = ['system', 'alexlight', 'alexdark'];
+const ORDER: readonly ThemeMode[] = ['system', 'light', 'dark'];
 
 const MODE_NAME: Record<ThemeMode, string> = {
   system: 'sistema',
-  alexlight: 'claro',
-  alexdark: 'oscuro'
+  light: 'claro',
+  dark: 'oscuro'
 };
 
 /** Oscuridad resuelta que ve el usuario (sistema sigue prefers-color-scheme). */
 export function resolvesDark(mode: ThemeMode, prefersDark = false): boolean {
-  if (mode === 'alexdark') return true;
-  if (mode === 'alexlight') return false;
+  if (mode === 'dark') return true;
+  if (mode === 'light') return false;
   return prefersDark;
 }
 
 /**
  * Avanza en orden documentado (sistema → claro → oscuro → sistema).
  * Si el candidato no cambia el aspecto respecto al modo actual, se salta
- * para que ningún clic sea visualmente nulo (p. ej. alexdark → sistema con
+ * para que ningún clic sea visualmente nulo (p. ej. dark → sistema con
  * OS oscuro).
  */
 export function nextThemeMode(mode: ThemeMode, prefersDark = false): ThemeMode {
@@ -33,7 +31,7 @@ export function nextThemeMode(mode: ThemeMode, prefersDark = false): ThemeMode {
     const candidate = ORDER[(from + step) % ORDER.length]!;
     if (resolvesDark(candidate, prefersDark) !== currentDark) return candidate;
   }
-  return currentDark ? 'alexlight' : 'alexdark';
+  return currentDark ? 'light' : 'dark';
 }
 
 export function labelFor(mode: ThemeMode, prefersDark = false): string {
@@ -50,10 +48,12 @@ function syncCmpDarkMode(mode: ThemeMode): void {
   document.documentElement.classList.toggle('cc--darkmode', dark);
 }
 
+/** `alexlight` y `alexdark` son los nombres anteriores: se leen y se reescriben. */
 function readStored(): ThemeMode {
   try {
     const v = localStorage.getItem('theme');
-    if (v === 'alexlight' || v === 'alexdark') return v;
+    if (v === 'light' || v === 'alexlight') return 'light';
+    if (v === 'dark' || v === 'alexdark') return 'dark';
   } catch {
     /* private mode / storage blocked */
   }
@@ -69,14 +69,15 @@ function writeStored(mode: ThemeMode): void {
   }
 }
 
+/** Fondos claro y oscuro que Layout escribió en los dos `<meta>` del HTML. */
+let themeColors: readonly string[] = [];
+
 function applyThemeColor(mode: ThemeMode) {
-  const light = getThemeColor(THEME_BG_LIGHT);
-  const dark = getThemeColor(THEME_BG_DARK);
-  if (!light && !dark) return;
-  const color = mode === 'alexdark' ? dark : mode === 'alexlight' ? light : null;
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (themeColors.length === 0) themeColors = Array.from(metas, (meta) => meta.content);
+  const [light, dark] = themeColors;
   metas.forEach((meta, index) => {
-    const next = color || (index === 0 ? light : dark);
+    const next = mode === 'system' ? themeColors[index] : mode === 'dark' ? dark : light;
     if (next) meta.content = next;
   });
 }
@@ -98,7 +99,7 @@ function applyMode(mode: ThemeMode, input: HTMLInputElement, button: HTMLButtonE
     input.checked = false;
   } else {
     root.setAttribute('data-theme', mode);
-    input.checked = mode === 'alexdark';
+    input.checked = mode === 'dark';
   }
   writeStored(mode);
   button.setAttribute('aria-label', labelFor(mode, prefersDark));

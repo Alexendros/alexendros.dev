@@ -1,12 +1,12 @@
 /* Estilos de /aprende (Fundamentos de informática digital).
-   Solo tokens del sitio y de VisualManual (--ds-*); sin literales de color.
+   Solo tokens de VisualManual (--ds-*); sin literales de color.
    Hoja sin capa: gana a los componentes ds-* (capa vendor) sin !important. */
 
 .aprende {
   --aprende-subnav-h: 3.25rem;
 
-  padding-block-end: var(--space-section-y);
-  max-width: 72rem;
+  padding-block-end: var(--ds-space-10);
+  max-width: var(--shell-max);
   margin-inline: auto;
 }
 
@@ -15,13 +15,13 @@
 }
 
 .aprende-h2 {
-  font-size: var(--step-3);
-  line-height: var(--leading-tight);
+  font-size: var(--ds-text-xl);
+  line-height: var(--ds-leading-heading);
 }
 
 .aprende-h2-s {
-  font-size: var(--step-1);
-  line-height: var(--leading-tight);
+  font-size: var(--ds-text-md);
+  line-height: var(--ds-leading-heading);
   margin-block-end: 0.75rem;
 }
 
@@ -31,15 +31,6 @@
 
 .js .aprende .ds-field.js-only {
   display: grid;
-}
-
-.aprende .ds-card {
-  /* El portal deja ds-card sin relleno; el ancho completo lo da ds-card--fluid. */
-  padding: var(--space-card);
-  background: var(--ds-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--ds-radius);
-  box-shadow: var(--ds-shadow);
 }
 
 .aprende :where(ul:not([class])) {
@@ -53,18 +44,14 @@
 
 /* ---------- Términos (ds-term) y fragmentos de código ---------- */
 
-.aprende .ds-term {
-  text-decoration-color: var(--brand);
-}
-
 .aprende .tok {
-  border-radius: var(--radius-control);
-  border-bottom: 1px dotted var(--brand);
+  border-radius: var(--ds-radius);
+  border-bottom: 1px dotted var(--ds-foreground);
   cursor: help;
 }
 
 .aprende .tok:focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--ds-ring);
   outline-offset: 2px;
 }
 
@@ -87,11 +74,11 @@
   z-index: 20;
   top: var(--header-h);
   background: var(--ds-background);
-  border-block-end: 1px solid var(--border-color);
+  border-block-end: 1px solid var(--ds-separator);
 }
 
 .subnav {
-  margin-block-start: var(--space-block);
+  margin-block-start: var(--ds-space-8);
 }
 
 .letras {
@@ -100,13 +87,9 @@
 
 /* ---------- Código (ds-code-block, ds-annotated) ---------- */
 
-.aprende .ds-code-block figcaption {
-  font-size: var(--ds-text-sm);
-}
-
 .aprende .ds-annotated pre {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--ds-font-mono);
 }
 
 /* ---------- Cabecera de tema ---------- */
@@ -126,10 +109,10 @@
 
 .tema-apertura {
   display: grid;
-  gap: var(--space-gap);
-  margin-block-start: var(--space-block);
-  padding-block-start: var(--space-gap);
-  border-block-start: 1px solid var(--border-color);
+  gap: var(--ds-space-5);
+  margin-block-start: var(--ds-space-8);
+  padding-block-start: var(--ds-space-5);
+  border-block-start: 1px solid var(--ds-separator);
 }
 
 @media (width >= 48rem) {
@@ -140,8 +123,8 @@
 
 .pregunta-guia-texto {
   margin-block-start: 0.5rem;
-  font-size: var(--step-2);
-  line-height: var(--leading-tight);
+  font-size: var(--ds-text-lg);
+  line-height: var(--ds-leading-heading);
 }
 
 /* ---------- Subnavegación de la ruta ---------- */
@@ -152,8 +135,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1.5rem;
-  padding: 0.75rem var(--space-page-x);
-  border-block-end: 1px solid var(--border-color);
+  padding: 0.75rem var(--ds-space-4);
+  border-block-end: 1px solid var(--ds-separator);
   font-size: var(--ds-text-sm);
 }
 
@@ -164,13 +147,13 @@
   min-height: 2.75rem;
   align-content: center;
   flex-wrap: wrap;
-  color: var(--fg);
+  color: var(--ds-foreground);
   font-weight: var(--ds-weight-semibold);
   text-decoration: none;
 }
 
 .aprende-nav-sub {
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
   font-weight: var(--ds-weight-regular);
 }
 
@@ -201,16 +184,16 @@
 
 .ruta-temas {
   max-width: 56rem;
-  margin-block-start: var(--space-section-y);
+  margin-block-start: var(--ds-space-10);
   scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 
 .ruta-bloque {
-  margin-block-start: var(--space-block);
+  margin-block-start: var(--ds-space-8);
 }
 
 .ruta-bloque-titulo {
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
   font-size: var(--ds-text-sm);
   font-weight: var(--ds-weight-medium);
 }
@@ -218,7 +201,7 @@
 .ruta-lista {
   margin-block-start: 0.5rem;
   list-style: none;
-  border-block-start: 1px solid var(--border-color);
+  border-block-start: 1px solid var(--ds-separator);
 }
 
 .ruta-tema {
@@ -228,15 +211,15 @@
   grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0.75rem;
   padding-block: 1rem;
-  border-block-end: 1px solid var(--border-color);
+  border-block-end: 1px solid var(--ds-separator);
 }
 
 .ruta-tema:hover {
-  background: var(--bg-subtle);
+  background: var(--ds-secondary);
 }
 
 .ruta-tema-num {
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-sm);
   line-height: 1.9;
@@ -244,9 +227,9 @@
 }
 
 .ruta-tema-titulo {
-  font-size: var(--step-1);
+  font-size: var(--ds-text-md);
   font-weight: var(--ds-weight-semibold);
-  line-height: var(--leading-tight);
+  line-height: var(--ds-leading-heading);
 }
 
 .ruta-tema-titulo a {
@@ -271,13 +254,13 @@
 }
 
 .ruta-tema:has(a:focus-visible) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--ds-ring);
   outline-offset: 2px;
 }
 
 .ruta-tema-pregunta {
   margin-block-start: 0.25rem;
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
 }
 
 .ruta-tema-meta {
@@ -306,9 +289,9 @@
 
 .ruta-pie {
   display: grid;
-  gap: var(--space-block);
-  margin-block-start: var(--space-section-y);
-  max-width: var(--measure);
+  gap: var(--ds-space-8);
+  margin-block-start: var(--ds-space-10);
+  max-width: var(--ds-measure);
 }
 
 .ruta-glosario {
@@ -330,7 +313,7 @@
 /* ---------- Secciones ---------- */
 
 .tema .seccion {
-  margin-block-start: var(--space-section-y);
+  margin-block-start: var(--ds-space-10);
   scroll-margin-top: calc(var(--header-h) + var(--aprende-subnav-h) + 1rem);
 }
 
@@ -342,25 +325,24 @@
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  font-size: var(--step-3);
-  line-height: var(--leading-tight);
+  font-size: var(--ds-text-xl);
+  line-height: var(--ds-leading-heading);
 }
 
 .seccion-num {
   flex: none;
-  color: var(--brand);
-  font-size: var(--step-1);
+  color: var(--ds-foreground);
+  font-size: var(--ds-text-md);
 }
 
 .seccion-intro {
-  max-width: var(--measure);
+  max-width: var(--ds-measure);
 }
 
 .bloque-h3 {
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 700;
-  line-height: var(--leading-tight);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-heading);
 }
 
 .seccion > .bloque-h3,
@@ -369,7 +351,7 @@
 }
 
 .aviso {
-  max-width: var(--measure);
+  max-width: var(--ds-measure);
 }
 
 /* ---------- Tarjetas ---------- */
@@ -377,32 +359,39 @@
 .tarjetas {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-gap);
+  gap: var(--ds-space-5);
 }
 
 .tarjeta {
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--border-color);
+  border-block-start: 1px solid var(--ds-separator);
 }
 
 .tarjeta dt {
-  font-weight: 600;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .tarjeta dd {
   margin-block-start: 0.5rem;
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
 }
 
 .tarjeta-num {
   display: block;
   margin-block-end: 0.25rem;
-  color: var(--brand);
-  font-family: var(--font-mono);
+  color: var(--ds-foreground);
+  font-family: var(--ds-font-mono);
   font-size: var(--ds-text-sm);
 }
 
 /* ---------- Tablas ---------- */
+
+/* Término que ocupa solo la celda: 24 px de objetivo (WCAG 2.5.8). */
+.tabla th > .ds-term {
+  display: inline-block;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+}
 
 .tabla > * + * {
   margin-block-start: 0.75rem;
@@ -427,7 +416,7 @@
 .aprende .ds-table tbody th {
   min-width: 8rem;
   max-width: 15rem;
-  font-weight: 600;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .aprende .ds-table thead th {
@@ -452,7 +441,7 @@
 }
 
 .ejemplo > p {
-  max-width: var(--measure);
+  max-width: var(--ds-measure);
 }
 
 /* ---------- Selector ---------- */
@@ -464,7 +453,7 @@
 }
 
 .selector-pregunta legend {
-  font-weight: 700;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .selector-ayuda {
@@ -486,14 +475,14 @@
 .selector-opcion {
   align-items: flex-start;
   padding: 0.625rem 0.75rem;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-control);
-  background: var(--card);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-card);
 }
 
 .selector-opcion:has(input:checked) {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  border-color: var(--ds-foreground);
+  background: var(--ds-wash);
 }
 
 .selector-opcion > span {
@@ -504,9 +493,9 @@
 
 .selector-resultado {
   padding: 1rem 1.25rem;
-  border: 1px solid var(--brand);
-  border-radius: var(--radius-surface);
-  background: var(--brand-soft);
+  border: 1px solid var(--ds-foreground);
+  border-radius: var(--ds-radius);
+  background: var(--ds-wash);
 }
 
 .selector-resultado dl {
@@ -516,12 +505,12 @@
 }
 
 .selector-resultado dt {
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
   font-size: var(--ds-text-sm);
 }
 
 .selector-resultado dd {
-  font-weight: 700;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .selector-reglas {
@@ -533,13 +522,14 @@
 .resumen {
   display: grid;
   gap: 0.5rem;
-  max-width: var(--measure);
+  max-width: var(--ds-measure);
   list-style: none;
 }
 
 .resumen > li {
   padding-inline-start: 1.5rem;
-  background: linear-gradient(var(--brand), var(--brand)) 0 0.6em / 0.5rem 0.5rem no-repeat;
+  background: linear-gradient(var(--ds-foreground), var(--ds-foreground)) 0 0.6em / 0.5rem 0.5rem
+    no-repeat;
 }
 
 .repaso-lista {
@@ -556,36 +546,36 @@
 
 .repaso-pregunta legend {
   margin-block-end: 0.5rem;
-  font-weight: 700;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .repaso-opcion {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
 }
 
 .repaso-opcion[data-estado='correcta'] {
-  border-color: var(--success);
+  border-color: var(--ds-success);
 }
 
 .repaso-opcion[data-estado='incorrecta'] {
-  border-color: var(--danger);
+  border-color: var(--ds-danger);
 }
 
 .repaso-opcion[data-estado]::after {
   margin-inline-start: auto;
-  font-weight: 700;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .repaso-opcion[data-estado='correcta']::after {
   content: '✓ correcta';
-  color: var(--success);
+  color: var(--ds-success);
 }
 
 .repaso-opcion[data-estado='incorrecta']::after {
   content: '✗ tu respuesta';
-  color: var(--danger);
+  color: var(--ds-danger);
 }
 
 .repaso-activo .repaso-pregunta:not([data-respondida]) .repaso-explicacion {
@@ -594,7 +584,7 @@
 
 .repaso-total {
   margin-block-start: 1.25rem;
-  font-weight: 700;
+  font-weight: var(--ds-weight-semibold);
 }
 
 /* ds-button fija display; sin JS (o antes de terminar) el botón sigue oculto. */
@@ -603,15 +593,15 @@
 }
 
 .reto {
-  max-width: var(--measure);
-  border-inline-start: 4px solid var(--brand);
+  max-width: var(--ds-measure);
+  border-inline-start: 4px solid var(--ds-foreground);
 }
 
 /* ---------- Anterior y siguiente ---------- */
 
 /* La pieza es ds-prevnext (VisualManual 2.3.0); aquí solo el hueco de sección. */
 .prevnext {
-  margin-block-start: var(--space-section-y);
+  margin-block-start: var(--ds-space-10);
 }
 
 .equipo {
@@ -628,7 +618,7 @@
 }
 
 .equipo dt {
-  color: var(--fg-muted);
+  color: var(--ds-muted-foreground);
 }
 
 /* ---------- Glosario ---------- */
@@ -639,7 +629,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  margin-block-start: var(--space-block);
+  margin-block-start: var(--ds-space-8);
 }
 
 .glosario-buscar {
@@ -648,26 +638,26 @@
 }
 
 .glosario-letra {
-  margin-block-start: var(--space-block);
+  margin-block-start: var(--ds-space-8);
   scroll-margin-top: calc(var(--header-h) + var(--aprende-subnav-h) + 1rem);
 }
 
 .glosario-n {
-  font-size: var(--step-0);
-  font-weight: 400;
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-regular);
 }
 
 .glosario-lista {
   display: grid;
   margin-block-start: 1rem;
-  border-block-start: 1px solid var(--border-color);
+  border-block-start: 1px solid var(--ds-separator);
 }
 
 .glosario-entrada {
   display: grid;
   gap: 0.375rem;
   padding-block: 1rem;
-  border-block-end: 1px solid var(--border-color);
+  border-block-end: 1px solid var(--ds-separator);
   scroll-margin-top: calc(var(--header-h) + var(--aprende-subnav-h) + 1rem);
 }
 
@@ -679,11 +669,11 @@
 }
 
 .glosario-entrada:target {
-  background: var(--bg-subtle);
+  background: var(--ds-secondary);
 }
 
 .glosario-entrada dt {
-  font-weight: 700;
+  font-weight: var(--ds-weight-semibold);
 }
 
 .glosario-entrada dd > * + * {
@@ -691,7 +681,7 @@
 }
 
 .glosario-ejemplo code {
-  font-family: var(--font-mono);
+  font-family: var(--ds-font-mono);
   font-size: var(--ds-text-sm);
   white-space: pre-wrap;
 }
@@ -701,10 +691,10 @@
 }
 
 .aprende-licencia {
-  margin: var(--space-section-y) auto 0;
-  padding-inline: var(--space-page-x);
-  max-width: 72rem;
-  color: var(--fg-muted);
+  margin: var(--ds-space-10) auto 0;
+  padding-inline: var(--ds-space-4);
+  max-width: var(--shell-max);
+  color: var(--ds-muted-foreground);
   font-size: var(--ds-text-sm);
   text-align: center;
 }
@@ -722,67 +712,18 @@
   }
 }
 
-.aprende .eyebrow {
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-medium);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ds-muted-foreground);
-}
-
 /* PageHead: antetítulo alineado con el título. */
 .aprende .page-shell > div:first-child > .eyebrow {
   margin-inline: 0;
   text-align: start;
 }
 
-/* ==========================================================================
-   Diseño original de la ruta (Fundamentos de informática digital):
-   monocromo neutro con Geist bajo la cabecera del portal, índice de temas
-   en lista y tarjetas planas. Solo tokens --ds-* de VisualManual.
-   ========================================================================== */
-
-body.aprende-chrome {
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sans);
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
-  --ds-font-sans: var(--font-sans);
-  --ds-font-mono: var(--font-mono);
-
-  font-family: var(--font-sans);
-}
-
-.aprende h1 {
-  font-family: var(--ds-font-sans);
-  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.052rem);
-  font-weight: var(--ds-weight-semibold);
-  letter-spacing: -0.02em;
-  line-height: var(--ds-leading-heading);
-}
-
 .aprende :where(.aprende-h2, .aprende-h2-s, .seccion-titulo, .pregunta-guia-texto) {
-  font-family: var(--ds-font-sans);
   font-weight: var(--ds-weight-semibold);
-}
-
-/* Cabeceras alineadas a la izquierda, sin regla decorativa */
-.aprende .pagehead-rule {
-  display: none;
 }
 
 .aprende :where(.tema-intro) {
   margin-inline: 0;
   max-width: var(--ds-measure);
   text-align: start;
-}
-
-/* Anterior y siguiente en plano */
-.aprende .ds-prevnext a {
-  border-color: var(--border-color);
-}
-
-.aprende .ds-prevnext a:hover {
-  background: var(--brand-soft);
-  border-color: var(--border-color);
 }

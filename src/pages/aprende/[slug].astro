@@ -68,7 +68,7 @@ const jsonLd = [
     >
       <div slot="description" class="tema-intro">
         <p class="tema-lead"><Rich t={tema.lead} glosario={glosario} /></p>
-        <p class="tema-meta text-muted">
+        <p class="tema-meta text-muted-foreground">
           Lectura ≈ {lectura} min · Práctica ≈ {practica} min · {tema.secs.length} secciones
         </p>
       </div>
@@ -117,7 +117,7 @@ const jsonLd = [
             </span>
             {s.t}
           </h2>
-          <p class="seccion-intro text-muted">
+          <p class="seccion-intro text-muted-foreground">
             <Rich t={s.s} glosario={glosario} />
           </p>
           {s.b.map((b) => (

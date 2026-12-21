@@ -232,7 +232,7 @@ test('pie: foco visible alcanzable con teclado', async ({ page }) => {
 
 test('C-1: botón principal con el radio de control', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.btn-primary').first()).toHaveCSS('border-radius', '10px');
+  await expect(page.locator('main .ds-button').first()).toHaveCSS('border-radius', '8px');
 });
 
 test('C-2: campo con trazo de foco visible', async ({ page }) => {
@@ -270,7 +270,7 @@ test('C-4: sombra de tarjeta sin desenfoque', async ({ page }) => {
 test('C-5: foco único en cabecera y formulario', async ({ page }) => {
   await page.goto('/contacto/');
   const expected = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue('--focus-color').trim()
+    getComputedStyle(document.documentElement).getPropertyValue('--ds-ring').trim()
   );
   expect(expected).not.toBe('');
   const header = page.locator('#site-header a[href^="/contacto"]');
@@ -282,7 +282,7 @@ test('C-5: foco único en cabecera y formulario', async ({ page }) => {
   expect(fieldColor).toBe(headerColor);
 });
 
-test('C-6: confirmación de contacto como toast accesible', async ({ page }) => {
+test('C-6: confirmación de contacto como aviso accesible', async ({ page }) => {
   await page.route('**/api/contact', async (route) => {
     await route.fulfill({
       status: 200,
@@ -300,5 +300,5 @@ test('C-6: confirmación de contacto como toast accesible', async ({ page }) => 
   const toast = page.locator('[data-contact-success]');
   await expect(toast).toBeVisible();
   await expect(toast).toHaveAttribute('role', 'status');
-  await expect(toast).toHaveCSS('border-left-width', '3px');
+  await expect(toast).toHaveClass(/ds-alert--success/);
 });

@@ -19,11 +19,11 @@ const seo = seoForPath('/referencias/');
   <div class="page-shell">
     <PageHead wide>
       Trabajo publicado,{' '}
-      <span class="title-accent">para quien quiera comprobarlo.</span>
+      para quien quiera comprobarlo.
     </PageHead>
 
     <div
-      class="stack-gap flex flex-wrap gap-2"
+      class="mt-8 flex flex-wrap gap-2"
       role="group"
       aria-label="Filtrar referencias por tipo"
       data-ref-filters
@@ -32,13 +32,7 @@ const seo = seoForPath('/referencias/');
         projectFilters.map((filter, index) => (
           <button
             type="button"
-            class:list={[
-              'btn',
-              'btn-outline',
-              'min-h-11',
-              'focus-ring',
-              index === 0 && 'btn-active'
-            ]}
+            class="ds-button ds-button--outline"
             data-filter={filter.id}
             aria-pressed={index === 0 ? 'true' : 'false'}
           >
@@ -48,11 +42,9 @@ const seo = seoForPath('/referencias/');
       }
     </div>
     <p class="sr-only" aria-live="polite" data-ref-live></p>
-    <p class="stack-gap text-step--1 text-muted" hidden data-ref-empty>
-      No hay referencias de este tipo.
-    </p>
+    <p class="mt-8 text-muted-foreground" hidden data-ref-empty>No hay referencias de este tipo.</p>
 
-    <div class="stack-gap grid gap-6 md:grid-cols-2" data-ref-grid>
+    <div class="mt-8 grid gap-6 md:grid-cols-2" data-ref-grid>
       {
         projects.map((project, index) => (
           <div class="h-full" data-kind={project.workKind === 'encargo' ? 'encargo' : 'propio'}>

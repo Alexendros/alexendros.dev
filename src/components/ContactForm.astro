@@ -58,10 +58,7 @@ const vias = [
 <p
   role="status"
   tabindex="-1"
-  class:list={[
-    'focus-ring mb-4 radius-surface border border-success bg-card p-4 text-success focus:outline-none',
-    styles.toast
-  ]}
+  class:list={['ds-alert ds-alert--success mb-4 focus:outline-none']}
   data-contact-success
   data-success-message={successMessage}
   hidden
@@ -69,7 +66,7 @@ const vias = [
 </p>
 
 <form
-  class="relative space-y-5"
+  class="relative space-y-6"
   novalidate
   aria-busy="false"
   aria-labelledby="contact-page-heading"
@@ -87,13 +84,13 @@ const vias = [
   <input type="hidden" name="modules" value={initialModules} />
   <input type="hidden" name="channel" value="correo" />
 
-  <p class="text-step--1 text-muted" data-contact-modules hidden={!moduleLabels}>
+  <p class="text-muted-foreground" data-contact-modules hidden={!moduleLabels}>
     Módulos indicados:{' '}
     <strong class="opacity-100" data-contact-module-labels>{moduleLabels}</strong>
   </p>
 
   <fieldset
-    class="fieldset min-w-0"
+    class="ds-field min-w-0"
     id="contact-ways"
     data-contact-ways
     aria-label="Opciones para empezar"
@@ -103,7 +100,7 @@ const vias = [
         vias.map((via) => (
           <label
             class:list={[
-              'relative flex min-w-0 min-h-11 cursor-pointer items-start gap-3 radius-surface border border-border p-3 hover:border-primary has-checked:border-primary has-checked:bg-brand-soft',
+              'relative flex min-w-0 min-h-11 cursor-pointer items-start gap-3 rounded-ds border border-border p-3 hover:border-foreground has-checked:border-foreground has-checked:bg-wash',
               styles['via-option']
             ]}
           >
@@ -123,7 +120,7 @@ const vias = [
             </span>
             <span class="min-w-0">
               <span class="block min-w-0 font-medium">{via.label}</span>
-              <span class="mt-0.5 block text-step--1 text-muted">{via.hint}</span>
+              <span class="mt-0.5 block text-sm text-muted-foreground">{via.hint}</span>
             </span>
           </label>
         ))
@@ -140,17 +137,17 @@ const vias = [
         placeholder="Describir la otra necesidad"
         aria-describedby="contact-otra-error"
       />
-      <p id="contact-otra-error" role="alert" class="mt-1 text-step--1 text-danger" hidden></p>
+      <p id="contact-otra-error" role="alert" class="ds-error mt-1" hidden></p>
     </div>
-    <p id="contact-vias-error" role="alert" class="mt-1 text-step--1 text-danger" hidden></p>
+    <p id="contact-vias-error" role="alert" class="ds-error mt-1" hidden></p>
   </fieldset>
 
-  <div class="grid grid-cols-1 gap-5 md:grid-cols-2" data-contact-fields>
-    <div class="grid min-w-0 gap-5">
-      <fieldset class:list={['fieldset min-w-0', styles['req-field']]}>
-        <label class="fieldset-legend" for="contact-name">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2" data-contact-fields>
+    <div class="grid min-w-0 gap-6">
+      <fieldset class:list={['ds-field min-w-0', styles['req-field']]}>
+        <label for="contact-name">
           Nombre completo<span
-            class:list={['text-muted text-step--1', styles['req-hint']]}
+            class:list={['text-muted-foreground text-sm', styles['req-hint']]}
             aria-hidden="true">obligatorio</span
           >
         </label>
@@ -158,25 +155,19 @@ const vias = [
           id="contact-name"
           name="name"
           autocomplete="name"
-          class="ds-input validator w-full"
+          class="ds-input w-full"
           required
           minlength="2"
           aria-required="true"
           aria-describedby="contact-name-error"
         />
-        <p
-          id="contact-name-error"
-          role="alert"
-          class="validator-hint mt-1 text-step--1 text-danger"
-          hidden
-        >
-        </p>
+        <p id="contact-name-error" role="alert" class="ds-error mt-1" hidden></p>
       </fieldset>
 
-      <fieldset class:list={['fieldset min-w-0', styles['req-field']]} data-contact-email-wrapper>
-        <label class="fieldset-legend" for="contact-email">
+      <fieldset class:list={['ds-field min-w-0', styles['req-field']]} data-contact-email-wrapper>
+        <label for="contact-email">
           Correo electrónico<span
-            class:list={['text-muted text-step--1', styles['req-hint']]}
+            class:list={['text-muted-foreground text-sm', styles['req-hint']]}
             aria-hidden="true">obligatorio</span
           >
         </label>
@@ -185,94 +176,71 @@ const vias = [
           name="email"
           type="email"
           autocomplete="email"
-          class="ds-input validator w-full"
+          class="ds-input w-full"
           required
           aria-required="true"
           aria-describedby="contact-email-error"
         />
-        <p
-          id="contact-email-error"
-          role="alert"
-          class="validator-hint mt-1 text-step--1 text-danger"
-          hidden
-        >
-        </p>
+        <p id="contact-email-error" role="alert" class="ds-error mt-1" hidden></p>
       </fieldset>
     </div>
 
-    <div class="grid min-w-0 gap-5">
-      <fieldset class="fieldset min-w-0">
-        <label class="fieldset-legend" for="contact-phone">Teléfono móvil</label>
+    <div class="grid min-w-0 gap-6">
+      <fieldset class="ds-field min-w-0">
+        <label for="contact-phone">Teléfono móvil</label>
         <input
           id="contact-phone"
           name="phone"
           type="tel"
           autocomplete="tel"
           inputmode="tel"
-          class="ds-input validator w-full"
+          class="ds-input w-full"
           maxlength="40"
           aria-describedby="contact-phone-error"
         />
-        <p
-          id="contact-phone-error"
-          role="alert"
-          class="validator-hint mt-1 text-step--1 text-danger"
-          hidden
-        >
-        </p>
+        <p id="contact-phone-error" role="alert" class="ds-error mt-1" hidden></p>
       </fieldset>
 
-      <fieldset class="fieldset min-w-0">
-        <label class="fieldset-legend" for="contact-sitio">Sitio web actual</label>
+      <fieldset class="ds-field min-w-0">
+        <label for="contact-sitio">Sitio web actual</label>
         <input
           id="contact-sitio"
           name="sitio"
-          class="ds-input validator w-full"
+          class="ds-input w-full"
           inputmode="url"
           autocomplete="url"
           pattern="(https?://)?[^\s/.]+(\.[^\s/.]+)+(/\S*)?"
           aria-describedby="contact-sitio-error"
         />
-        <p
-          id="contact-sitio-error"
-          role="alert"
-          class="validator-hint mt-1 text-step--1 text-danger"
-          hidden
-        >
-        </p>
+        <p id="contact-sitio-error" role="alert" class="ds-error mt-1" hidden></p>
       </fieldset>
     </div>
   </div>
 
-  <fieldset class:list={['fieldset min-w-0', styles['req-field']]}>
-    <label class="fieldset-legend" for="contact-message">
-      Mensaje<span class:list={['text-muted text-step--1', styles['req-hint']]} aria-hidden="true"
-        >obligatorio</span
+  <fieldset class:list={['ds-field min-w-0', styles['req-field']]}>
+    <label for="contact-message">
+      Mensaje<span
+        class:list={['text-muted-foreground text-sm', styles['req-hint']]}
+        aria-hidden="true">obligatorio</span
       >
     </label>
     <textarea
       id="contact-message"
       name="message"
-      class="ds-textarea validator h-32 w-full"
+      class="ds-textarea w-full"
       required
       minlength="10"
       maxlength="1500"
       placeholder="Qué se necesita, para cuándo y enlaces de referencia."
       aria-required="true"
       aria-describedby="contact-message-error contact-message-count"></textarea>
-    <p
-      id="contact-message-error"
-      role="alert"
-      class="validator-hint mt-1 text-step--1 text-danger"
-      hidden
-    >
-    </p>
-    <p class="mt-1 text-end text-step--1 text-muted">
+    <p id="contact-message-error" role="alert" class="ds-error mt-1" hidden></p>
+    <p class="mt-1 max-w-none text-end text-sm text-muted-foreground">
       <span aria-live="polite" id="contact-message-count" data-message-count>0 / 1500</span>
     </p>
   </fieldset>
 
-  <label class="ds-checkbox min-h-11 max-w-full text-step--1" for="contact-consent">
+  <label class="ds-checkbox max-w-full" for="contact-consent">
     <input
       id="contact-consent"
       type="checkbox"
@@ -286,61 +254,61 @@ const vias = [
       {' '}y confirmo que se usen estos datos para responder a esta solicitud.
     </span>
   </label>
-  <p id="contact-consent-error" role="alert" class="text-step--1 text-danger" hidden></p>
+  <p id="contact-consent-error" role="alert" class="ds-error" hidden></p>
 
-  <div role="alert" class="space-y-1 text-step--1 text-danger" data-contact-errors hidden>
+  <div role="alert" class="ds-error space-y-1" data-contact-errors hidden>
     <p data-contact-error-count></p>
-    <ul class="list-disc pl-5" data-contact-error-list></ul>
+    <ul class="list-disc ps-6" data-contact-error-list></ul>
   </div>
 
-  <p role="alert" class="text-step--1 text-danger" data-contact-status="error" hidden>
+  <p role="alert" class="ds-error" data-contact-status="error" hidden>
     {errorMessage} Alternativa:{' '}
     <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
   </p>
-  <p role="alert" class="text-step--1 text-danger" data-contact-status="rate_limited" hidden>
+  <p role="alert" class="ds-error" data-contact-status="rate_limited" hidden>
     Demasiados intentos. Esperar un minuto antes de reintentar, o escribir a{' '}
     <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
   </p>
-  <p role="alert" class="text-step--1 text-danger" data-contact-status="unavailable" hidden>
+  <p role="alert" class="ds-error" data-contact-status="unavailable" hidden>
     Servicio temporalmente no disponible. Contacto:{' '}
     <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
   </p>
-  <p role="status" class="text-step--1 text-muted" data-contact-status="processing" hidden>
+  <p role="status" class="text-muted-foreground" data-contact-status="processing" hidden>
     La petición se está procesando. Esperar unos segundos antes de reintentar; no se confirma aún la
     recepción.
   </p>
-  <p role="alert" class="text-step--1 text-danger" data-contact-status="conflict" hidden>
+  <p role="alert" class="ds-error" data-contact-status="conflict" hidden>
     Esta petición no coincide con un envío anterior. Comprobar los datos o escribir a{' '}
     <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
   </p>
-  <p role="alert" class="text-step--1 text-danger" data-contact-status="unknown" hidden>
+  <p role="alert" class="ds-error" data-contact-status="unknown" hidden>
     No se puede confirmar si el mensaje llegó. Evitar reenvío inmediato; esperar un momento o
     escribe a <a href="mailto:contratacion@alexendros.dev" class="link"
       >contratacion@alexendros.dev</a
     >.
   </p>
-  <p role="alert" class="text-step--1 text-danger" data-contact-status="timeout" hidden>
+  <p role="alert" class="ds-error" data-contact-status="timeout" hidden>
     La respuesta tarda más de lo esperado. No sabemos si el mensaje llegó: espera un momento antes
     de reintentar o escribe a{' '}
     <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
   </p>
-  <p role="status" class="text-step--1 text-muted" data-contact-status="loading" hidden>
+  <p role="status" class="text-muted-foreground" data-contact-status="loading" hidden>
     Enviando la solicitud…
   </p>
 
-  <button type="submit" class="btn btn-primary btn-block btn-lg" data-contact-submit>
+  <button type="submit" class="ds-button ds-button--lg w-full" data-contact-submit>
     Solicitar propuesta
   </button>
 </form>
 
 <noscript>
-  <p data-contact-nojs class="mt-6 surface-inset p-4 text-step--1">
+  <p data-contact-nojs class="mt-6 ds-card ds-card--fluid p-4">
     El formulario interactivo necesita JavaScript. Mientras tanto también se puede escribir a{' '}
     <a href={site.social.email} class="link">contratacion@alexendros.dev</a>.
   </p>
 </noscript>
 
-<p data-contact-fallback hidden class="mt-6 surface-inset p-4 text-step--1">
+<p data-contact-fallback hidden class="mt-6 ds-card ds-card--fluid p-4">
   El formulario interactivo necesita JavaScript y no se ha cargado. Mientras tanto también se puede
   escribir a{' '}
   <a href={site.social.email} class="link">contratacion@alexendros.dev</a>.

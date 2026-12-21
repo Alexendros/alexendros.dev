@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 async function paintedBackground(page: import('@playwright/test').Page): Promise<string> {
   return page.evaluate(() => {
     const probe = document.createElement('div');
-    probe.style.backgroundColor = 'var(--bg)';
+    probe.style.backgroundColor = 'var(--ds-background)';
     document.body.append(probe);
     const color = getComputedStyle(probe).backgroundColor;
     probe.remove();
@@ -30,7 +30,7 @@ test('el selector de tema actualiza data-theme y theme-color', async ({ page }) 
 
   // Con esquema claro, el primer clic salta a oscuro (claro forzado sería idéntico).
   await toggle.click();
-  await expect(html).toHaveAttribute('data-theme', 'alexdark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   const darkMeta = await metas.nth(0).getAttribute('content');
   expect(darkMeta).toBeTruthy();
   await expect(metas.nth(1)).toHaveAttribute('content', darkMeta!);
@@ -42,7 +42,7 @@ test('el selector de tema actualiza data-theme y theme-color', async ({ page }) 
   expect(systemLight).not.toBe(darkMeta);
 
   await toggle.click();
-  await expect(html).toHaveAttribute('data-theme', 'alexdark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
 });
 
 test('con OS oscuro ningún clic deja el aspecto igual', async ({ page }) => {
@@ -61,26 +61,26 @@ test('con OS oscuro ningún clic deja el aspecto igual', async ({ page }) => {
 
   const b0 = await bgAt();
   await toggle.click();
-  await expect(html).toHaveAttribute('data-theme', 'alexlight');
+  await expect(html).toHaveAttribute('data-theme', 'light');
   const b1 = await bgAt();
   expect(b1).not.toBe(b0);
 
   await toggle.click();
-  await expect(html).toHaveAttribute('data-theme', 'alexdark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   const b2 = await bgAt();
   expect(b2).not.toBe(b1);
 
   await toggle.click();
-  await expect(html).toHaveAttribute('data-theme', 'alexlight');
+  await expect(html).toHaveAttribute('data-theme', 'light');
   expect(await bgAt()).not.toBe(b2);
 });
 
 test('el tema guardado se aplica antes del paint', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('theme', 'alexdark');
+    localStorage.setItem('theme', 'dark');
   });
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'alexdark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('meta[name="theme-color"]').nth(0)).not.toHaveAttribute('content', '');
 });
 
@@ -96,7 +96,7 @@ test('el tema forzado aplica también las variables semánticas', async ({ page 
   await page.goto('/');
   const toggle = page.getByRole('button', { name: /^Tema:/ });
   await toggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'alexdark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const darkBg = await paintedBackground(page);
   await toggle.click();
   const lightBg = await paintedBackground(page);

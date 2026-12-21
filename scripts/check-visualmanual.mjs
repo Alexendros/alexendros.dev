@@ -1,14 +1,12 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, join, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const VENDOR_DIR = 'src/styles/vendor/visualmanual';
 const EXPECTED_VERSION = '2.3.0';
 const EXPECTED_LICENSE = 'MIT';
 const SRI_FILES = ['tokens.css', 'components.css'];
-const BRIDGE_FILE = 'src/styles/alexendros.css';
-const DARK_MEDIA = /^@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)$/u;
 
 /**
  * Verifica la copia vendida de VisualManual: cada byte de `files[]` debe
@@ -124,115 +122,63 @@ export function verifyVisualManual(root = process.cwd()) {
   return { version: manifest.version, files: entries.length, failures };
 }
 
-/**
- * Recorre una hoja CSS y devuelve sus reglas de estilo con las declaraciones
- * de propiedades personalizadas y la cadena de at-rules que las envuelve.
- * Basta para tokens.css y alexendros.css: sin cadenas con llaves.
- */
-export function parseCustomPropertyRules(css) {
-  const source = css.replace(/\/\*[\s\S]*?\*\//gu, '');
-  const rules = [];
-  const stack = [];
-  let start = 0;
-  for (let i = 0; i < source.length; i += 1) {
-    const char = source[i];
-    if (char === '{') {
-      stack.push({ prelude: source.slice(start, i).trim().replace(/\s+/gu, ' '), body: i + 1 });
-      start = i + 1;
-    } else if (char === '}') {
-      const open = stack.pop();
-      start = i + 1;
-      if (!open || open.prelude.startsWith('@')) continue;
-      const declarations = new Map();
-      const body = source.slice(open.body, i).replace(/[^{}]*\{[^{}]*\}/gu, '');
-      for (const match of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);?/gu)) {
-        declarations.set(match[1], match[2].trim().replace(/\s+/gu, ' '));
-      }
-      rules.push({
-        selector: open.prelude,
-        atRules: stack.map((entry) => entry.prelude).filter((p) => p.startsWith('@')),
-        declarations
-      });
-    } else if (char === ';' && stack.length === 0) {
-      start = i + 1;
-    }
-  }
-  return rules;
-}
+/** Capa propia: único fichero que puede reasignar tokens del sistema. */
+const EXTENSION_FILE = 'src/styles/extension.css';
 
-function selectors(rule) {
-  return rule.selector.split(',').map((part) => part.trim().replace(/["']/gu, "'"));
-}
+/** Excepción de accesibilidad (objetivos táctiles de 44 px); lista cerrada. */
+export const ALLOWED_OVERRIDES = [
+  '--ds-control-height',
+  '--ds-control-height-sm',
+  '--ds-target-min'
+];
 
-function isDarkMediaRule(rule) {
-  return rule.atRules.length === 1 && DARK_MEDIA.test(rule.atRules[0]);
+const SOURCE_EXT = /\.(?:css|astro|ts|js)$/u;
+const TEST_FILE = /\.test\.ts$/u;
+const COLOR_LITERAL =
+  /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/giu;
+
+function sourceFiles(directory) {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return entry.name === 'vendor' ? [] : sourceFiles(path);
+    return SOURCE_EXT.test(entry.name) && !TEST_FILE.test(entry.name) ? [path] : [];
+  });
 }
 
 /**
- * Cobertura del tema oscuro: cada `--ds-*` que VisualManual reasigna en
- * `[data-theme="dark"]` o en su bloque `@media (prefers-color-scheme: dark)`
- * debe estar mapeado en el bloque principal de alexendros.css (`:root`) y,
- * con el mismo valor, en su bloque de paridad dentro de la media query. Si
- * falta en el principal, alexdark hereda el gris claro del vendor; si falta o
- * difiere en la paridad, lo hereda quien sigue al sistema operativo.
+ * VisualManual es la única fuente de valores visuales. Fuera de la copia vendida:
+ * - ningún fichero declara `--ds-*`, salvo ALLOWED_OVERRIDES en extension.css;
+ * - toda referencia `var(--ds-*)` existe en `tokens.css`;
+ * - el CSS propio no contiene colores literales ni `@font-face`.
  */
-export function verifyDarkCoverage(root = process.cwd()) {
+export function verifyCanonical(root = process.cwd()) {
   const tokensPath = join(root, VENDOR_DIR, 'tokens.css');
-  if (!existsSync(tokensPath)) return { tokens: 0, failures: [] };
-
-  const darkTokens = new Set();
-  for (const rule of parseCustomPropertyRules(readFileSync(tokensPath, 'utf8'))) {
-    const list = selectors(rule);
-    const themed =
-      (rule.atRules.length === 0 && list.includes("[data-theme='dark']")) ||
-      (isDarkMediaRule(rule) && list.includes(':root:not([data-theme])'));
-    if (!themed) continue;
-    for (const name of rule.declarations.keys()) {
-      if (name.startsWith('--ds-')) darkTokens.add(name);
-    }
-  }
-  if (darkTokens.size === 0) return { tokens: 0, failures: [] };
-
-  const bridgePath = join(root, BRIDGE_FILE);
-  if (!existsSync(bridgePath)) {
-    return {
-      tokens: darkTokens.size,
-      failures: [`${BRIDGE_FILE}: falta la capa de personalización`]
-    };
-  }
-
-  const rules = parseCustomPropertyRules(readFileSync(bridgePath, 'utf8'));
-  const main = new Map();
-  const parity = new Map();
-  for (const rule of rules) {
-    const list = selectors(rule);
-    const target =
-      rule.atRules.length === 0 && list.includes(':root')
-        ? main
-        : isDarkMediaRule(rule) && list.includes(':root:not([data-theme])')
-          ? parity
-          : null;
-    if (!target) continue;
-    for (const [name, value] of rule.declarations) target.set(name, value);
-  }
-
+  if (!existsSync(tokensPath)) return [];
+  const known = new Set(readFileSync(tokensPath, 'utf8').match(/--ds-[\w-]+(?=\s*:)/gu) ?? []);
   const failures = [];
-  for (const name of [...darkTokens].sort()) {
-    if (!main.has(name)) {
-      failures.push(`${BRIDGE_FILE}: ${name} no está mapeado en :root (el vendor lo oscurece)`);
-      continue;
+  for (const path of sourceFiles(join(root, 'src'))) {
+    const file = relative(root, path).split(sep).join('/');
+    const source = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//gu, '');
+    const declaration = /\.(?:css|astro)$/u.test(file)
+      ? /(?<![\w-])(--ds-[\w-]+)\s*:/gu
+      : /setProperty\(\s*['"`](--ds-[\w-]+)/gu;
+    for (const [, name] of source.matchAll(declaration)) {
+      if (file === EXTENSION_FILE && ALLOWED_OVERRIDES.includes(name)) continue;
+      failures.push(`${file}: reasigna ${name}; el valor lo fija VisualManual`);
     }
-    if (!parity.has(name)) {
-      failures.push(
-        `${BRIDGE_FILE}: ${name} falta en el bloque @media (prefers-color-scheme: dark)`
-      );
-    } else if (parity.get(name) !== main.get(name)) {
-      failures.push(
-        `${BRIDGE_FILE}: ${name} vale ${parity.get(name)} en el bloque oscuro y ${main.get(name)} en :root`
-      );
+    for (const [, name] of source.matchAll(/var\(\s*(--ds-[\w-]+)/gu)) {
+      if (!known.has(name)) failures.push(`${file}: ${name} no existe en VisualManual`);
+    }
+    if (!file.endsWith('.css')) continue;
+    for (const [literal] of source.matchAll(COLOR_LITERAL)) {
+      failures.push(`${file}: color literal ${literal}; usa un token --ds-*`);
+    }
+    if (/@font-face/u.test(source)) {
+      failures.push(`${file}: @font-face propia; las fuentes son las de VisualManual`);
     }
   }
-  return { tokens: darkTokens.size, failures };
+  return failures;
 }
 
 function isDirectRun() {
@@ -247,13 +193,11 @@ function rootFromArgs(argv) {
 if (isDirectRun()) {
   const root = rootFromArgs(process.argv.slice(2));
   const { version, files, failures } = verifyVisualManual(root);
-  const dark = verifyDarkCoverage(root);
-  failures.push(...dark.failures);
+  failures.push(...verifyCanonical(root));
   if (failures.length > 0) {
     console.error(`check-visualmanual: ${failures.length} fallo(s)\n${failures.join('\n')}`);
     process.exitCode = 1;
   } else {
-    const coverage = dark.tokens > 0 ? `, ${dark.tokens} tokens oscuros cubiertos` : '';
-    console.log(`check-visualmanual: OK (VisualManual ${version}, ${files} ficheros${coverage})`);
+    console.log(`check-visualmanual: OK (VisualManual ${version}, ${files} ficheros)`);
   }
 }

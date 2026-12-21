@@ -43,8 +43,12 @@ const jsonLd = [
   <div class="page-shell">
     <PageHead wide>
       Soluciones tecnológicas de calidad{' '}
-      <span class="title-accent">en respuesta a necesidades empresariales.</span>
-      <p slot="description" class="mx-auto mt-3 max-w-5xl text-muted" data-services-proposal-note>
+      en respuesta a necesidades empresariales.
+      <p
+        slot="description"
+        class="mx-auto mt-3 max-w-5xl text-muted-foreground"
+        data-services-proposal-note
+      >
         Colaboración por fases: se define el alcance de cada encargo y se entrega un trabajo
         acotado, con sus límites por escrito. El alcance, el calendario y las condiciones económicas
         se detallan en cada propuesta.
@@ -53,14 +57,12 @@ const jsonLd = [
     <Catalogo items={catalogoPromocional} headingLevel="h2" />
     {
       serviceProducts.length > 0 && (
-        <section class="stack-block" aria-labelledby="fichas-servicio-heading">
-          <h2 id="fichas-servicio-heading" class="font-display text-step-2 font-bold leading-tight">
-            Fichas de servicio
-          </h2>
+        <section class="mt-12" aria-labelledby="fichas-servicio-heading">
+          <h2 id="fichas-servicio-heading">Fichas de servicio</h2>
           <ul class="mt-6 grid gap-6 md:grid-cols-2">
             {serviceProducts.map((product) => (
-              <li class="surface-panel radius-surface p-6">
-                <h3 class="text-step-1 font-bold leading-tight">{product.title}</h3>
+              <li class="ds-card ds-card--fluid">
+                <h3>{product.title}</h3>
                 <Link
                   href={product.href}
                   variant="arrow"
@@ -77,17 +79,15 @@ const jsonLd = [
     }
     {
       articles.length > 0 && (
-        <section class="stack-block" aria-labelledby="articulos-heading">
-          <h2 id="articulos-heading" class="font-display text-step-2 font-bold leading-tight">
-            Artículos
-          </h2>
+        <section class="mt-12" aria-labelledby="articulos-heading">
+          <h2 id="articulos-heading">Artículos</h2>
           <ul class="mt-6 grid gap-4 md:grid-cols-2">
             {articles.map((article) => (
-              <li class="surface-panel radius-surface p-6">
+              <li class="ds-card ds-card--fluid">
                 <Link
                   href={`/articulos/${article.slug}/`}
                   variant="arrow"
-                  class="inline-flex min-h-11 items-center gap-1 font-bold"
+                  class="inline-flex min-h-11 items-center gap-1 font-semibold"
                 >
                   {article.title}
                 </Link>

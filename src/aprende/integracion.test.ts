@@ -110,9 +110,9 @@ describe('VisualManual 2.3.0 · clases usadas por el portal', () => {
       'ds-prevnext'
     ];
     for (const clase of madurez) expect(doc, clase).toContain('`' + clase);
-    // Fuera de /aprende nadie las usa sin registrarlo.
+    // Fuera de /aprende solo se usa la tarjeta fluida, registrada en diseno.md.
     const fuera = madurez.filter((c) => (usos.get(c) ?? []).some((f) => !f.includes('aprende')));
-    expect(fuera).toEqual([]);
+    expect(fuera).toEqual(['ds-card--fluid']);
   });
 });
 

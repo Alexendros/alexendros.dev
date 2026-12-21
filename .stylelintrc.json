@@ -58,13 +58,13 @@
       },
       {
         "severity": "error",
-        "message": "Color literal, oklch/rgb() o transition:all fuera de theme.css / @layer theme: usa tokens semánticos (var()) o color-mix"
+        "message": "Color literal o transition:all: usa los tokens --ds-* de VisualManual"
       }
     ]
   },
   "overrides": [
     {
-      "files": ["src/styles/theme.css", "src/styles/global.css"],
+      "files": ["src/styles/global.css"],
       "rules": {
         "declaration-property-value-disallowed-list": null,
         "hue-degree-notation": null,

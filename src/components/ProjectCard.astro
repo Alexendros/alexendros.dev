@@ -14,53 +14,43 @@ const { project, headingLevel = 'h2', priority = false } = Astro.props;
 const Heading = headingLevel;
 ---
 
-<article class="ds-card group relative flex h-full flex-col radius-surface">
+<article class="ds-card ds-card--fluid group p-0 relative flex h-full flex-col">
   <div class="overflow-hidden rounded-t-[inherit]">
     <Image
       src={project.cover}
       alt={project.coverAlt}
       widths={[400, 800]}
       sizes="(max-width: 768px) 100vw, 400px"
-      class="card-img aspect-[16/10] w-full border-b border-border object-cover"
+      class="card-img aspect-[16/10] w-full border-b border-separator object-cover"
       loading={priority ? 'eager' : 'lazy'}
       fetchpriority={priority ? 'high' : 'auto'}
       decoding="async"
     />
   </div>
   <div class="flex flex-1 flex-col p-6">
-    <Heading class="text-step-1 font-bold leading-tight group-hover:text-primary">
-      <a
-        href={`/referencias/${project.slug}/`}
-        class="focus-ring rounded after:absolute after:inset-0"
-      >
+    <Heading class="text-md font-semibold group-hover:underline">
+      <a href={`/referencias/${project.slug}/`} class="after:absolute after:inset-0">
         {project.title}
       </a>
     </Heading>
-    <span
-      class="ds-badge badge-outline badge-sm mt-3 self-start font-mono font-normal text-muted"
-      data-project-type
-    >
+    <span class="ds-badge mt-3 self-start" data-project-type>
       {productTypeLabels[project.productType]}
     </span>
-    <p class="mt-2 text-step--1 text-muted">{project.short}</p>
+    <p class="mt-2 text-muted-foreground">{project.short}</p>
     {
       project.metrics && project.metrics.length > 0 && (
-        <p class="mt-2 text-step--1 font-medium text-primary">
+        <p class="mt-2 font-medium">
           {project.metrics[0].value} · {project.metrics[0].label}
         </p>
       )
     }
     <div
-      class="mt-auto pt-4 text-step--1 font-medium text-primary"
+      class="mt-auto flex items-center gap-1 pt-4 font-medium"
       aria-hidden="true"
       data-project-card-cta
     >
       Conocer más
-      <span
-        class="inline-block motion-safe:transition-transform motion-safe:duration-[var(--ds-duration-base)] motion-safe:ease-[var(--ds-ease-out)] motion-safe:group-hover:translate-x-1"
-      >
-        <Icon name="arrow-right" size={16} />
-      </span>
+      <Icon name="arrow-right" size={16} />
     </div>
   </div>
 </article>

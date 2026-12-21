@@ -69,9 +69,9 @@ test('proceso: columnas verticales, ritmo y cierre centrado', async ({ page }) =
       const commitmentsCs = getComputedStyle(commitmentsList);
 
       return {
-        sectionSpace: tokenSize('--space-section-y'),
-        blockSpace: tokenSize('--space-block'),
-        gridSpace: tokenSize('--space-gap'),
+        sectionSpace: tokenSize('--ds-space-10'),
+        blockSpace: tokenSize('--ds-space-8'),
+        gridSpace: tokenSize('--ds-space-5'),
         heroToColumns: columnsRect.top - heroRect.bottom,
         leadToClose: closeRect.top - leadRect.bottom,
         stepsDirection: stepsCs.flexDirection,

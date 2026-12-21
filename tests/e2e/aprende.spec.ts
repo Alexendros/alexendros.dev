@@ -240,7 +240,7 @@ test.describe('aprende', () => {
     expect(await completados()).toHaveLength(1);
   });
 
-  for (const tema of ['alexlight', 'alexdark']) {
+  for (const tema of ['light', 'dark']) {
     test(`repaso terminado con «Repetir el repaso» visible: axe sin violaciones (${tema})`, async ({
       page
     }) => {
@@ -264,34 +264,34 @@ test.describe('aprende', () => {
     });
   }
 
-  test('oscuro del sistema sin tema guardado: superficies ds-* de la paleta propia y axe limpio', async ({
+  test('oscuro del sistema sin tema guardado: superficies de VisualManual y axe limpio', async ({
     page
   }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.goto('/aprende/3-servicio/#repaso');
     expect(await page.locator('html').getAttribute('data-theme')).toBeNull();
-    // Cada --ds-* debe resolver al mismo color que su token del sitio, no al gris del vendor.
-    const pares = await page.evaluate(() => {
-      const probe = document.createElement('div');
-      document.body.append(probe);
-      const resolve = (v: string) => {
-        probe.style.backgroundColor = `var(${v})`;
-        return getComputedStyle(probe).backgroundColor;
-      };
-      const out = Object.fromEntries(
-        [
-          ['--ds-wash', '--bg-subtle'],
-          ['--ds-separator', '--border-color'],
-          ['--ds-popover', '--card'],
-          ['--ds-popover-foreground', '--fg']
-        ].map(([ds, propio]) => [ds, [resolve(ds), resolve(propio)]])
-      );
-      probe.remove();
-      return out;
-    });
-    for (const [ds, [valor, esperado]] of Object.entries(pares)) {
-      expect(valor, ds).toBe(esperado);
-    }
+    // La media query debe dar el mismo resultado que data-theme="dark".
+    const superficies = () =>
+      page.evaluate(() => {
+        const probe = document.createElement('div');
+        document.body.append(probe);
+        const colores = [
+          '--ds-background',
+          '--ds-wash',
+          '--ds-separator',
+          '--ds-popover',
+          '--ds-popover-foreground'
+        ].map((token) => {
+          probe.style.backgroundColor = `var(${token})`;
+          return getComputedStyle(probe).backgroundColor;
+        });
+        probe.remove();
+        return colores;
+      });
+    const sistema = await superficies();
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    expect(await superficies()).toEqual(sistema);
+    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
     const resultados = await new AxeBuilder({ page })
       .include('nav.ds-section-nav')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

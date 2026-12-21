@@ -1,13 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BTN_WHITELIST_EXCEPTIONS,
   LEGACY_CLASSES,
-  PROTECTED_BTN_SURFACES,
   scanLegacyClasses,
   scanLegacyCss,
-  scanProtectedBtnSurfaces,
   scanRepo,
   scanSource
 } from '../../scripts/check-classes.mjs';
@@ -34,7 +29,7 @@ describe('check:classes (C-08)', () => {
   });
 
   it('acepta clases semánticas del design system', () => {
-    const ok = `<div class="bg-card text-fg border-border shadow-none"></div>`;
+    const ok = `<div class="bg-card text-foreground border-border shadow-none"></div>`;
     expect(scanSource(ok)).toEqual([]);
   });
 
@@ -49,75 +44,15 @@ describe('check:classes (C-08)', () => {
   });
 });
 
-describe('check:classes — btn en superficies protegidas', () => {
-  it('lista cerrada: Hero y ContactCta', () => {
-    expect(PROTECTED_BTN_SURFACES).toEqual([
-      'src/components/sections/Hero.astro',
-      'src/components/sections/ContactCta.astro'
-    ]);
-  });
-
-  it('lista blanca de excepciones alineada con diseno.md', () => {
-    expect(BTN_WHITELIST_EXCEPTIONS).toEqual([
-      'Header.astro',
-      'SkipLink.astro',
-      'ContactForm.astro',
-      'Paquetes.astro',
-      'Servicios.astro',
-      'Referencias.astro',
-      'Metodo.astro'
-    ]);
-  });
-
-  it('falla si Hero reintroduce btn btn-primary en markup fuente', () => {
-    const bad = '<a class="btn btn-primary btn-lg" href="/x">CTA</a>';
-    const hits = scanProtectedBtnSurfaces(bad, 'src/components/sections/Hero.astro');
-    expect(hits.some((h) => h.id === 'btn-direct')).toBe(true);
-    expect(hits[0]?.message).toMatch(/Button\.astro/);
-  });
-
-  it('acepta Hero que usa el componente Button sin literales btn', () => {
-    const ok = `<Button href="/x" variant="primary" size="lg">CTA</Button>`;
-    expect(scanProtectedBtnSurfaces(ok, 'src/components/sections/Hero.astro')).toEqual([]);
-  });
-
-  it('no dispara por comentario HTML que mencione btn-primary', () => {
-    const withComment = `<!-- legacy: class="btn btn-primary" -->\n<Button href="/x">CTA</Button>`;
-    expect(scanProtectedBtnSurfaces(withComment, 'src/components/sections/Hero.astro')).toEqual([]);
-  });
-
-  it('no dispara por texto fuera de atributos class', () => {
-    const prose = `<p>No usar btn-primary a mano; usa Button.</p><Button href="/x">OK</Button>`;
-    expect(scanProtectedBtnSurfaces(prose, 'src/components/sections/Hero.astro')).toEqual([]);
-  });
-
-  it('Button.astro real queda fuera del gate aunque emita btn*', () => {
-    const src = readFileSync(resolve('src/components/Button.astro'), 'utf8');
-    expect(scanProtectedBtnSurfaces(src, 'src/components/Button.astro')).toEqual([]);
-  });
-
-  it('design-system.astro queda fuera del gate', () => {
-    const src = readFileSync(resolve('src/pages/design-system.astro'), 'utf8');
-    expect(scanProtectedBtnSurfaces(src, 'src/pages/design-system.astro')).toEqual([]);
-  });
-
-  it('no aplica a Header ni otras excepciones', () => {
-    const raw = '<a class="btn btn-primary" href="/contacto">Contacto</a>';
-    expect(scanProtectedBtnSurfaces(raw, 'src/components/Header.astro')).toEqual([]);
-  });
-});
-
 describe('check:classes — piezas heredadas migradas a VisualManual', () => {
-  it('lista cerrada de clases heredadas y su sustituta', () => {
-    expect(LEGACY_CLASSES).toEqual({
-      'faq-item': 'ds-details',
+  it('cubre botones, superficies, insignias y utilidades del sistema anterior', () => {
+    expect(LEGACY_CLASSES).toMatchObject({
       card: 'ds-card',
-      'card-body': 'ds-card',
-      'card-title': 'ds-card',
-      'card-actions': 'ds-card',
-      menu: 'ds-popover',
-      'menu-horizontal': 'ds-popover',
-      checkbox: 'ds-checkbox'
+      checkbox: 'ds-checkbox',
+      'btn-primary': 'ds-button',
+      'surface-raised': 'ds-card',
+      'badge-brand': 'ds-badge',
+      'text-muted': 'text-muted-foreground'
     });
   });
 

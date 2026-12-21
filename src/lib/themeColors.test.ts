@@ -1,16 +1,21 @@
-import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { THEME_BG_LIGHT, THEME_BG_DARK } from './themeColors';
+import { describe, expect, it } from 'vitest';
+import { themeBackground } from './themeColors';
 
-const palette = readFileSync(resolve(process.cwd(), 'src/styles/global.css'), 'utf8');
+const tokens = readFileSync(
+  resolve(process.cwd(), 'src/styles/vendor/visualmanual/tokens.css'),
+  'utf8'
+);
 
-describe('theme-color derivado de la paleta', () => {
-  it('usa las propiedades de fondo aprobadas', () => {
-    expect(THEME_BG_LIGHT).toBe('--bg-day');
-    expect(THEME_BG_DARK).toBe('--bg-night');
-    expect(palette).toContain(`${THEME_BG_LIGHT}:`);
-    expect(palette).toContain(`${THEME_BG_DARK}:`);
+describe('theme-color derivado de VisualManual', () => {
+  it('lee el fondo de cada tema de la copia vendida', () => {
+    expect(themeBackground(tokens, 'light')).toBe('oklch(1 0 0)');
+    expect(themeBackground(tokens, 'dark')).toBe('oklch(0.141 0 0)');
+  });
+
+  it('falla si el tema no declara fondo', () => {
+    expect(() => themeBackground('[data-theme="light"] { --x: 1; }', 'light')).toThrow(/light/);
   });
 
   it('no duplica literales cromáticos en la sincronización', () => {
@@ -23,12 +28,5 @@ describe('theme-color derivado de la paleta', () => {
       const source = readFileSync(resolve(process.cwd(), file), 'utf8');
       expect(source.match(/#[0-9a-fA-F]{3,8}\b/g), file).toBeNull();
     }
-  });
-
-  it('Layout extrae los valores de la paleta en el build', () => {
-    const layout = readFileSync(resolve(process.cwd(), 'src/layouts/Layout.astro'), 'utf8');
-    expect(layout).toContain('paletteColor(THEME_BG_LIGHT)');
-    expect(layout).toContain('paletteColor(THEME_BG_DARK)');
-    expect(layout).toContain('global.css?raw');
   });
 });

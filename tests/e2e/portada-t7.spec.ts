@@ -9,13 +9,13 @@ test('DIS-04: la portada no muestra el bloque de compromisos', async ({ page }) 
 });
 
 for (const width of [390, 1280]) {
-  test(`DIS-07: titular dentro del clamp a ${width} px`, async ({ page }) => {
+  test(`DIS-07: titular en la escala de VisualManual a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const fontSize = await page
       .locator('main h1')
       .evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-    const expected = width >= 1024 ? 60 : width >= 640 ? 48 : 36;
+    const expected = width >= 1024 ? 48.8 : width >= 640 ? 39.1 : 31.25;
     expect(fontSize).toBeCloseTo(expected, 0);
   });
 }
@@ -36,7 +36,7 @@ async function bodyGrid(page: Page) {
   });
 }
 
-async function openWithTheme(page: Page, theme: 'alexlight' | 'alexdark', route = '/') {
+async function openWithTheme(page: Page, theme: 'light' | 'dark', route = '/') {
   await page.addInitScript((selectedTheme) => {
     localStorage.setItem('theme', selectedTheme);
   }, theme);
@@ -45,7 +45,7 @@ async function openWithTheme(page: Page, theme: 'alexlight' | 'alexdark', route 
 
 const GRID_ROUTES = ['/', '/servicios/', '/servicios/software-a-medida/'];
 
-for (const theme of ['alexlight', 'alexdark'] as const) {
+for (const theme of ['light', 'dark'] as const) {
   test(`DIS-08: fondo liso en ${theme}`, async ({ page }) => {
     await openWithTheme(page, theme);
     const grid = await bodyGrid(page);
@@ -56,7 +56,7 @@ for (const theme of ['alexlight', 'alexdark'] as const) {
 }
 
 test('DIS-08: el fondo liso cubre portada, índice y ficha', async ({ page }) => {
-  await openWithTheme(page, 'alexlight');
+  await openWithTheme(page, 'light');
   for (const route of GRID_ROUTES) {
     await page.goto(route);
     const grid = await bodyGrid(page);
@@ -65,9 +65,9 @@ test('DIS-08: el fondo liso cubre portada, índice y ficha', async ({ page }) =>
 });
 
 test('DIS-08: el fondo sigue el tema del sitio', async ({ page }) => {
-  await openWithTheme(page, 'alexlight');
+  await openWithTheme(page, 'light');
   const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await openWithTheme(page, 'alexdark');
+  await openWithTheme(page, 'dark');
   const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(dark).not.toBe(light);
 });

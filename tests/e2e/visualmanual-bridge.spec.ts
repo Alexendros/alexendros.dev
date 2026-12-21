@@ -1,76 +1,79 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Puente VisualManual → Alexendros (issue #253): los tokens --ds-* deben
- * resolver a la tipografía, los radios, el acento y las superficies del sitio,
- * sin descargar Geist ni adoptar el violeta de la copia vendida.
+ * VisualManual es el único sistema: los valores que pinta el portal son los de
+ * la copia vendida. La extensión propia solo sube los controles a 44 px.
  */
 
-async function colorOf(page: import('@playwright/test').Page, property: string): Promise<string> {
-  return page.evaluate((token) => {
-    const probe = document.createElement('span');
-    probe.style.color = `var(${token})`;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, property);
+async function token(page: Page, name: string): Promise<string> {
+  return page.evaluate(
+    (property) => getComputedStyle(document.documentElement).getPropertyValue(property).trim(),
+    name
+  );
 }
 
-test('puente VisualManual: tipografía, radios, controles y acento propios', async ({ page }) => {
+test('VisualManual: Geist, radio de 8 px y controles de 44 px', async ({ page }) => {
   await page.goto('/');
-
-  const tokens = await page.locator('html').evaluate((element) => {
-    const styles = getComputedStyle(element);
-    return {
-      fontSans: styles.getPropertyValue('--ds-font-sans').trim(),
-      fontMono: styles.getPropertyValue('--ds-font-mono').trim(),
-      controlHeight: styles.getPropertyValue('--ds-control-height').trim(),
-      controlHeightSm: styles.getPropertyValue('--ds-control-height-sm').trim(),
-      radius: styles.getPropertyValue('--ds-radius').trim()
-    };
-  });
-
-  expect(tokens.fontSans).toContain('Plus Jakarta');
-  expect(tokens.fontSans).not.toContain('Geist');
-  expect(tokens.fontMono).not.toContain('Geist');
-  expect(tokens.controlHeight).toBe('2.75rem');
-  expect(tokens.controlHeightSm).toBe('2.75rem');
-  expect(parseFloat(tokens.controlHeight)).toBeGreaterThanOrEqual(2.75);
-  // El CSS minificado puede escribir `.75rem`: se compara el valor, no el texto.
-  expect(tokens.radius).toMatch(/rem$/);
-  expect(parseFloat(tokens.radius)).toBe(0.75);
-
-  const dsAccent = await colorOf(page, '--ds-accent');
-  const brand = await colorOf(page, '--brand');
-  expect(dsAccent).toBe(brand);
+  expect(await token(page, '--ds-font-sans')).toContain('Geist');
+  expect(await token(page, '--ds-font-mono')).toContain('Geist Mono');
+  expect(parseFloat(await token(page, '--ds-radius'))).toBe(0.5);
+  for (const name of ['--ds-control-height', '--ds-control-height-sm', '--ds-target-min']) {
+    expect(await token(page, name), name).toBe('2.75rem');
+  }
 });
 
-test('puente VisualManual: el fondo ds sigue al tema oscuro', async ({ page }) => {
+for (const theme of ['light', 'dark'] as const) {
+  test(`VisualManual: página y botón en tinta neutra (${theme})`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+    const colors = await page.evaluate(() => {
+      const resolve = (name: string) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${name})`;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      const body = getComputedStyle(document.body);
+      const button = document.querySelector('#top .ds-button');
+      if (!button) throw new Error('Falta el CTA de portada');
+      return {
+        actual: [body.backgroundColor, body.color, getComputedStyle(button).backgroundColor],
+        expected: ['--ds-background', '--ds-foreground', '--ds-primary'].map(resolve)
+      };
+    });
+    expect(colors.actual).toEqual(colors.expected);
+    // Croma cero: el sistema no lleva color de marca.
+    for (const color of colors.actual) expect(color).toMatch(/^oklch\([\d.]+ 0 0\)$/);
+  });
+}
+
+test('un tema guardado con el nombre anterior se conserva', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('theme', 'alexdark');
+    if (!sessionStorage.getItem('sembrado')) {
+      localStorage.setItem('theme', 'alexdark');
+      sessionStorage.setItem('sembrado', '1');
+    }
   });
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'alexdark');
-
-  const dsBackground = await colorOf(page, '--ds-background');
-  const background = await colorOf(page, '--bg');
-  expect(dsBackground).toBe(background);
-
-  const dsForeground = await colorOf(page, '--ds-foreground');
-  const foreground = await colorOf(page, '--fg');
-  expect(dsForeground).toBe(foreground);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });
 
-test('puente VisualManual: ninguna fuente Geist se descarga', async ({ page }) => {
+test('solo se descargan fuentes Geist del propio origen', async ({ page, baseURL }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-
-  const geistFonts = await page.evaluate(() =>
+  const fonts = await page.evaluate(() =>
     performance
       .getEntriesByType('resource')
       .map((entry) => entry.name)
-      .filter((url) => /\.woff2(?:$|\?)/i.test(url) && /geist/i.test(url))
+      .filter((url) => /\.woff2(?:$|\?)/i.test(url))
   );
-
-  expect(geistFonts).toEqual([]);
+  expect(fonts.length).toBeGreaterThan(0);
+  for (const url of fonts) {
+    expect(url).toMatch(/geist/i);
+    expect(url.startsWith(baseURL ?? '')).toBe(true);
+  }
 });

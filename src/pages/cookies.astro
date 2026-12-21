@@ -45,7 +45,7 @@ function storageKind(cookie: InventoryCookie): string {
   jsonLd={breadcrumbFromHome({ name: 'Cookies', path: '/cookies/' })}
 >
   <div class="page-shell page-shell-narrow legal-prose">
-    <p class="font-mono">LEGAL</p>
+    <p class="eyebrow">Legal</p>
     <h1>Cookies</h1>
     <p>
       El navegador guarda tu elección de privacidad y, si cambias el tema, tu preferencia visual.
@@ -53,16 +53,12 @@ function storageKind(cookie: InventoryCookie): string {
     <p>La medición de visitas y rendimiento solo se activa con tu permiso.</p>
 
     <p id="preferencias" class="mt-4">
-      <button
-        type="button"
-        data-cc="show-preferencesModal"
-        class="btn inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-6 py-3 font-medium hover:border-primary hover:text-primary focus-ring"
-      >
+      <button type="button" data-cc="show-preferencesModal" class="ds-button ds-button--outline">
         Configurar
       </button>
     </p>
-    <p class="text-sm text-muted">Abre el panel con interruptores por categoría.</p>
-    <p class="text-sm text-muted">
+    <p class="text-sm text-muted-foreground">Abre el panel con interruptores por categoría.</p>
+    <p class="text-sm text-muted-foreground">
       «Aceptar todas» enciende la analítica. «Rechazar opcionales» deja solo lo técnico.
     </p>
 

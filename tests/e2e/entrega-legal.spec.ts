@@ -60,7 +60,7 @@ test('legales: H1 con escala tipográfica mayor que el cuerpo', async ({ page })
   await page.goto('/privacidad/');
   const sizes = await page.evaluate(() => {
     const h1 = document.querySelector('main h1');
-    const p = document.querySelector('main .legal-prose > p:not(.font-mono)');
+    const p = document.querySelector('main .legal-prose > p:not(.eyebrow)');
     if (!h1 || !p) return null;
     return {
       h1: parseFloat(getComputedStyle(h1).fontSize),

@@ -54,7 +54,7 @@ const jsonLd = [
     >
       <div slot="description">
         <p class="ruta-lead"><Rich t={lead} glosario={glosario} /></p>
-        <p class="ruta-cifras text-muted tnum">{cifras}</p>
+        <p class="ruta-cifras text-muted-foreground tnum">{cifras}</p>
       </div>
     </PageHead>
 
@@ -80,7 +80,7 @@ const jsonLd = [
                       </a>
                     </h4>
                     <p class="ruta-tema-pregunta">{t.pregunta}</p>
-                    <p class="ruta-tema-meta text-muted">
+                    <p class="ruta-tema-meta text-muted-foreground">
                       {t.tema.secs.length} secciones · ≈ {minutosPractica(t.tema)} min de práctica
                       <span class="ruta-tema-progreso" data-progreso={t.num} hidden />
                     </p>
@@ -118,7 +118,7 @@ const jsonLd = [
       </section>
       <details class="ds-details equipo-detalle">
         <summary>Equipo de referencia de los ejemplos</summary>
-        <p class="text-muted">
+        <p class="text-muted-foreground">
           Los ejemplos se han pensado para esta máquina. En otro equipo Linux, cambia solo lo que
           dependa del hardware.
         </p>

@@ -1,6 +1,4 @@
 ---
-import styles from './PageHead.module.css';
-
 interface Props {
   kicker?: string;
   title?: string;
@@ -17,26 +15,25 @@ interface Props {
 const { kicker, title, description, titleId, wide = false, centered = true } = Astro.props;
 ---
 
-<div class:list={[centered && styles.centered]}>
+<div class:list={[centered && 'text-center']}>
   {kicker ? <p class="eyebrow">{kicker}</p> : null}
   <h1
     id={titleId}
     tabindex={titleId ? -1 : undefined}
     class:list={[
-      styles.title,
-      kicker && styles['title-spaced'],
-      titleId ? 'focus-ring focus:outline-none' : null,
-      wide && styles['title-wide'],
-      centered && styles['title-centered']
+      wide ? 'max-w-5xl' : 'max-w-3xl',
+      kicker && 'mt-2',
+      titleId && 'focus:outline-none',
+      centered && 'mx-auto'
     ]}
   >
     <slot>{title}</slot>
   </h1>
-  <div class="pagehead-rule mt-4" aria-hidden="true"></div>
+  <hr class="mt-4 border-separator" />
   <slot name="description">
     {
       description && (
-        <p class:list={[styles.description, centered && styles['description-centered']]}>
+        <p class:list={['mt-3 max-w-2xl text-muted-foreground', centered && 'mx-auto']}>
           {description}
         </p>
       )

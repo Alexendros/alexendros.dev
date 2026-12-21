@@ -55,7 +55,7 @@ test('toggle de tema cambia data-theme y el fondo de forma visible', async ({ pa
   await expect(toggle).toHaveAttribute('aria-label', /Pulsar para oscuro/);
 
   await toggle.click();
-  await expect(html).toHaveAttribute('data-theme', 'alexdark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(html).toHaveClass(/cc--darkmode/);
 
   const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);

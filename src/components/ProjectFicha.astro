@@ -22,14 +22,14 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
 ---
 
 <div class="page-shell page-shell-narrow" data-project-ficha={project.slug}>
-  <div class="text-step--1 text-muted">
+  <div class="text-muted-foreground">
     <Link href="/referencias/" variant="nav" class="inline-flex min-h-11 items-center gap-1">
       <Icon name="arrow-left" size={14} /> Todas las referencias
     </Link>
   </div>
-  <h1 class="mt-3 text-step-3 break-words font-bold text-balance">{project.title}</h1>
-  <p class="mt-3 text-muted text-pretty">{project.summary}</p>
-  <div class="pagehead-rule mt-4" aria-hidden="true"></div>
+  <h1 class="mt-3 break-words text-balance">{project.title}</h1>
+  <p class="mt-3 text-muted-foreground text-pretty">{project.summary}</p>
+  <hr class="mt-4 border-separator" />
 
   <div
     class="mt-6 grid grid-cols-1 items-center gap-3 sm:grid-cols-3 sm:gap-4"
@@ -41,7 +41,7 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
           href={liveHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="focus-ring inline-flex min-h-11 items-center justify-self-start rounded text-step--1 font-medium text-primary underline underline-offset-2 sm:justify-self-stretch"
+          class="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-foreground underline underline-offset-2 sm:justify-self-stretch"
         >
           Ver el sitio en vivo
           <span class="sr-only">: {project.title} (abre en otra pestaña)</span>
@@ -56,7 +56,7 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
           href={codeHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="focus-ring inline-flex min-h-11 items-center justify-self-start rounded text-step--1 font-medium text-primary underline underline-offset-2 sm:justify-center sm:justify-self-stretch"
+          class="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-foreground underline underline-offset-2 sm:justify-center sm:justify-self-stretch"
         >
           Código abierto del sitio
           <span class="sr-only">: {project.title} (abre en otra pestaña)</span>
@@ -79,7 +79,7 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
           href={liveHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="group focus-ring block overflow-hidden rounded outline-offset-4 radius-surface border border-border"
+          class="group block overflow-hidden outline-offset-4 rounded-ds border border-separator"
         >
           <Image
             src={project.cover}
@@ -94,7 +94,7 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
           <span class="sr-only">Ver {project.title} en vivo (abre en otra pestaña)</span>
         </a>
       ) : (
-        <div class="overflow-hidden radius-surface border border-border">
+        <div class="overflow-hidden rounded-ds border border-separator">
           <Image
             src={project.cover}
             alt={project.coverAlt}
@@ -114,9 +114,9 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
     project.metrics && project.metrics.length > 0 && (
       <div class="mt-6 grid gap-4 sm:grid-cols-3">
         {project.metrics.map((m) => (
-          <div class="surface-inset p-4">
-            <p class="heading-2 text-fg">{m.value}</p>
-            <p class="mt-1 text-step--1 text-muted">{m.label}</p>
+          <div class="ds-card ds-card--fluid p-4">
+            <p class="text-lg">{m.value}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{m.label}</p>
           </div>
         ))}
       </div>
@@ -125,9 +125,9 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
 
   {
     project.testimonial && (
-      <figure class="mt-6 border-l-2 border-primary pl-5">
-        <blockquote class="text-step--1 italic text-fg">«{project.testimonial.quote}»</blockquote>
-        <figcaption class="mt-2 text-step--1 text-muted">
+      <figure class="mt-6 border-l-2 border-foreground ps-6">
+        <blockquote class="italic text-foreground">«{project.testimonial.quote}»</blockquote>
+        <figcaption class="mt-2 text-sm text-muted-foreground">
           {project.testimonial.author}
           {project.testimonial.role && <span> · {project.testimonial.role}</span>}
         </figcaption>
@@ -135,41 +135,41 @@ const contactHref = `/contacto/?motivo=informacionCliente&origen=referencias&pro
     )
   }
 
-  <div class="stack-block grid gap-10 md:grid-cols-[1.2fr_0.8fr] md:gap-0">
-    <div class="min-w-0 space-y-8 text-step--1 md:pr-10" aria-labelledby="trabajo-heading">
-      <h2 id="trabajo-heading" class="heading-2">El trabajo</h2>
+  <div class="mt-12 grid gap-12 md:grid-cols-[1.2fr_0.8fr] md:gap-0">
+    <div class="min-w-0 space-y-8 md:pr-12" aria-labelledby="trabajo-heading">
+      <h2 id="trabajo-heading">El trabajo</h2>
       <div>
-        <h3 class="text-step-0 font-bold">Punto de partida</h3>
-        <p class="mt-2 text-muted text-pretty">{project.context}</p>
+        <h3 class="text-base">Punto de partida</h3>
+        <p class="mt-2 text-muted-foreground text-pretty">{project.context}</p>
       </div>
       <div>
-        <h3 class="text-step-0 font-bold">Qué se hizo</h3>
-        <p class="mt-2 text-muted text-pretty">{project.solution}</p>
+        <h3 class="text-base">Qué se hizo</h3>
+        <p class="mt-2 text-muted-foreground text-pretty">{project.solution}</p>
       </div>
       <div>
-        <h3 class="text-step-0 font-bold">Resultado</h3>
-        <ul class="mt-2 list-disc space-y-2 pl-5 text-muted">
+        <h3 class="text-base">Resultado</h3>
+        <ul class="mt-2 list-disc space-y-2 ps-6 text-muted-foreground">
           {resultItems.map((item) => <li>{item}</li>)}
         </ul>
       </div>
     </div>
 
     <aside
-      class="min-w-0 space-y-8 text-step--1 md:border-l md:border-border md:pl-10"
+      class="min-w-0 space-y-8 md:border-l md:border-separator md:pl-12"
       aria-labelledby="ficha-tecnica-heading"
     >
       <div>
-        <h2 id="ficha-tecnica-heading" class="heading-2">Ficha técnica</h2>
+        <h2 id="ficha-tecnica-heading">Ficha técnica</h2>
         <div class="mt-6 space-y-8">
           <div>
-            <h3 class="text-step-0 font-bold">Alcance</h3>
-            <ul class="mt-2 list-disc space-y-2 pl-5 text-muted">
+            <h3 class="text-base">Alcance</h3>
+            <ul class="mt-2 list-disc space-y-2 ps-6 text-muted-foreground">
               {project.responsibilities.map((item) => <li>{item}</li>)}
             </ul>
           </div>
           <div>
-            <h3 class="text-step-0 font-bold">Tecnología</h3>
-            <ul class="mt-2 list-disc space-y-2 pl-5 text-muted">
+            <h3 class="text-base">Tecnología</h3>
+            <ul class="mt-2 list-disc space-y-2 ps-6 text-muted-foreground">
               {project.technologies.map((item) => <li>{item}</li>)}
             </ul>
           </div>
