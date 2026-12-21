@@ -19,6 +19,7 @@ export const site = {
   ],
   footerExtraNav: [
     { label: 'Experiencia', href: '/experiencia/' },
+    { label: 'Artículos', href: '/articulos/' },
     { label: 'Contacto', href: '/contacto/?motivo=propuestaComercial' },
     // Ruta formativa en su propio subdominio (src/aprende, decisión 0045).
     { label: 'Aprende informática', href: 'https://aprende.alexendros.dev/' }
