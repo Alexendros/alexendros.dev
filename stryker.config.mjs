@@ -6,7 +6,10 @@ const config = {
   mutate: [
     'src/lib/contactHandler.ts',
     'src/lib/contactIdempotency.ts',
-    'src/lib/contactSchema.ts'
+    'src/lib/contactSchema.ts',
+    'src/lib/contactClientValidate.ts',
+    'src/lib/amplifyStore.ts',
+    'src/lib/tracking/consent.ts'
   ],
   ignorePatterns: [
     '.grok',

@@ -29,7 +29,9 @@ const SERVICE_SLUGS = new Set(['portal-web', 'software-a-medida']);
 const PROJECT_SLUGS = new Set(['front-valencia', 'graficas-nasve', 'zedazo', 'alexendros-me']);
 
 const SITIO_RE = /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Copia de la regex de `z.email()` (Zod 4): el navegador no debe aceptar lo que el servidor rechaza. */
+const EMAIL_RE =
+  /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 
 function pushError(out: FieldError[], field: string, cause: string): void {
   if (out.some((e) => e.field === field)) return;
