@@ -6,6 +6,14 @@ type RunConfig = {
   cookie: { name: string; expiresAfterDays: number; sameSite: string };
   guiOptions: { consentModal: { equalWeightButtons: boolean } };
   categories: Record<string, { enabled?: boolean; readOnly?: boolean }>;
+  language: {
+    translations: {
+      es: {
+        consentModal: { description: string };
+        preferencesModal: { sections: Array<{ description: string }> };
+      };
+    };
+  };
   onFirstConsent: (arg: { cookie: { categories?: unknown } }) => void;
   onChange: (arg: { cookie: { categories?: unknown }; changedCategories: string[] }) => void;
 };
@@ -40,6 +48,7 @@ describe('initCookieBanner', () => {
   });
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -54,8 +63,29 @@ describe('initCookieBanner', () => {
     expect(c.guiOptions.consentModal.equalWeightButtons).toBe(true);
     expect(c.categories.necessary).toEqual({ enabled: true, readOnly: true });
     expect(c.categories.analytics?.enabled).toBeUndefined();
+    const banner = c.language.translations.es.consentModal.description;
+    expect(banner).toContain('Umami Cloud');
+    expect(banner).toContain('Vercel Analytics');
+    expect(banner).toContain('Vercel Speed Insights');
+    expect(banner).toContain('de dónde llegaste');
+    expect(banner).not.toMatch(/GA4|GTM|Meta/);
     await Promise.resolve();
     expect(document.documentElement.dataset.cmpReady).toBe('true');
+  });
+
+  it('en Amplify el aviso nombra Umami y el origen de la visita, no las herramientas de Vercel', async () => {
+    vi.stubGlobal('__DEPLOY_TARGET__', 'amplify');
+    const { initCookieBanner } = await load();
+    initCookieBanner();
+    const banner = config().language.translations.es.consentModal.description;
+    const prefs = config().language.translations.es.preferencesModal.sections[2]!.description;
+    expect(banner).toContain('Umami Cloud');
+    expect(banner).toContain('de dónde llegaste');
+    expect(banner).not.toContain('Vercel Analytics');
+    expect(banner).not.toContain('Speed Insights');
+    expect(prefs).toContain('Umami Cloud');
+    expect(prefs).not.toContain('Vercel Analytics');
+    vi.unstubAllGlobals();
   });
 
   it('traduce las categorías de la cookie y descarta las desconocidas', async () => {

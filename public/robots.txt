@@ -1,8 +1,7 @@
 User-agent: *
 Allow: /
-# Vitrina noindex; excluida del sitemap (astro.config.mjs).
-Disallow: /design-system/
-# Página viva noindex con canonical a /experiencia/ (decisión 0029).
-Disallow: /sobre-mi/
+# /design-system/ y /sobre-mi/ son noindex y quedan fuera del sitemap
+# (astro.config.mjs). No se bloquean aquí: el rastreador tiene que poder
+# leer el noindex.
 
 Sitemap: https://alexendros.dev/sitemap-index.xml

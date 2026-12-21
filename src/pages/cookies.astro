@@ -20,6 +20,8 @@ type InventoryCookie = {
 };
 
 const cookies = inventory.cookies as InventoryCookie[];
+const necessaryCookies = cookies.filter((cookie) => !cookie.requiresConsent);
+const optionalCookies = cookies.filter((cookie) => cookie.requiresConsent);
 const analyticsProcessors = PROCESSORS.filter((p) => p.kind === 'analytics');
 const updatedAt = inventory.updatedAt as string;
 const updatedAtLabel = formatDateEs(updatedAt);
@@ -30,6 +32,10 @@ function ownerCell(cookie: InventoryCookie): string {
   }
   if (cookie.party === 'third') return `${cookie.owner} (tercero)`;
   return cookie.owner;
+}
+
+function storageKind(cookie: InventoryCookie): string {
+  return cookie.name === 'attribution_v1' ? 'Almacenamiento de sesión' : 'Cookie';
 }
 ---
 
@@ -62,14 +68,14 @@ function ownerCell(cookie: InventoryCookie): string {
 
     <h2>Almacenamiento necesario</h2>
     {
-      cookies.map((cookie) => (
+      necessaryCookies.map((cookie) => (
         <section data-cookie-name={cookie.name}>
           <h3>
             <code>{cookie.name}</code>
           </h3>
           <p>{cookie.purpose}</p>
           <p>
-            Cookie de {ownerCell(cookie)}. Duración: {cookie.duration}.
+            {storageKind(cookie)} de {ownerCell(cookie)}. Duración: {cookie.duration}.
           </p>
         </section>
       ))
@@ -101,6 +107,20 @@ function ownerCell(cookie: InventoryCookie): string {
       usa identificadores persistentes y las herramientas de Vercel solo funcionan en su despliegue (art.
       6.1.a RGPD y art. 22.2 LSSI-CE).
     </p>
+    {
+      optionalCookies.map((cookie) => (
+        <section data-cookie-name={cookie.name}>
+          <h3>
+            <code>{cookie.name}</code>
+          </h3>
+          <p>{cookie.purpose}</p>
+          <p>
+            {storageKind(cookie)} de {ownerCell(cookie)}. Duración: {cookie.duration}. Solo se
+            guarda si aceptas la analítica.
+          </p>
+        </section>
+      ))
+    }
 
     <h2>Cómo elegir, cambiar o retirar</h2>
     <p>

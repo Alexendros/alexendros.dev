@@ -24,7 +24,7 @@ async function fillContactForm(
   await page.getByLabel(/^Nombre completo/).fill(name);
   await page.getByLabel(/^Correo electrónico/).fill(email);
   if (opts.sitio) await page.getByLabel(/^Sitio web actual$/).fill(opts.sitio);
-  await page.getByLabel(/Acepto/).check();
+  await page.getByLabel(/He leído/).check();
 }
 
 async function mockContact(
@@ -58,7 +58,7 @@ test('Otra vacía: error de detalle', async ({ page }) => {
   await page.getByLabel(/Nombre completo/).fill('Test Cliente');
   await page.getByLabel(/^Correo electrónico/).fill('test@example.com');
   await page.getByLabel(/^Mensaje/).fill('Necesito algo fuera del catálogo habitual.');
-  await page.getByLabel(/Acepto/).check();
+  await page.getByLabel(/He leído/).check();
   await page.getByRole('button', { name: /Solicitar propuesta/ }).click();
   await expect(page.locator('#contact-otra-error')).toBeVisible();
   await expect(page.locator('#contact-otra-error')).toContainText(/otra necesidad/i);

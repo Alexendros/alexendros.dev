@@ -24,35 +24,42 @@ describe('redirecciones permanentes', () => {
 
   it('R08: aliases históricos saltan a la página o ficha en un salto', () => {
     const expected: Array<[string, string]> = [
-      ['/metodo', '/metodologia'],
-      ['/metodo/', '/metodologia'],
-      ['/valores', '/metodologia'],
-      ['/valores/', '/metodologia'],
-      ['/como-trabajo', '/metodologia'],
-      ['/como-trabajo/', '/metodologia'],
-      ['/proceso-y-entrega', '/metodologia'],
-      ['/proceso-y-entrega/', '/metodologia'],
-      ['/proyectos', '/referencias'],
-      ['/proyectos/', '/referencias'],
+      ['/metodo', '/metodologia/'],
+      ['/metodo/', '/metodologia/'],
+      ['/valores', '/metodologia/'],
+      ['/valores/', '/metodologia/'],
+      ['/como-trabajo', '/metodologia/'],
+      ['/como-trabajo/', '/metodologia/'],
+      ['/proceso-y-entrega', '/metodologia/'],
+      ['/proceso-y-entrega/', '/metodologia/'],
+      ['/proyectos', '/referencias/'],
+      ['/proyectos/', '/referencias/'],
       ['/proyectos/:path*', '/referencias/:path*'],
-      ['/servicios/produccion-sitios-web', '/servicios'],
+      ['/servicios/produccion-sitios-web', '/servicios/'],
+      ['/servicios/produccion-sitios-web/', '/servicios/'],
       ['/servicios/auditorias', '/servicios/'],
+      ['/servicios/auditorias/', '/servicios/'],
       ['/servicios/informe-comercial', '/servicios/'],
       ['/servicios/informe-comercial/', '/servicios/'],
       ['/servicios/cumplimiento-normativo', '/servicios/'],
       ['/servicios/cumplimiento-normativo/', '/servicios/'],
       ['/servicios/ciberseguridad', '/servicios/'],
       ['/servicios/ciberseguridad/', '/servicios/'],
-      ['/servicios/consultoria-tecnologica', '/servicios'],
-      ['/servicios/landing-10-dias', '/servicios'],
-      ['/servicios/sesion-profesional', '/servicios'],
-      ['/servicios/sesion-profesional/', '/servicios'],
+      ['/servicios/consultoria-tecnologica', '/servicios/'],
+      ['/servicios/consultoria-tecnologica/', '/servicios/'],
+      ['/servicios/landing-10-dias', '/servicios/'],
+      ['/servicios/landing-10-dias/', '/servicios/'],
+      ['/servicios/sesion-profesional', '/servicios/'],
+      ['/servicios/sesion-profesional/', '/servicios/'],
       ['/servicios/auditoria-normativa-ciberseguridad', '/servicios/'],
       ['/servicios/auditoria-normativa-ciberseguridad/', '/servicios/'],
-      ['/servicios/web-para', '/servicios'],
-      ['/servicios/web-para/:path*', '/servicios'],
-      ['/aviso-legal', '/identidad'],
-      ['/afiliados', '/']
+      ['/servicios/web-para', '/servicios/'],
+      ['/servicios/web-para/', '/servicios/'],
+      ['/servicios/web-para/:path*', '/servicios/'],
+      ['/aviso-legal', '/identidad/'],
+      ['/aviso-legal/', '/identidad/'],
+      ['/afiliados', '/'],
+      ['/afiliados/', '/']
     ];
 
     for (const [source, destination] of expected) {
@@ -70,10 +77,18 @@ describe('redirecciones permanentes', () => {
       const destPath = rule.destination.split('#')[0] ?? rule.destination;
       if (destPath.startsWith('http')) continue;
       if (destPath.includes(':path*')) continue;
+      const destNoSlash =
+        destPath.endsWith('/') && destPath !== '/' ? destPath.slice(0, -1) : destPath;
       expect(
-        sources.has(destPath) || sources.has(`${destPath}/`),
+        sources.has(destPath) || sources.has(destNoSlash) || sources.has(`${destPath}/`),
         `${rule.source} → ${rule.destination} no debe ser otro source (un salto)`
       ).toBe(false);
+      if (destPath !== '/') {
+        expect(
+          destPath.endsWith('/'),
+          `${rule.source} debe apuntar a la URL canónica con barra`
+        ).toBe(true);
+      }
     }
   });
 
