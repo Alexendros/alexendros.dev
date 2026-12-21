@@ -4,6 +4,7 @@ import {
   clientIp,
   CONTACT_MAX_BODY_BYTES,
   handleContactPost,
+  hasContactStore,
   isJsonContentType,
   methodNotAllowed,
   type ContactDeps
@@ -126,6 +127,17 @@ describe('clientIp', () => {
       headers: { 'x-real-ip': '1.1.1.1' }
     });
     expect(clientIp(req, 'amplify', undefined)).toBe('');
+  });
+});
+
+describe('hasContactStore', () => {
+  it('acepta Upstash completo o el backend de Amplify (0052)', () => {
+    expect(hasContactStore({})).toBe(false);
+    expect(hasContactStore({ UPSTASH_REDIS_REST_URL: 'https://x' })).toBe(false);
+    expect(
+      hasContactStore({ UPSTASH_REDIS_REST_URL: 'https://x', UPSTASH_REDIS_REST_TOKEN: 't' })
+    ).toBe(true);
+    expect(hasContactStore({ AMPLIFY_BACKEND_URL: 'https://backend.example.com' })).toBe(true);
   });
 });
 

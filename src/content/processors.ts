@@ -45,10 +45,18 @@ const HOSTING: Record<'vercel' | 'amplify', Processor> = {
     id: 'aws-amplify',
     name: 'Amazon Web Services (AWS Amplify)',
     kind: 'hosting',
-    privacySummary:
-      'Aloja el sitio y la función del formulario en una región de la UE y lo sirve desde su red de distribución global (Amazon Web Services EMEA SARL, Luxemburgo).',
+    privacySummary: `Aloja el sitio y la función del formulario en una región de la UE y lo sirve desde su red de distribución global (Amazon Web Services EMEA SARL, Luxemburgo). En la misma región limita el número de envíos para evitar abusos (${CONTACT_RATE_LIMIT_PER_MINUTE} por minuto, con la IP cifrada con SHA-256) y guarda una huella del envío durante 10 minutos para no procesarlo dos veces. No guarda el contenido del mensaje.`,
     requiresAnalyticsConsent: false
   }
+};
+
+/** Control de abusos del formulario en Vercel; en Amplify lo hace la base del backend (decisión 0052). */
+const UPSTASH: Processor = {
+  id: 'upstash',
+  name: 'Upstash',
+  kind: 'abuse-control',
+  privacySummary: `Limita el número de envíos para evitar abusos (${CONTACT_RATE_LIMIT_PER_MINUTE} por minuto) y guarda una huella calculada con SHA-256 del envío durante 10 minutos para no procesarlo dos veces. Datos en Frankfurt (UE). No guarda el contenido del mensaje.`,
+  requiresAnalyticsConsent: false
 };
 
 export const PROCESSORS: readonly Processor[] = [
@@ -61,13 +69,7 @@ export const PROCESSORS: readonly Processor[] = [
       'Recibe el correo del formulario en operaciones@alexendros.dev (Suiza). No se usa como CRM.',
     requiresAnalyticsConsent: false
   },
-  {
-    id: 'upstash',
-    name: 'Upstash',
-    kind: 'abuse-control',
-    privacySummary: `Limita el número de envíos para evitar abusos (${CONTACT_RATE_LIMIT_PER_MINUTE} por minuto) y guarda una huella calculada con SHA-256 del envío durante 10 minutos para no procesarlo dos veces. Datos en Frankfurt (UE). No guarda el contenido del mensaje.`,
-    requiresAnalyticsConsent: false
-  },
+  ...(hostingTarget() === 'vercel' ? [UPSTASH] : []),
   {
     id: 'vercel-analytics',
     name: 'Vercel Analytics',

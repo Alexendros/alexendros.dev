@@ -4,7 +4,12 @@ import type { APIRoute } from 'astro';
 import nodemailer from 'nodemailer';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-import { clientIp } from '../../lib/contactHandler';
+import { clientIp, deployPlatform } from '../../lib/contactHandler';
+import {
+  amplifyRpc,
+  createAmplifyCspSignalStore,
+  createAmplifyRateLimiter
+} from '../../lib/amplifyStore';
 import { handleCspReportPost } from '../../lib/cspReportHandler';
 import {
   CSP_SIGNAL_KEYS_SET,
@@ -68,6 +73,20 @@ async function sendCspAlert(alert: CspSignalAlert): Promise<void> {
 }
 
 export const POST: APIRoute = async ({ request }) => {
+  if (deployPlatform() === 'amplify') {
+    // Amplify: base Postgres del backend (decisión 0052). Sin backend, colector sin contadores.
+    const rpc = await amplifyRpc().catch(() => null);
+    return handleCspReportPost(request, undefined, {
+      clientIp,
+      rateLimit: rpc
+        ? createAmplifyRateLimiter(rpc, { bucket: 'csp-report', limit: 30, windowSeconds: 60 })
+        : undefined,
+      signals: rpc
+        ? { store: createAmplifyCspSignalStore(rpc), sendAlert: sendCspAlert }
+        : undefined
+    });
+  }
+
   const limiter = getCspReportRatelimit();
   const redis = getRedis();
   return handleCspReportPost(request, undefined, {

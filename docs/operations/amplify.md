@@ -65,8 +65,10 @@ Umami puede activarse ya en Vercel (añade `PUBLIC_UMAMI_WEBSITE_ID` y sube
 ## Paso 3 · Crear la app en Amplify
 
 1. Entra en la [consola de Amplify](https://console.aws.amazon.com/amplify/) con la región en una
-   ubicación de la UE (por ejemplo, Frankfurt `eu-central-1` o Irlanda `eu-west-1`, si aparecen
-   en la lista de regiones de Amplify).
+   ubicación de la UE. La app está en **Estocolmo `eu-north-1`** (21-12-2026): Amplify Gen 3 no
+   existe en París ni en Fráncfort, y la cuenta bloquea Irlanda y Londres. Con la CLI:
+   `aws amplifygen3 create --name alexendros-dev --region eu-north-1` (AWS CLI ≥ 2.44; la de
+   Arch se quedó en 2.37, que no trae `amplifygen3`).
 2. **Create app** → **GitHub** → autoriza la app de AWS Amplify en GitHub solo para el
    repositorio `Alexendros/alexendros.dev`.
 3. Rama de producción: `main`. Amplify lee `amplify.jsonc` del repo (nombre `alexendros-dev`,
@@ -88,8 +90,6 @@ indica y aplícalas a `production` y `preview`.
 | `SMTP_PORT`                     | `587`                                            | No     |
 | `SMTP_USER`                     | `operaciones@alexendros.dev`                     | No     |
 | `SMTP_PASS`                     | contraseña de aplicación SMTP de Proton          | **Sí** |
-| `UPSTASH_REDIS_REST_URL`        | URL REST de la base de Upstash                   | **Sí** |
-| `UPSTASH_REDIS_REST_TOKEN`      | token REST de Upstash                            | **Sí** |
 | `PUBLIC_COOKIE_CONSENT_VERSION` | `4` (encargado de analítica nuevo: Umami)        | No     |
 | `PUBLIC_UMAMI_WEBSITE_ID`       | Website ID del paso 2                            | No     |
 | `APRENDE_SUBDOMINIO`            | el mismo valor que en Vercel (`1` o sin definir) | No     |
@@ -98,6 +98,21 @@ indica y aplícalas a `production` y `preview`.
   Proton (Settings › IMAP/SMTP › SMTP tokens) y de la consola de Upstash, o genera unos nuevos.
 - `CLIENT_IP_HEADER` solo hace falta si el paso 5 falla con `contact_ip_missing`.
 - No añadas `DEPLOY_TARGET`: lo fija `scripts/build-amplify.sh`.
+- Upstash no hace falta en Amplify (decisión 0052): el límite de envíos, la idempotencia y los
+  contadores CSP van en la base Postgres del backend de la app. Amplify inyecta
+  `AMPLIFY_BACKEND_URL` y la función firma con el rol IAM del entorno; no hay secreto que dar
+  de alta. Las tablas y funciones están en `migrations/` y se aplican en cada despliegue.
+
+### Backend: pausa por inactividad
+
+En el plan Basic, un backend sin uso durante 7 días se pausa y una petición **no** lo reanuda;
+también se pausa si agota las 100 BCU-hora del mes. Mientras está pausado el formulario
+responde 503. Para reanudarlo:
+
+```bash
+aws amplifygen3 backend resume --app alexendros-dev --region eu-north-1
+aws amplifygen3 app get --app alexendros-dev --region eu-north-1   # hasta ver READY
+```
 
 ## Paso 5 · Verificar en la URL de Amplify
 
@@ -119,7 +134,10 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST "$U/api/contact/" \
      `contact_ip_missing`; el log lista los nombres de cabecera recibidos (sin valores). Si no
      aparece `cloudfront-viewer-address`, da de alta `CLIENT_IP_HEADER` con la cabecera de IP
      que sí llegue (nunca `x-forwarded-for`) y redepliega.
-   - Si el log dice `contact_redis_misconfigured` o falla el SMTP, revisa las variables del paso 4.
+   - Si el log dice `contact_redis_misconfigured`, la función no recibió `AMPLIFY_BACKEND_URL`
+     (¿está activo el bloque `backend` de `amplify.jsonc`?); con `contact_redis_error`, el backend
+     está pausado o la migración no se aplicó (`aws amplifygen3 migration list --env production`).
+     Si falla el SMTP, revisa las variables del paso 4.
 2. **Consentimiento y medición**: abre la web en una ventana privada, acepta la analítica y
    comprueba en Umami › Realtime que aparecen la visita y un `cta_click`. Si rechazas, no debe
    salir ninguna petición a `gateway.umami.is` (DevTools › Network).

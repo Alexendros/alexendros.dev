@@ -65,3 +65,7 @@ specs/
 .stryker-tmp/
 reports/mutation/
 .amplify/
+
+# Backend local de Amplify (decisión 0052)
+.secrets/
+/amplify.local.json

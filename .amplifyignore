@@ -1,0 +1,10 @@
+# Excluidos de los despliegues por CLI (aws amplifygen3 deploy), además de .gitignore.
+.claude/
+.secrets/
+.vercel/
+.astro/
+dist/
+coverage/
+playwright-report/
+test-results/
+reports/

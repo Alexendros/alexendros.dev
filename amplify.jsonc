@@ -16,5 +16,16 @@
   "env": {
     "production": {},
     "preview": {}
+  },
+  // Backend (decisión 0052): base Postgres para el límite y la idempotencia del
+  // formulario y los contadores CSP. Las tablas y funciones están en migrations/
+  // y solo las ejecuta service_role. No hay usuarios: el registro queda apagado.
+  "backend": {
+    "auth": {
+      "appName": "alexendros.dev",
+      "emailAndPassword": {
+        "enabled": false
+      }
+    }
   }
 }
