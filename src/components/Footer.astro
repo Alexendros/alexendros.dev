@@ -1,6 +1,13 @@
 ---
 import { site } from '../content/site';
 const year = new Date().getFullYear();
+// En /aprende el HTML se sirve también en aprende.alexendros.dev: un href
+// relativo del pie saltaría al apex. El enlace ya apunta a la URL canónica.
+const enAprende = Astro.url.pathname.startsWith('/aprende');
+function hrefPortal(href: string): string {
+  if (!enAprende || href.startsWith('http') || href.startsWith('mailto:')) return href;
+  return new URL(href, site.url).href;
+}
 ---
 
 <footer class="footer-veil border-t border-border">
@@ -27,14 +34,14 @@ const year = new Date().getFullYear();
       <nav aria-label="Navegación" class="flex flex-col gap-2">
         {
           site.nav.map((item) => (
-            <a class="link" href={item.href}>
+            <a class="link" href={hrefPortal(item.href)}>
               {item.label}
             </a>
           ))
         }
         {
           site.footerExtraNav.map((item) => (
-            <a class="link" href={item.href}>
+            <a class="link" href={hrefPortal(item.href)}>
               {item.label}
             </a>
           ))
@@ -43,12 +50,12 @@ const year = new Date().getFullYear();
       <nav aria-label="Legal" class="flex flex-col gap-2">
         {
           site.footerNav.map((item) => (
-            <a class="link" href={item.href}>
+            <a class="link" href={hrefPortal(item.href)}>
               {item.label}
             </a>
           ))
         }
-        <a class="link" href="/cookies/#preferencias" data-cc="show-preferencesModal">
+        <a class="link" href={hrefPortal('/cookies/#preferencias')} data-cc="show-preferencesModal">
           Preferencias de cookies
         </a>
       </nav>

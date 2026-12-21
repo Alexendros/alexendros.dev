@@ -71,7 +71,7 @@ test('vías del formulario: icono-marca y caja completa seleccionable', async ({
   await expect(
     page.getByRole('heading', { name: 'Formulario de contacto', exact: true })
   ).toBeVisible();
-  await expect(page.getByText(/Puedes seleccionar más de una opción/i)).toBeVisible();
+  await expect(page.getByText(/Se puede seleccionar más de una opción/i)).toBeVisible();
   const ways = page.locator('#contact-ways');
   const first = ways.locator('label').first();
   const mark = first.locator('[data-via-mark]');

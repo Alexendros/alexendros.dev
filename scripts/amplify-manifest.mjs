@@ -122,6 +122,11 @@ export function designSystemRoutes() {
       target: { kind: 'rewrite', targetUri: '/design-system/index.html' }
     },
     {
+      source: '^/robots\\.txt$',
+      condition,
+      target: { kind: 'rewrite', targetUri: '/designsystem/robots.txt' }
+    },
+    {
       source: '^/design-system/?$',
       condition,
       target: { kind: 'redirect', statusCode: 307, targetUri: '/' }

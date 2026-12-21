@@ -166,6 +166,19 @@ describe('Footer.astro', () => {
     }
     expect(doc.querySelector('[data-cc="show-preferencesModal"]')).toBeTruthy();
     expect(hrefs).toContain(site.social.telegram);
+    expect(hrefs).toContain('/articulos/');
+  });
+
+  it('en /aprende el pie apunta al apex, sin pasar por el subdominio', async () => {
+    const html = await container.renderToString(Footer, {
+      request: new Request('https://alexendros.dev/aprende/')
+    });
+    const doc = parse(html);
+    const hrefs = Array.from(doc.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('https://alexendros.dev/servicios/');
+    expect(hrefs).toContain('https://alexendros.dev/articulos/');
+    expect(hrefs).toContain('https://alexendros.dev/cookies/#preferencias');
+    expect(hrefs.some((h) => h === '/servicios/')).toBe(false);
   });
 
   it('los enlaces externos abren de forma segura', async () => {
@@ -232,6 +245,18 @@ describe('Layout.astro (cabecera SEO)', () => {
   it('sin robots no se emite la etiqueta (indexable por defecto)', async () => {
     const doc = await head({});
     expect(doc.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('knowsAbout no usa jerga SEO', async () => {
+    const doc = await head({});
+    const data = JSON.parse(
+      doc.querySelector('script[type="application/ld+json"]')!.textContent!
+    ) as {
+      '@graph': Array<{ '@type': string; knowsAbout?: string[] }>;
+    };
+    const service = data['@graph'].find((n) => n['@type'] === 'ProfessionalService');
+    expect(service?.knowsAbout?.join(' ')).not.toMatch(/\bSEO\b/);
+    expect(service?.knowsAbout).toContain('posicionamiento básico en buscadores');
   });
 
   it('el JSON-LD es válido e incluye la persona, el servicio y lo extra', async () => {

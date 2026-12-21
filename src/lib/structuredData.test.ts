@@ -4,6 +4,7 @@ import { site } from '../content/site';
 import {
   FORBIDDEN_PRICING_KEYS,
   assertNoPricingFields,
+  articleJsonLd,
   faqPageJsonLd,
   serviceListJsonLd
 } from './structuredData';
@@ -82,6 +83,31 @@ describe('serviceListJsonLd', () => {
     expect(() =>
       serviceListJsonLd([{ name: 'Revisión', description: 'Diagnóstico.', url: '/servicios/' }])
     ).toThrow(/URL absoluta/);
+  });
+});
+
+describe('articleJsonLd', () => {
+  const article = {
+    title: 'Qué debe incluir un presupuesto de web',
+    description: 'Alcance, plazos y pago.',
+    published: '2026-10-18',
+    slug: 'presupuesto-web'
+  };
+
+  it('emite Article con fecha, autor y URL canónica, sin precios', () => {
+    const node = articleJsonLd(article);
+    expect(node['@type']).toBe('Article');
+    expect(node.headline).toBe(article.title);
+    expect(node.datePublished).toBe('2026-10-18');
+    expect(node.url).toBe(new URL('/articulos/presupuesto-web/', site.url).href);
+    expect(node.author).toEqual({ '@id': `${site.url}/#persona` });
+    expect(collectKeys(node)).not.toContain('offers');
+    expect(collectKeys(node)).not.toContain('price');
+    expect(JSON.stringify(node)).not.toMatch(/streetAddress|Pobla de Farnals/);
+  });
+
+  it('rechaza una fecha que no es ISO', () => {
+    expect(() => articleJsonLd({ ...article, published: '18/10/2026' })).toThrow(/YYYY-MM-DD/);
   });
 });
 

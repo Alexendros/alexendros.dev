@@ -53,8 +53,8 @@ export function resolveViaId(value: string): ContactViaId | null {
 
 export const contactViaLabels: Record<ContactViaId, string> = {
   web: 'Paquete Web',
-  tienda: 'Paquete Tienda online',
-  asistente: 'Paquete Asistente IA para tu negocio',
+  tienda: 'Paquete Tienda en internet',
+  asistente: 'Paquete Asistente de Inteligencia Artificial',
   revisar: 'Revisar lo que ya existe',
   crear: 'Crear una web o una tienda',
   colaborar: 'Sumar un programador al equipo',

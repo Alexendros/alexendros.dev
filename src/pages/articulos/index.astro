@@ -4,12 +4,10 @@ import Link from '../../components/Link.astro';
 import PageHead from '../../components/PageHead.astro';
 import { articles } from '../../content/articles';
 import { seoForPath } from '../../content/seo';
+import { formatDateEs } from '../../lib/formatDateEs';
 import { breadcrumbFromHome } from '../../lib/breadcrumb';
 
 const seo = seoForPath('/articulos/');
-
-// Fechas ISO del contenido, formateadas en español y sin desfase por zona horaria.
-const fechaLarga = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 
 <Layout
@@ -44,9 +42,7 @@ const fechaLarga = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZon
             </h2>
             <p class="mt-3 text-step--1 text-muted">{article.description}</p>
             <p class="mt-3 text-step--1 text-muted">
-              <time datetime={article.published}>
-                {fechaLarga.format(new Date(article.published))}
-              </time>
+              <time datetime={article.published}>{formatDateEs(article.published)}</time>
             </p>
           </li>
         ))

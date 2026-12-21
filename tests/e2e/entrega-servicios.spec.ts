@@ -7,7 +7,7 @@ test.describe('F02 F03 F10 servicios y selector de necesidades', () => {
     await page.goto('/servicios/');
     await expect(
       page.getByRole('heading', {
-        name: 'Soluciones tecnológicas de calidad en respuesta a necesidades empresariales.'
+        name: 'Servicios profesionales de programación para páginas web, tiendas y encargos a medida.'
       })
     ).toBeVisible();
     await expect(page.locator('[data-catalogo-item]')).toHaveCount(catalogoPromocional.length);
