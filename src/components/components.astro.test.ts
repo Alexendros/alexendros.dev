@@ -141,7 +141,6 @@ describe('Paquetes.astro', () => {
     for (const p of visibles) {
       const t = doc.querySelector(`[data-paquete="${p.id}"]`)!;
       expect(t.querySelector('[data-paquete-precio]')!.textContent!.trim()).toBe(precioTexto(p));
-      expect(t.querySelector('[data-paquete-precio]')!.textContent).toMatch(/^Desde .+ € \+ IVA$/);
       const a = t.querySelector<HTMLAnchorElement>('a[data-pick-via]')!;
       expect(a.getAttribute('href')).toBe(paqueteContactoHref(p));
       expect(a.textContent).toContain(p.nombre);

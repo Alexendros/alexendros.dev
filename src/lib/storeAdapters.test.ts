@@ -116,11 +116,11 @@ describe('readBodyWithLimit', () => {
   });
 
   it('une trozos (también multibyte partidos) y respeta el límite exacto', async () => {
-    const bytes = enc.encode('añ€');
+    const bytes = enc.encode('añ✓');
     const req = streamRequest([bytes.slice(0, 2), new Uint8Array(0), bytes.slice(2)]);
     await expect(readBodyWithLimit(req, bytes.byteLength)).resolves.toEqual({
       ok: true,
-      text: 'añ€'
+      text: 'añ✓'
     });
   });
 
