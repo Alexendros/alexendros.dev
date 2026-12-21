@@ -21,6 +21,16 @@
         }
       ],
       "destination": "/design-system/"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "designsystem.alexendros.dev"
+        }
+      ],
+      "destination": "/designsystem/robots.txt"
     }
   ],
   "redirects": [

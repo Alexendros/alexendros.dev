@@ -138,6 +138,15 @@ async function run() {
     'designsystem: /design-system/ → /',
     dsBack.status === 307 && dsBack.headers.get('location') === '/'
   );
+  const dsRobots = await get('/robots.txt', { host: 'designsystem.alexendros.dev' });
+  const dsRobotsBody = await dsRobots.text();
+  check(
+    'designsystem: robots.txt propio deniega el host',
+    dsRobots.status === 200 &&
+      /Disallow:\s*\//.test(dsRobotsBody) &&
+      !dsRobotsBody.includes('sitemap-index.xml'),
+    dsRobotsBody.slice(0, 80)
+  );
 
   const ap = await get('/3-servicio/', { host: 'aprende.alexendros.dev' });
   check(

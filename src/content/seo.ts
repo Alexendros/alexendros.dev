@@ -26,7 +26,7 @@ export const seoByPath = {
   '/servicios/': {
     title: 'Servicios profesionales de programación — Alexendros',
     description:
-      'Paquetes cerrados de web, tienda online y asistente IA con plazo y precio orientativo, y encargos a medida con alcance, plazo y condiciones por escrito.'
+      'Paquetes de web, tienda en internet y asistente de Inteligencia Artificial, con plazo y precio orientativo, y encargos a medida con alcance por escrito.'
   },
   '/referencias/': {
     title: 'Referencias y proyectos ya realizados — Alexendros',
@@ -130,19 +130,19 @@ export function seoForPath(path: SeoPath): SeoSnippet {
 
 export function seoForService(slug: string): SeoSnippet {
   const snippet = serviceSeo[slug];
-  if (!snippet) throw new Error(`Falta SEO para servicio ${slug}`);
+  if (!snippet) throw new Error(`Falta snippet para servicio ${slug}`);
   return snippet;
 }
 
 export function seoForProject(slug: string): SeoSnippet {
   const snippet = projectSeo[slug];
-  if (!snippet) throw new Error(`Falta SEO para referencia ${slug}`);
+  if (!snippet) throw new Error(`Falta snippet para referencia ${slug}`);
   return snippet;
 }
 
 export function seoForArticle(slug: string): SeoSnippet {
   const snippet = articleSeo[slug];
-  if (!snippet) throw new Error(`Falta SEO para artículo ${slug}`);
+  if (!snippet) throw new Error(`Falta snippet para artículo ${slug}`);
   return snippet;
 }
 

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { HOST_APEX, HOST_APRENDE, insertarRutas, rutasAprende } from './aprende-host-routes.mjs';
+import {
+  HOST_APEX,
+  HOST_APRENDE,
+  HOST_DESIGNSYSTEM,
+  insertarRutas,
+  rutasAprende,
+  rutasDesignsystem
+} from './aprende-host-routes.mjs';
 
 type Ruta = {
   src?: string;
@@ -91,5 +98,21 @@ describe('aprende-host-routes', () => {
     expect(fs).toBe(1 + rutas.length);
     expect(JSON.stringify(una)).not.toContain('aprende-host":');
     expect(dos).toEqual(una);
+  });
+});
+
+describe('designsystem-host-routes', () => {
+  it('sirve un robots.txt propio en el subdominio de la vitrina', () => {
+    const rutasDs = rutasDesignsystem();
+    expect(rutasDs).toHaveLength(1);
+    expect(rutasDs[0]?.has?.[0]?.value).toBe(HOST_DESIGNSYSTEM);
+    expect(rutasDs[0]?.dest).toBe('/designsystem/robots.txt');
+    const base = {
+      version: 3,
+      routes: [{ handle: 'filesystem' }]
+    };
+    const inserted = insertarRutas(base, rutasDs);
+    expect(inserted.routes[0]?.dest).toBe('/designsystem/robots.txt');
+    expect(JSON.stringify(inserted)).not.toContain('designsystem-host');
   });
 });

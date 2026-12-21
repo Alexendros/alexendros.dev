@@ -1,6 +1,13 @@
 ---
 import { site } from '../content/site';
 const year = new Date().getFullYear();
+// En /aprende el HTML se sirve también en aprende.alexendros.dev: un href
+// relativo del pie saltaría al apex. El enlace ya apunta a la URL canónica.
+const enAprende = Astro.url.pathname.startsWith('/aprende');
+function hrefPortal(href: string): string {
+  if (!enAprende || href.startsWith('http') || href.startsWith('mailto:')) return href;
+  return new URL(href, site.url).href;
+}
 
 const paginas = [...site.nav, ...site.footerExtraNav];
 const perfiles = [
@@ -36,7 +43,7 @@ const perfiles = [
         {
           paginas.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a href={hrefPortal(item.href)}>{item.label}</a>
             </li>
           ))
         }
@@ -48,12 +55,12 @@ const perfiles = [
         {
           site.footerNav.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a href={hrefPortal(item.href)}>{item.label}</a>
             </li>
           ))
         }
         <li>
-          <a href="/cookies/#preferencias" data-cc="show-preferencesModal">
+          <a href={hrefPortal('/cookies/#preferencias')} data-cc="show-preferencesModal">
             Preferencias de cookies
           </a>
         </li>

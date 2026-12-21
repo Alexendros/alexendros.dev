@@ -122,6 +122,11 @@ describe('amplify-manifest · subdominios y cabeceras', () => {
       status: 307,
       uri: '/'
     });
+    expect(resolve(routes, '/robots.txt', HOST_DESIGNSYSTEM)).toMatchObject({
+      kind: 'rewrite',
+      uri: '/designsystem/robots.txt'
+    });
+    expect(resolve(routes, '/robots.txt')).toBeNull();
   });
 
   it('aprende sirve sus páginas, deja pasar recursos compartidos y manda el resto al apex', () => {

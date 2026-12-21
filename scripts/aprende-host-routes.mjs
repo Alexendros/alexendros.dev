@@ -22,7 +22,9 @@ import { pathToFileURL } from 'node:url';
 
 export const HOST_APRENDE = 'aprende.alexendros.dev';
 export const HOST_APEX = 'alexendros.dev';
+export const HOST_DESIGNSYSTEM = 'designsystem.alexendros.dev';
 export const MARCA = 'aprende-host';
+export const MARCA_DESIGNSYSTEM = 'designsystem-host';
 
 const COMPARTIDOS = ['_astro/', '_vercel/', 'api/', 'og/', 'favicon.svg', 'apple-touch-icon.png'];
 const RUTA_APEX = '^/aprende(?:/(.*))?$';
@@ -62,14 +64,28 @@ export function rutasAprende(paginas, ficheros, { redirigirApex = true } = {}) {
   return rutas;
 }
 
-const esPropia = (r) => r.src === RUTA_APEX || r.has?.some((h) => h.value === HOST_APRENDE);
+/** En el subdominio de la vitrina, `/robots.txt` no puede ser el del apex. */
+export function rutasDesignsystem() {
+  return [
+    {
+      src: '^/robots\\.txt$',
+      has: [{ type: 'host', value: HOST_DESIGNSYSTEM }],
+      dest: '/designsystem/robots.txt',
+      [MARCA_DESIGNSYSTEM]: true
+    }
+  ];
+}
+
+const esPropia = (r) =>
+  r.src === RUTA_APEX ||
+  r.has?.some((h) => h.value === HOST_APRENDE || h.value === HOST_DESIGNSYSTEM);
 
 /** Inserta las rutas antes de la fase filesystem; idempotente. Sin la marca en la salida. */
 export function insertarRutas(config, rutas) {
   const limpias = config.routes.filter((r) => !esPropia(r));
   const i = limpias.findIndex((r) => r.handle === 'filesystem');
   if (i < 0) throw new Error('config.json sin fase filesystem');
-  const sinMarca = rutas.map(({ [MARCA]: _m, ...r }) => ({ ...r }));
+  const sinMarca = rutas.map(({ [MARCA]: _m, [MARCA_DESIGNSYSTEM]: _d, ...r }) => ({ ...r }));
   limpias.splice(i, 0, ...sinMarca);
   return { ...config, routes: limpias };
 }
@@ -96,7 +112,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const ruta = join(out, 'config.json');
   const config = JSON.parse(readFileSync(ruta, 'utf8'));
   const redirigirApex = process.env.APRENDE_SUBDOMINIO === '1';
-  const nuevo = insertarRutas(config, rutasAprende(paginas, ficheros, { redirigirApex }));
+  const nuevo = insertarRutas(config, [
+    ...rutasDesignsystem(),
+    ...rutasAprende(paginas, ficheros, { redirigirApex })
+  ]);
   writeFileSync(ruta, `${JSON.stringify(nuevo, null, 2)}\n`);
   console.log(
     `[aprende-host-routes] ${paginas.length} páginas y ${ficheros.length} ficheros enrutados para ${HOST_APRENDE}`

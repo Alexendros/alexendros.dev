@@ -29,6 +29,13 @@ export type ServiceListEntry = {
   url: string;
 };
 
+export type ArticleJsonLdInput = {
+  title: string;
+  description: string;
+  published: string;
+  slug: string;
+};
+
 function requireText(value: string, field: string): string {
   const text = value.trim();
   if (text.length === 0) {
@@ -117,4 +124,29 @@ export function serviceListJsonLd(entries: readonly ServiceListEntry[]): Record<
 
   assertNoPricingFields(nodes, 'serviceList');
   return nodes;
+}
+
+/** Nodo `Article` de una ficha `/articulos/[slug]/`, sin precios ni calle. */
+export function articleJsonLd(article: ArticleJsonLdInput): Record<string, unknown> {
+  const published = requireText(article.published, 'Article.datePublished');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(published)) {
+    throw new Error(`structuredData: Article.datePublished no es YYYY-MM-DD: ${published}`);
+  }
+  const url = requireAbsoluteUrl(
+    new URL(`/articulos/${article.slug}/`, site.url).href,
+    'Article.url'
+  );
+  const node = {
+    '@type': 'Article',
+    headline: requireText(article.title, 'Article.headline'),
+    description: requireText(article.description, 'Article.description'),
+    datePublished: published,
+    inLanguage: 'es',
+    url,
+    mainEntityOfPage: url,
+    author: { '@id': `${site.url}/#persona` },
+    publisher: { '@id': `${site.url}/#alexendros` }
+  };
+  assertNoPricingFields(node, 'Article');
+  return node;
 }

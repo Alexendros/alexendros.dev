@@ -71,7 +71,7 @@ test('vías del formulario: casilla visible y caja completa seleccionable', asyn
   await expect(
     page.getByRole('heading', { name: 'Formulario de contacto', exact: true })
   ).toBeVisible();
-  await expect(page.getByText(/Puedes seleccionar más de una opción/i)).toBeVisible();
+  await expect(page.getByText(/Se puede seleccionar más de una opción/i)).toBeVisible();
   const ways = page.locator('#contact-ways');
   const first = ways.locator('label').first();
   const box = await first.boundingBox();
