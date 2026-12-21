@@ -1,9 +1,8 @@
 ---
 // Enlace con variantes del design system:
 // - inline: subrayado (cuerpo de texto, notas legales).
-// - nav: sin subrayado, hover en brand (cabecera, pie).
-// - arrow: nav + flecha en .link-arrow (aria-hidden), lista para la
-//   animación de Fase 3.
+// - nav: subrayado al pasar el puntero (cabecera, pie).
+// - arrow: nav + flecha decorativa (aria-hidden).
 // `current` marca el enlace activo con aria-current="page". Admite los
 // atributos nativos de <a> (target, rel, data-*, aria-*...).
 import type { HTMLAttributes } from 'astro/types';
@@ -16,9 +15,9 @@ interface Props extends HTMLAttributes<'a'> {
 }
 const { href, variant = 'inline', current = false, class: className = '', ...attrs } = Astro.props;
 const variants = {
-  inline: 'underline underline-offset-2 hover:text-primaryHover',
-  nav: 'hover:text-primary',
-  arrow: 'hover:text-primary'
+  inline: 'link',
+  nav: 'hover:underline',
+  arrow: 'hover:underline'
 };
 ---
 
@@ -26,7 +25,7 @@ const variants = {
   {...attrs}
   href={href}
   aria-current={current ? 'page' : undefined}
-  class:list={['focus-ring rounded', variants[variant], current && 'text-primary', className]}
+  class:list={[variants[variant], current && 'font-semibold', className]}
 >
   <slot />
   {

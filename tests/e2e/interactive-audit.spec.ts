@@ -71,14 +71,14 @@ test.describe('chrome — skip, menú, tema, CTA', () => {
 
   test('tema cicla según nextThemeMode con flip visible', async ({ page }) => {
     await page.setViewportSize(VIEWPORT_DESKTOP);
-    // Con light: system → alexdark → system
+    // Con light: system → dark → system
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
     await gotoReady(page, '/');
     const html = page.locator('html');
     const toggle = page.getByRole('button', { name: /^Tema:/ });
 
     await toggle.click();
-    await expect(html).toHaveAttribute('data-theme', 'alexdark');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
     await expect(html).toHaveClass(/cc--darkmode/);
     const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
@@ -87,7 +87,7 @@ test.describe('chrome — skip, menú, tema, CTA', () => {
     const systemBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(systemBg).not.toBe(darkBg);
 
-    // Con dark: system → alexlight → alexdark → alexlight (salta sistema idéntico)
+    // Con dark: system → light → dark → light (salta sistema idéntico)
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.evaluate(() => {
       try {
@@ -103,17 +103,17 @@ test.describe('chrome — skip, menú, tema, CTA', () => {
     const bgAt = async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
     await toggle2.click();
-    await expect(html).toHaveAttribute('data-theme', 'alexlight');
+    await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(html).not.toHaveClass(/cc--darkmode/);
     const lightBg = await bgAt();
 
     await toggle2.click();
-    await expect(html).toHaveAttribute('data-theme', 'alexdark');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
     const darkForced = await bgAt();
     expect(darkForced).not.toBe(lightBg);
 
     await toggle2.click();
-    await expect(html).toHaveAttribute('data-theme', 'alexlight');
+    await expect(html).toHaveAttribute('data-theme', 'light');
     expect(await bgAt()).not.toBe(darkForced);
   });
 
@@ -197,18 +197,18 @@ test.describe('CMP — banner y preferencias', () => {
     await page.setViewportSize(VIEWPORT_DESKTOP);
     await page.addInitScript(() => {
       try {
-        localStorage.setItem('theme', 'alexdark');
+        localStorage.setItem('theme', 'dark');
       } catch {
         /* private mode */
       }
     });
     await page.goto('/cookies/');
     await waitForCmpReady(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'alexdark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.locator('main').getByRole('button', { name: 'Configurar' }).click();
     const panel = page.locator('#cc-main .pm');
     await expect(panel).toBeVisible({ timeout: 10_000 });
-    await axeZero(page, 'CMP preferencias alexdark');
+    await axeZero(page, 'CMP preferencias dark');
   });
 });
 

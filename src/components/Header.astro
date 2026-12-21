@@ -12,13 +12,13 @@ function isCurrent(href: string): boolean {
 }
 ---
 
-<header id="site-header" class="chrome-surface sticky top-0 z-50 border-b border-border">
+<header id="site-header" class="sticky top-0 z-50 border-b border-separator">
   <div class="header-bar">
-    <div class="flex min-w-0 items-center gap-2">
+    <div class="flex min-w-0 items-center sm:gap-2">
       <div class="relative lg:hidden">
         <button
           type="button"
-          class="btn btn-ghost btn-square h-11 w-11"
+          class="ds-button ds-button--ghost ds-button--icon"
           data-menu-button
           aria-label="Abrir menú"
           aria-expanded="false"
@@ -30,13 +30,13 @@ function isCurrent(href: string): boolean {
           <ul
             id="mobile-nav"
             hidden
-            class="ds-popover absolute left-0 z-[80] m-0 mt-3 flex w-64 list-none flex-col gap-1 radius-surface p-2"
+            class="ds-popover absolute left-0 z-[80] m-0 mt-3 flex w-64 list-none flex-col gap-1 p-2"
           >
             {
               site.nav.map((item) => (
                 <li>
                   <a
-                    class:list={[isCurrent(item.href) && 'font-bold']}
+                    class:list={[isCurrent(item.href) && 'font-semibold']}
                     href={item.href}
                     aria-current={isCurrent(item.href) ? 'page' : undefined}
                   >
@@ -49,10 +49,10 @@ function isCurrent(href: string): boolean {
         </nav>
       </div>
       <a
-        class="inline-flex min-h-11 items-center font-display text-lg font-bold tracking-tight"
+        class="inline-flex min-h-11 min-w-0 flex-wrap content-center items-center text-base font-semibold wrap-anywhere sm:text-md"
         href="/#top"
       >
-        Alexendros<span class="text-muted">.dev</span>
+        Alexendros<span class="text-muted-foreground">.dev</span>
       </a>
     </div>
     <nav class="header-nav hidden lg:flex" aria-label="Principal">
@@ -60,8 +60,8 @@ function isCurrent(href: string): boolean {
         site.nav.map((item) => (
           <a
             class:list={[
-              'text-step--1 hover:text-fg',
-              isCurrent(item.href) ? 'font-bold text-fg' : 'text-muted'
+              'hover:text-foreground',
+              isCurrent(item.href) ? 'font-semibold text-foreground' : 'text-muted-foreground'
             ]}
             href={item.href}
             aria-current={isCurrent(item.href) ? 'page' : undefined}
@@ -75,28 +75,28 @@ function isCurrent(href: string): boolean {
       <input
         type="checkbox"
         class="hidden"
-        value="alexdark"
+        value="dark"
         data-theme-input
         aria-hidden="true"
         tabindex="-1"
       />
       <button
         type="button"
-        class="btn btn-ghost btn-square js-only h-11 w-11"
+        class="ds-button ds-button--ghost ds-button--icon js-only"
         data-theme-toggle
         aria-label="Tema: sistema"
       >
         <span data-theme-icon="system">
           <Icon name="theme-system" />
         </span>
-        <span data-theme-icon="alexlight" hidden>
+        <span data-theme-icon="light" hidden>
           <Icon name="sun" />
         </span>
-        <span data-theme-icon="alexdark" hidden>
+        <span data-theme-icon="dark" hidden>
           <Icon name="moon" />
         </span>
       </button>
-      <a class="btn btn-primary min-h-11 px-4" href={contactHref}>Contacto</a>
+      <a class="ds-button" href={contactHref}>Contacto</a>
     </div>
   </div>
 </header>

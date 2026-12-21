@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const theme of ['alexlight', 'alexdark'] as const) {
+for (const theme of ['light', 'dark'] as const) {
   for (const route of ['/', '/servicios/', '/contacto/'] as const) {
     test(`paquetes ${route} ${theme}: contenido y axe`, async ({ page }) => {
       await page.addInitScript((selectedTheme) => {

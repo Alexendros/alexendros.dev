@@ -10,15 +10,15 @@ import { homeProblema } from '../../content/home';
 >
   <div class="mx-auto max-w-3xl text-center">
     <p class="eyebrow mb-3">{homeProblema.eyebrow}</p>
-    <h2 id="problema-heading" class="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+    <h2 id="problema-heading">
       {homeProblema.title}
     </h2>
   </div>
-  <ul class="stack-block grid gap-5 md:grid-cols-3">
+  <ul class="mt-12 grid gap-6 md:grid-cols-3">
     {
       homeProblema.items.map((item) => (
-        <li class="ds-card flex min-w-0 flex-col gap-3 radius-surface p-6" data-problema={item.id}>
-          <p class="text-muted">{item.problema}</p>
+        <li class="ds-card ds-card--fluid flex min-w-0 flex-col gap-3" data-problema={item.id}>
+          <p class="text-muted-foreground">{item.problema}</p>
           <p class="font-semibold">{item.resultado}</p>
         </li>
       ))

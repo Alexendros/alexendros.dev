@@ -15,12 +15,12 @@ const featured = projects.filter((project) => project.featured).slice(0, 2);
     title={homeReferenciasIntro.title}
   />
 
-  <div class="cards stack-gap grid gap-6 sm:grid-cols-2">
+  <div class="cards mt-8 grid gap-6 sm:grid-cols-2">
     {featured.map((project) => <ProjectCard project={project} headingLevel="h3" />)}
   </div>
 
-  <p class="stack-gap">
-    <a class="btn btn-outline section-more-link" href="/referencias/">
+  <p class="mt-8">
+    <a class="ds-button ds-button--outline section-more-link" href="/referencias/">
       Ver todas las referencias
       <Icon name="arrow-right" size={16} />
     </a>

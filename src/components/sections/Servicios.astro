@@ -19,55 +19,43 @@ import { paquetesPublicados } from '../../content/paquetes';
     description={homeServiciosIntro.lead}
   />
   {paquetesPublicados && <Paquetes />}
-  {
-    paquetesPublicados && (
-      <h3 class="stack-block font-display text-step-1 font-bold leading-tight">
-        Encargos a medida
-      </h3>
-    )
-  }
+  {paquetesPublicados && <h3 class="mt-12">Encargos a medida</h3>}
   {
     (
-      <div class="stack-block grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {homeVias.map((via) => (
           <article
-            class="ds-card group relative flex h-full flex-col radius-surface min-w-0 p-6"
+            class="ds-card ds-card--fluid group relative flex h-full flex-col min-w-0"
             data-via
           >
             <span class="icon-tile mb-4">
               <Icon name="layers" />
             </span>
-            <span class="ds-badge badge-brand">{via.badge}</span>
-            <h3 class="mt-3 font-display text-step-1 font-bold leading-tight group-hover:text-primary">
-              <a
-                href={via.href}
-                class="focus-ring rounded after:absolute after:inset-0"
-                data-track-cta={via.title}
-              >
+            <span class="ds-badge self-start">{via.badge}</span>
+            <h3 class="mt-3 group-hover:underline">
+              <a href={via.href} class="after:absolute after:inset-0" data-track-cta={via.title}>
                 {via.title}
               </a>
             </h3>
-            <p class="mt-2 text-step--1 text-muted">{via.short}</p>
+            <p class="mt-2 text-muted-foreground">{via.short}</p>
             <ul class="mt-4 flex flex-wrap gap-2" aria-label="Ámbitos">
               {via.tags.map((tag) => (
                 <li>
-                  <span class="ds-badge badge-ghost badge-sm text-muted">{tag}</span>
+                  <span class="ds-badge text-muted-foreground">{tag}</span>
                 </li>
               ))}
             </ul>
-            <div class="mt-auto pt-4 text-step--1 font-medium text-primary" aria-hidden="true">
+            <div class="mt-auto flex items-center gap-1 pt-4 font-medium" aria-hidden="true">
               Conocer más
-              <span class="inline-block transition-transform duration-[var(--ds-duration-base)] ease-[var(--ds-ease-out)] group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:transform-none">
-                <Icon name="arrow-right" size={16} />
-              </span>
+              <Icon name="arrow-right" size={16} />
             </div>
           </article>
         ))}
       </div>
     )
   }
-  <p class="stack-gap">
-    <a class="btn btn-outline section-more-link" href="/servicios/">
+  <p class="mt-8">
+    <a class="ds-button ds-button--outline section-more-link" href="/servicios/">
       Ver el catálogo de servicios
       <Icon name="arrow-right" size={16} />
     </a>

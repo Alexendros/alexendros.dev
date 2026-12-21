@@ -8,7 +8,7 @@ import { PREGUNTAS_SELECTOR } from '../contenido/selector';
 ---
 
 <form class="selector" data-selector aria-describedby="selector-ayuda">
-  <p id="selector-ayuda" class="text-muted">
+  <p id="selector-ayuda" class="text-muted-foreground">
     Responde las cuatro preguntas. La recomendación aparece al final.
   </p>
   {
@@ -18,14 +18,14 @@ import { PREGUNTAS_SELECTOR } from '../contenido/selector';
           <span class="tnum">{i + 1}/4 · </span>
           {p.pregunta}
         </legend>
-        <p class="selector-ayuda text-muted">{p.ayuda}</p>
+        <p class="selector-ayuda text-muted-foreground">{p.ayuda}</p>
         <div class="selector-opciones">
           {p.opciones.map((o) => (
             <label class="ds-radio selector-opcion">
               <input type="radio" name={p.id} value={o.id} />
               <span>
                 <strong>{o.texto}</strong>
-                <span class="text-muted">{o.detalle}</span>
+                <span class="text-muted-foreground">{o.detalle}</span>
               </span>
             </label>
           ))}

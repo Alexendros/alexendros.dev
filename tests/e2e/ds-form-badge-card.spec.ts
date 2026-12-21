@@ -1,14 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Campos, insignias y fichas migrados a VisualManual (issue #254, fases 2-4).
- * La paridad de aspecto se mide en el navegador contra los tokens del sitio:
- * el formulario conserva borde, radio, fondo y altura; la insignia de portada
- * mantiene el par `--brand-soft`/`--accent-fg`; la ficha de referencias, su
- * borde y su sombra con el hover correspondiente.
+ * Campos, insignias y fichas de VisualManual: lo que pinta el navegador son los
+ * tokens del sistema, sin reglas de paridad propias.
  */
 
-/** Color computado de un token del sitio, resuelto en el propio documento. */
+/** Color computado de un token, resuelto en el propio documento. */
 async function tokenColor(page: Page, token: string): Promise<string> {
   return page.evaluate((name) => {
     const probe = document.createElement('span');
@@ -20,7 +17,7 @@ async function tokenColor(page: Page, token: string): Promise<string> {
   }, token);
 }
 
-/** Sombra computada de un token del sitio. */
+/** Sombra computada de un token. */
 async function tokenShadow(page: Page, token: string): Promise<string> {
   return page.evaluate((name) => {
     const probe = document.createElement('span');
@@ -32,11 +29,13 @@ async function tokenShadow(page: Page, token: string): Promise<string> {
   }, token);
 }
 
-test('formulario: input y textarea conservan borde, radio, fondo y altura', async ({ page }) => {
+test('formulario: input y textarea usan borde, radio, fondo y altura del sistema', async ({
+  page
+}) => {
   await page.goto('/contacto/');
 
-  const borde = await tokenColor(page, '--border-strong');
-  const fondo = await tokenColor(page, '--card');
+  const borde = await tokenColor(page, '--ds-input');
+  const fondo = await tokenColor(page, '--ds-background');
 
   const input = page.locator('#contact-name');
   await expect(input).toHaveClass(/ds-input/);
@@ -53,7 +52,7 @@ test('formulario: input y textarea conservan borde, radio, fondo y altura', asyn
     };
   });
   expect(estilosInput.border).toBe(borde);
-  expect(estilosInput.borderRadius).toBe('10px');
+  expect(estilosInput.borderRadius).toBe('8px');
   expect(estilosInput.background).toBe(fondo);
 
   const textarea = page.locator('#contact-message');
@@ -71,14 +70,14 @@ test('formulario: input y textarea conservan borde, radio, fondo y altura', asyn
     };
   });
   expect(estilosTextarea.border).toBe(borde);
-  expect(estilosTextarea.borderRadius).toBe('10px');
+  expect(estilosTextarea.borderRadius).toBe('8px');
   expect(estilosTextarea.background).toBe(fondo);
 });
 
 test('formulario: el foco dibuja un outline sólido de 2px', async ({ page }) => {
   await page.goto('/contacto/');
 
-  const foco = await tokenColor(page, '--focus-color');
+  const foco = await tokenColor(page, '--ds-ring');
   const input = page.locator('#contact-name');
   await input.focus();
 
@@ -97,21 +96,20 @@ test('formulario: el foco dibuja un outline sólido de 2px', async ({ page }) =>
   expect(estilos.offset).toBe('2px');
 });
 
-test('portada: la insignia usa el par --brand-soft / --accent-fg', async ({ page }) => {
+test('portada: la insignia es neutra', async ({ page }) => {
   await page.goto('/');
 
   const badge = page.locator('#servicios article .ds-badge').first();
-  await expect(badge).toHaveClass(/badge-brand/);
 
   const estilos = await badge.evaluate((element) => {
     const computed = getComputedStyle(element);
     return { background: computed.backgroundColor, color: computed.color };
   });
-  expect(estilos.background).toBe(await tokenColor(page, '--brand-soft'));
-  expect(estilos.color).toBe(await tokenColor(page, '--accent-fg'));
+  expect(estilos.background).toBe(await tokenColor(page, '--ds-secondary'));
+  expect(estilos.color).toBe(await tokenColor(page, '--ds-secondary-foreground'));
 });
 
-test('referencias: la ficha conserva borde y sombra, y el hover sube la sombra', async ({
+test('referencias: la ficha usa borde y sombra del sistema, sin elevarse al pasar el puntero', async ({
   page
 }) => {
   await page.goto('/referencias/');
@@ -123,11 +121,12 @@ test('referencias: la ficha conserva borde y sombra, y el hover sube la sombra',
     const computed = getComputedStyle(element);
     return { border: computed.borderTopColor, shadow: computed.boxShadow };
   });
-  expect(estilos.border).toBe(await tokenColor(page, '--border-card'));
-  expect(estilos.shadow).toBe(await tokenShadow(page, '--shadow-1'));
+  expect(estilos.border).toBe(await tokenColor(page, '--ds-border'));
+  expect(estilos.shadow).toBe(await tokenShadow(page, '--ds-shadow'));
 
   await card.hover();
-  await expect
-    .poll(async () => card.evaluate((element) => getComputedStyle(element).boxShadow))
-    .toBe(await tokenShadow(page, '--shadow-2'));
+  await page.waitForTimeout(250);
+  expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).toBe(
+    estilos.shadow
+  );
 });

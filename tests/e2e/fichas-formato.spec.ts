@@ -18,7 +18,7 @@ for (const service of remainingServices) {
     { width: 390, height: 844 },
     { width: 1280, height: 800 }
   ]) {
-    for (const theme of ['alexlight', 'alexdark'] as const) {
+    for (const theme of ['light', 'dark'] as const) {
       for (const textScale of [1, 2]) {
         test(`DIS-03: ${service.slug}, ${viewport.width}, ${theme}, texto ${textScale * 100} %`, async ({
           page

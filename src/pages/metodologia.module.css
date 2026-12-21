@@ -2,13 +2,15 @@
    Fuera de capas: el CSS de Button puede alterar el orden y anular el gap. */
 .page {
   display: grid;
-  row-gap: var(--space-section-y);
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ds-space-10);
 }
 
 /* Hero + columnas: ritmo de bloque (más corto que section-y hacia el cierre). */
 .lead {
   display: grid;
-  row-gap: var(--space-block);
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ds-space-8);
 }
 
 .close {
@@ -27,6 +29,6 @@
     align-items: center;
     min-block-size: 2rem;
     margin: 0;
-    line-height: 1.2;
+    line-height: var(--ds-leading-heading);
   }
 }

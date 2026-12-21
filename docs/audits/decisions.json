@@ -156,13 +156,13 @@
       "id": "0011",
       "sequence": 11,
       "timestamp": "2026-09-28T22:19:08Z",
-      "active": true,
+      "active": false,
       "title": "Tema claro editorial azul #0f3778 en tokens de 3 capas",
       "summary": "Fuente de verdad del tema: primitivos/semánticos/fundamentales en global.css; supersedes 0006 y 0007.",
       "recordType": "decision",
-      "status": "aceptada",
+      "status": "superseded",
       "supersedes": ["0006", "0007"],
-      "supersededBy": null,
+      "supersededBy": "0053",
       "context": "Tras auditoría frontend se decide migrar de cianotipo oscuro a tema claro editorial con azul de marca #0f3778.",
       "decision": "Tres capas de tokens en @layer tokens; Tailwind solo semánticos; tema oscuro vía prefers-color-scheme/data-theme; check:contrast 22 pares; CTAs brand + brand-fg.",
       "consequences": "0011 manda sobre el tema. 0006/0007 quedan archivados. Contraste 22/22 PASS en ambos temas."
@@ -781,6 +781,21 @@
       "context": "La persona pidió una opción gratuita que sustituya a Upstash. El plan Basic de Amplify incluye un backend con Postgres (100 BCU-hora al mes por backend, 2 GB de almacenamiento, sin cobro por exceso) dentro de la misma cuenta y región de la UE, sin secretos externos: la función SSR firma con el rol IAM del entorno y actúa como service_role. Riesgo conocido: en Basic, un backend sin uso durante 7 días se pausa y una petición no lo reanuda (aws amplifygen3 backend resume).",
       "decision": "migrations/20261221150000_contact_store.sql crea tres tablas con RLS activa y funciones atómicas (rate_limit_hit, contact_idempotency_get/try_create/compare_and_set, csp_signal_increment, store_health) ejecutables solo por service_role. src/lib/amplifyStore.ts las llama con @aws-amplifygen3/backend-client-js; el SDK solo entra en el build de Amplify (__DEPLOY_TARGET__). La IP del límite se guarda como SHA-256. amplify.jsonc activa el bloque backend con el registro de usuarios apagado. En Amplify, /privacidad no lista Upstash: el control de abusos lo hace AWS en la misma región. Los nombres de los eventos de log se conservan (contact_redis_misconfigured, contact_redis_error).",
       "consequences": "Sin AMPLIFY_BACKEND_URL el formulario responde 503 (fail-closed, 0037) y el colector CSP sigue en 204 sin contadores. Si el backend se pausa por inactividad o por agotar las BCU-hora, el formulario devuelve 503 hasta reanudarlo. Al retirar Vercel se eliminan @upstash/ratelimit, @upstash/redis, los adaptadores Redis y las variables UPSTASH_*. Supersede parcialmente a 0035 solo en el despliegue de Amplify."
+    },
+    {
+      "id": "0053",
+      "sequence": 53,
+      "timestamp": "2026-12-21T22:00:00Z",
+      "active": true,
+      "title": "VisualManual como único sistema de diseño del portal",
+      "summary": "El portal adopta la paleta neutra, la tipografía Geist, los temas y los componentes de VisualManual 2.3.0, y retira la identidad iris y melocotón, Plus Jakarta Sans y Space Grotesk.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": ["0011"],
+      "supersededBy": null,
+      "context": "La copia vendida de VisualManual convivía con una capa de paridad que la reescribía para conservar el aspecto anterior: dos paletas, dos juegos de fuentes y dos nombres por pieza. La persona pidió encajar VisualManual en alexendros.dev suprimiendo o desplazando todo lo no canónico y, preguntada por la paleta y las fuentes, respondió «Sustituye todo».",
+      "decision": "tokens.css y components.css vendidos son la única fuente de valores. Se eliminan alexendros.css, la paleta propia, las clases btn, badge y surface, los resplandores, gradientes, vidrio y animaciones de entrada. Lo que VisualManual no tiene vive en src/styles/extension.css solo con tokens --ds-*. Única reasignación permitida: control-height, control-height-sm y target-min a 2.75rem, por accesibilidad. data-theme pasa a light y dark; los valores guardados con el nombre anterior se traducen.",
+      "consequences": "check:visualmanual falla ante tokens reasignados o inexistentes, colores literales y fuentes propias; check:contrast valida los pares de la copia vendida; check:classes prohíbe las clases anteriores. La cabecera con vidrio de 0031 deja de aplicarse; sus contenedores siguen vigentes. /aprende conserva su aspecto, que ya era el de VisualManual, y prescinde de su paleta aparte (0043)."
     }
   ]
 }

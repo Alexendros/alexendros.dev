@@ -1,24 +1,15 @@
 ---
-// Botón del design system sobre VisualManual (issue #254). Con `href` renderiza
-// <a>; sin él, <button>.
-// - variant: primary (fondo --brand y texto --brand-fg), secondary
-//   (ds-button--outline: borde --border-strong + texto --fg sobre --bg),
-//   ghost (solo texto atenuado).
-// - size: sm/md/lg. El tamaño se emite como data-size y la capa de paridad
-//   (alexendros.css) fija el padding y la tipografía; la altura mínima es
-//   44px en los tres, también en contextos densos.
-// - loading (solo <button>): spinner desde Button.module.css y aria-busy;
-//   el botón queda deshabilitado mientras carga.
-// - disabled: en <button> usa el atributo; en <a> usa aria-disabled y
-//   sale del orden de tabulación.
-// Admite atributos nativos del elemento que renderice (target, rel,
-// data-*, aria-*) vía rest spread.
+// Botón de VisualManual (ds-button). Con `href` renderiza <a>; sin él, <button>.
+// - variant y size son los de la pieza; la altura mínima de 44 px la fija
+//   extension.css con los tokens de control.
+// - loading (solo <button>): ds-spinner y aria-busy; deshabilitado mientras carga.
+// - disabled: en <button> usa el atributo; en <a>, aria-disabled y fuera del
+//   orden de tabulación.
 import type { HTMLAttributes } from 'astro/types';
-import styles from './Button.module.css';
 
 interface Props extends HTMLAttributes<'a'> {
   href?: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
@@ -36,13 +27,16 @@ const {
 } = Astro.props;
 const variants = {
   primary: '',
-  secondary: 'ds-button--outline',
+  secondary: 'ds-button--secondary',
+  outline: 'ds-button--outline',
   ghost: 'ds-button--ghost'
 };
+const sizes = { sm: 'ds-button--sm', md: '', lg: 'ds-button--lg' };
 const classes = [
-  'ds-button focus-ring select-none',
+  'ds-button',
   variants[variant],
-  disabled && 'opacity-50 pointer-events-none',
+  sizes[size],
+  disabled && href && 'pointer-events-none opacity-45',
   className
 ];
 ---
@@ -52,27 +46,35 @@ const classes = [
     <a
       {...attrs}
       href={href}
-      data-size={size}
       class:list={classes}
       aria-disabled={disabled || undefined}
       tabindex={disabled ? -1 : undefined}
     >
-      <span>
-        <slot />
-      </span>
+      <slot />
     </a>
   ) : (
     <button
       {...attrs}
       type={type}
-      data-size={size}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       class:list={classes}
     >
       {loading && (
         <>
-          <span class={styles.spinner} aria-hidden="true" />
+          <svg
+            class="ds-spinner"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <circle cx="12" cy="12" r="8" opacity="0.35" />
+            <path d="M12 4a8 8 0 0 1 8 8" />
+          </svg>
           <span class="sr-only">Cargando…</span>
         </>
       )}

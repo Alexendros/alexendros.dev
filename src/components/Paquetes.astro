@@ -17,31 +17,31 @@ const visibles = paquetesVisibles();
 
 {
   visibles.length > 0 ? (
-    <div class="stack-block grid gap-6 md:grid-cols-3" data-paquetes>
+    <div class="mt-12 grid gap-6 md:grid-cols-3" data-paquetes>
       {visibles.map((p) => (
         <article
-          class="ds-card flex h-full min-w-0 flex-col gap-4 radius-surface p-6 wrap-break-word"
+          class="ds-card ds-card--fluid flex h-full min-w-0 flex-col gap-4 wrap-break-word"
           data-paquete={p.id}
         >
-          <Heading class="text-step-1 leading-tight">{p.nombre}</Heading>
-          <p class="text-muted">{p.paraQuien}</p>
-          <ul class="list-disc space-y-1 ps-5 text-step--1">
+          <Heading class="text-md">{p.nombre}</Heading>
+          <p class="text-muted-foreground">{p.paraQuien}</p>
+          <ul class="list-disc space-y-1 ps-6">
             {p.incluye.map((item) => (
               <li>{item}</li>
             ))}
           </ul>
-          <p class="text-step--1 text-muted">{FUERA_DE_ALCANCE}</p>
-          <p class="text-step-1 font-bold text-primary" data-paquete-precio>
+          <p class="text-muted-foreground">{FUERA_DE_ALCANCE}</p>
+          <p class="text-md font-semibold" data-paquete-precio>
             {precioTexto(p)}
           </p>
-          <p class="text-step--1 font-semibold">
+          <p class="font-semibold">
             {plazoTexto(p)} · {p.mantenimiento}
           </p>
-          <p class="text-step--1 text-muted" data-paquete-letra>
+          <p class="text-muted-foreground" data-paquete-letra>
             {p.letraPequena}
           </p>
           <div class="mt-auto">
-            <a class="btn btn-primary btn-block" href={paqueteContactoHref(p)} data-pick-via={p.id}>
+            <a class="ds-button w-full" href={paqueteContactoHref(p)} data-pick-via={p.id}>
               Pedir el paquete<span class="sr-only"> {p.nombre}</span>
             </a>
           </div>

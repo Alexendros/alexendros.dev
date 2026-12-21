@@ -148,74 +148,40 @@ describe('check-visualmanual', () => {
   });
 });
 
-describe('check-visualmanual: cobertura del tema oscuro', () => {
-  const DARK_TOKENS = `:root { --ds-scrim: #000; }
-[data-theme="light"] { --ds-background: #fff; --ds-info: #00f; }
-[data-theme="dark"] { --ds-background: #000; --ds-info: #9cf; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --ds-background: #000; --ds-info: #9cf; --ds-warning: #fa0; }
-}
-`;
+describe('check-visualmanual: VisualManual como única fuente', () => {
+  const TOKENS = ':root { --ds-background: #fff; --ds-target-min: 1.5rem; }\n';
 
-  function bridge(root: string, css: string) {
-    mkdirSync(join(root, 'src/styles'), { recursive: true });
-    writeFileSync(join(root, 'src/styles/alexendros.css'), css);
+  function conFuente(file: string, content: string) {
+    const root = tree({ ...BASE_FILES, 'tokens.css': TOKENS });
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), content);
+    return run(root);
   }
 
-  const COMPLETE = `/* puente */
-:root, :root[data-theme='alexdark'] {
-  --ds-background: var(--bg);
-  --ds-info: var(--info);
-  --ds-warning: var(--warning);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --ds-background: var(--bg);
-    --ds-info: var(--info);
-    --ds-warning: var(--warning);
-  }
-}
-`;
-
-  it('acepta un puente que cubre todos los tokens oscuros del vendor', () => {
-    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
-    bridge(root, COMPLETE);
-    const result = run(root);
+  it('acepta la extensión con tokens del sistema y la excepción de 44 px', () => {
+    const result = conFuente(
+      'src/styles/extension.css',
+      ':root { --ds-target-min: 2.75rem; }\n#mobile-nav a { background: var(--ds-background); }\n'
+    );
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('3 tokens oscuros cubiertos');
   });
 
-  it('falla si un token oscuro no está mapeado en :root', () => {
-    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
-    bridge(root, COMPLETE.replace('  --ds-warning: var(--warning);\n}', '}'));
-    const result = run(root);
+  it('la excepción solo vale en extension.css', () => {
+    const result = conFuente('src/otra.css', ':root { --ds-target-min: 2.75rem; }\n');
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('--ds-warning no está mapeado en :root');
+    expect(result.stderr).toContain('src/otra.css: reasigna --ds-target-min');
   });
 
-  it('falla si falta en el bloque de paridad de prefers-color-scheme', () => {
-    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
-    bridge(root, COMPLETE.replace('    --ds-info: var(--info);\n', ''));
-    const result = run(root);
+  it.each([
+    ['reasignar un token', ':root { --ds-background: var(--bg); }', 'reasigna --ds-background'],
+    ['un token inexistente', 'a { color: var(--ds-marca); }', '--ds-marca no existe'],
+    ['un color literal', 'a { color: oklch(46% 0.16 281); }', 'color literal oklch('],
+    ['un hex', 'a { color: #0f3778; }', 'color literal #0f3778'],
+    ['una fuente propia', "@font-face { font-family: 'X'; }", '@font-face propia']
+  ])('falla con %s', (_caso, css, mensaje) => {
+    const result = conFuente('src/styles/extension.css', css);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('--ds-info falta en el bloque @media');
-  });
-
-  it('falla si la paridad difiere del bloque principal', () => {
-    const root = tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS });
-    bridge(
-      root,
-      COMPLETE.replace('    --ds-background: var(--bg);', '    --ds-background: var(--card);')
-    );
-    const result = run(root);
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('--ds-background vale var(--card) en el bloque oscuro');
-  });
-
-  it('falla si el vendor oscurece tokens y no hay capa de personalización', () => {
-    const result = run(tree({ ...BASE_FILES, 'tokens.css': DARK_TOKENS }));
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('src/styles/alexendros.css: falta la capa de personalización');
+    expect(result.stderr).toContain(mensaje);
   });
 });

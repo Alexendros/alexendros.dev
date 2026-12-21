@@ -6,7 +6,7 @@ export default getViteConfig({
     name: 'astro',
     include: ['src/**/*.astro.test.ts'],
     environment: 'node',
-    // Layout.astro lee la paleta con `global.css?raw`: sin esto Vitest la vacía.
-    css: { include: [/global\.css/] }
+    // Layout.astro lee el fondo con `tokens.css?raw`: sin esto Vitest la vacía.
+    css: { include: [/tokens\.css/] }
   }
 });

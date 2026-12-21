@@ -35,7 +35,7 @@ const routes = [
   '/404/'
 ] as const;
 
-const themes = ['alexlight', 'alexdark'] as const;
+const themes = ['light', 'dark'] as const;
 
 for (const theme of themes) {
   for (const route of routes) {

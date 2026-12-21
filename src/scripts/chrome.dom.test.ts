@@ -24,16 +24,14 @@ describe('initThemeToggle', () => {
   beforeEach(() => {
     matchMedia(false);
     document.head.innerHTML =
-      '<meta name="theme-color" content="#fff"><meta name="theme-color" content="#000">';
+      '<meta name="theme-color" content="#fafafa"><meta name="theme-color" content="#111111">';
     document.body.innerHTML = `
       <input type="checkbox" data-theme-input>
       <button data-theme-toggle>
         <span data-theme-icon="system"></span>
-        <span data-theme-icon="alexlight"></span>
-        <span data-theme-icon="alexdark"></span>
+        <span data-theme-icon="light"></span>
+        <span data-theme-icon="dark"></span>
       </button>`;
-    document.documentElement.style.setProperty('--bg-day', '#fafafa');
-    document.documentElement.style.setProperty('--bg-night', '#111111');
   });
 
   async function load() {
@@ -62,10 +60,10 @@ describe('initThemeToggle', () => {
   });
 
   it('recupera el modo guardado y lo aplica', async () => {
-    localStorage.setItem('theme', 'alexdark');
+    localStorage.setItem('theme', 'dark');
     const { initThemeToggle } = await load();
     initThemeToggle();
-    expect(document.documentElement.getAttribute('data-theme')).toBe('alexdark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(document.querySelector<HTMLInputElement>('[data-theme-input]')!.checked).toBe(true);
     expect(document.documentElement.classList.contains('cc--darkmode')).toBe(true);
     expect(metas()).toEqual(['#111111', '#111111']);
@@ -84,8 +82,8 @@ describe('initThemeToggle', () => {
     initThemeToggle();
     button().click();
     // Con el sistema en claro, «claro» es idéntico y se salta: va a oscuro.
-    expect(document.documentElement.getAttribute('data-theme')).toBe('alexdark');
-    expect(localStorage.getItem('theme')).toBe('alexdark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
     button().click();
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(localStorage.getItem('theme')).toBeNull();
@@ -101,14 +99,18 @@ describe('initThemeToggle', () => {
     const { initThemeToggle } = await load();
     expect(() => initThemeToggle()).not.toThrow();
     button().click();
-    expect(document.documentElement.getAttribute('data-theme')).toBe('alexdark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
-  it('sin colores en el CSS no toca los meta', async () => {
-    document.documentElement.removeAttribute('style');
+  it.each([
+    ['alexlight', 'light'],
+    ['alexdark', 'dark']
+  ])('traduce el nombre anterior %s a %s y lo reescribe', async (anterior, actual) => {
+    localStorage.setItem('theme', anterior);
     const { initThemeToggle } = await load();
     initThemeToggle();
-    expect(metas()).toEqual(['#fff', '#000']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe(actual);
+    expect(localStorage.getItem('theme')).toBe(actual);
   });
 
   it('sin botón no hace nada más que marcar html.js', async () => {

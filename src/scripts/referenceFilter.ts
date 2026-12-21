@@ -20,7 +20,6 @@ export function initReferenceFilter(): void {
     for (const button of buttons) {
       const active = button.dataset.filter === id;
       button.setAttribute('aria-pressed', String(active));
-      button.classList.toggle('btn-active', active);
     }
     if (live) {
       live.textContent = `${visible} ${visible === 1 ? 'referencia visible' : 'referencias visibles'}`;

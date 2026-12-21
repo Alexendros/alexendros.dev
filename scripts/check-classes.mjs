@@ -3,10 +3,8 @@
  * Guardrail de markup en .astro/.tsx/.ts/.js bajo src/:
  * sombras Tailwind por defecto, /alpha de tema, hex, bg-black/text-white,
  * style=, is:inline e innerHTML.
- * Además: clases btn* directas en superficies de conversión protegidas
- * (Hero + ContactCta); no escanea Button.astro ni design-system.
- * Y piezas heredadas ya migradas a VisualManual (faq-item, card*, menu,
- * checkbox): prohibidas en atributos class y como selectores en global.css.
+ * Además: clases heredadas ya sustituidas por VisualManual, prohibidas en
+ * atributos class y como selectores en el CSS propio.
  * Uso: pnpm check:classes
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -17,28 +15,8 @@ const ROOT = process.cwd();
 const TARGET_DIRS = ['src'];
 const EXT = /\.(astro|tsx|ts|js)$/;
 
-/** Markup fuente donde está prohibido usar clases btn* sin Button.astro. */
-export const PROTECTED_BTN_SURFACES = [
-  'src/components/sections/Hero.astro',
-  'src/components/sections/ContactCta.astro'
-];
-
 /**
- * Excepciones documentadas en diseno.md (sin gate).
- * Mantener alineado con la lista blanca del contrato.
- */
-export const BTN_WHITELIST_EXCEPTIONS = [
-  'Header.astro',
-  'SkipLink.astro',
-  'ContactForm.astro',
-  'Paquetes.astro',
-  'Servicios.astro',
-  'Referencias.astro',
-  'Metodo.astro'
-];
-
-/**
- * Clases heredadas (DaisyUI) sustituidas por piezas de VisualManual.
+ * Clases heredadas (DaisyUI y sistema propio anterior) sustituidas por VisualManual.
  * Se comparan como token exacto: `card` no casa con `ds-card` ni `card-img`.
  */
 export const LEGACY_CLASSES = {
@@ -49,22 +27,51 @@ export const LEGACY_CLASSES = {
   'card-actions': 'ds-card',
   menu: 'ds-popover',
   'menu-horizontal': 'ds-popover',
-  checkbox: 'ds-checkbox'
+  checkbox: 'ds-checkbox',
+  btn: 'ds-button',
+  'btn-primary': 'ds-button',
+  'btn-outline': 'ds-button--outline',
+  'btn-ghost': 'ds-button--ghost',
+  'btn-square': 'ds-button--icon',
+  'btn-sm': 'ds-button--sm',
+  'btn-lg': 'ds-button--lg',
+  'btn-block': 'w-full',
+  'btn-active': 'aria-pressed',
+  'surface-raised': 'ds-card',
+  'surface-panel': 'ds-card',
+  'surface-inset': 'ds-card',
+  'badge-brand': 'ds-badge',
+  'badge-ghost': 'ds-badge',
+  'badge-outline': 'ds-badge',
+  'badge-peach': 'ds-badge',
+  'badge-sm': 'ds-badge',
+  'font-display': 'la fuente única de VisualManual',
+  'focus-ring': 'el foco global',
+  'radius-surface': 'rounded-ds',
+  'text-fg': 'text-foreground',
+  'text-muted': 'text-muted-foreground',
+  'bg-bg': 'bg-background',
+  'bg-subtle': 'bg-secondary',
+  'text-step--1': 'text-sm',
+  'text-step-0': 'text-base',
+  'text-step-1': 'text-md',
+  'text-step-2': 'text-lg',
+  'text-step-3': 'text-xl'
 };
 
 /** Hoja donde vivían las reglas retiradas; no deben volver. */
-export const LEGACY_CSS_FILES = ['src/styles/global.css'];
+export const LEGACY_CSS_FILES = ['src/styles/global.css', 'src/styles/extension.css'];
 
 const RULES = [
   {
     id: 'shadow-default',
     re: /\bshadow-(?:sm|md|lg|xl|2xl)\b/,
-    message: 'usa var(--shadow-*) / clase propia, no shadow-(sm|md|lg|xl|2xl)',
+    message: 'usa shadow-ds, no shadow-(sm|md|lg|xl|2xl)',
     markupOnly: true
   },
   {
     id: 'theme-alpha',
-    re: /\b(?:bg|text|border)-(?:bg|fg|primary|primaryHover|primarySoft|primaryGhost|muted|border|card|ink|danger|subtle|scrim)\/\d+\b/,
+    re: /\b(?:bg|text|border)-(?:background|foreground|primary|secondary|muted|muted-foreground|wash|border|separator|card|danger|scrim)\/\d+\b/,
     message: 'Tailwind v3 no aplica /N sobre var(); usa color-mix o token',
     markupOnly: true
   },
@@ -83,7 +90,7 @@ const RULES = [
   {
     id: 'text-white',
     re: /\btext-white\b/,
-    message: 'text-white prohibido; usa text-ink / tokens',
+    message: 'text-white prohibido; usa text-primary-foreground / tokens',
     markupOnly: true
   },
   {
@@ -105,9 +112,6 @@ const RULES = [
     markupOnly: false
   }
 ];
-
-/** Clases DaisyUI de botón usadas en atributos class / class:list. */
-const BTN_DIRECT_RE = /\b(?:btn-primary|btn-outline|btn-ghost|btn-lg|btn-sm|btn-block|btn)\b/;
 
 function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
@@ -151,36 +155,6 @@ export function scanSource(source, fileLabel = 'input') {
     hits.push({ file: fileLabel, id: rule.id, snippet: m?.[0] ?? '', message: rule.message });
   }
   return hits;
-}
-
-/**
- * Detecta literales btn* en atributos class del markup fuente de superficies protegidas.
- * No aplica a Button.astro ni a páginas de design-system (el componente emite btn* internamente).
- */
-export function scanProtectedBtnSurfaces(source, fileLabel) {
-  const normalized = fileLabel.replace(/\\/g, '/');
-  if (/Button\.astro$/.test(normalized) || /(?:^|\/)design-system/.test(normalized)) {
-    return [];
-  }
-  const protectedPath = PROTECTED_BTN_SURFACES.find(
-    (p) => normalized === p || normalized.endsWith('/' + p) || normalized.endsWith(p)
-  );
-  if (!protectedPath) return [];
-
-  const markup = stripFrontmatterAndScripts(source);
-  const classHaystack = extractClassAttrValues(markup);
-  BTN_DIRECT_RE.lastIndex = 0;
-  if (!BTN_DIRECT_RE.test(classHaystack)) return [];
-  BTN_DIRECT_RE.lastIndex = 0;
-  const m = classHaystack.match(BTN_DIRECT_RE);
-  return [
-    {
-      file: fileLabel,
-      id: 'btn-direct',
-      snippet: m?.[0] ?? 'btn',
-      message: `clase btn directa prohibida en ${protectedPath}; usa Button.astro`
-    }
-  ];
 }
 
 /** Tokens de clase exactos en class / class:list del markup fuente. */
@@ -231,7 +205,6 @@ export function scanRepo(root = ROOT) {
     const rel = relative(root, file);
     const source = readFileSync(file, 'utf8');
     hits.push(...scanSource(source, rel));
-    hits.push(...scanProtectedBtnSurfaces(source, rel));
     hits.push(...scanLegacyClasses(source, rel));
   }
   for (const rel of LEGACY_CSS_FILES) {

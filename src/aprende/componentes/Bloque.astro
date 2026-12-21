@@ -158,7 +158,7 @@ const textoAnat = b.k === 'anat' ? b.lines.map(([c]) => c).join('\n') : '';
   b.k === 'sub' && (
     <div class="sub">
       <h3 class="bloque-h3">{b.t}</h3>
-      <p class="text-muted">
+      <p class="text-muted-foreground">
         <Rich t={b.s} glosario={glosario} />
       </p>
     </div>

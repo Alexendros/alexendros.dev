@@ -125,14 +125,16 @@ export function toRgb(resolved, backdrop) {
   return resolved && resolved.mixBase ? mix(resolved.mixBase, backdrop, resolved.alpha) : resolved;
 }
 
-// Extrae tema claro (:root) y las dos variantes alexdark, que deben coincidir.
+// Extrae los temas de tokens.css de VisualManual: claro ([data-theme="light"]) y
+// las dos variantes oscuras (data-theme y prefers-color-scheme), que deben coincidir.
 export function extractThemes(css) {
-  const rootBlock = extractBlock(css, /:root\s*\{/);
-  if (!rootBlock) throw new Error('No se encontró el bloque :root');
-  const light = parseDeclarations(rootBlock);
+  const lightBlock = extractBlock(css, /\[data-theme="light"\]\s*\{/);
+  if (!lightBlock) throw new Error('No se encontró el tema claro');
+  const light = parseDeclarations(lightBlock);
 
-  const mediaBlock = extractBlock(css, /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{/);
-  const dataBlock = extractBlock(css, /:root\[data-theme='alexdark'\]\s*\{/);
+  const dataBlock = extractBlock(css, /\[data-theme="dark"\]\s*\{/);
+  const mediaOuter = extractBlock(css, /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{/);
+  const mediaBlock = mediaOuter && extractBlock(mediaOuter, /:root:not\(\[data-theme\]\)\s*\{/);
   const darkPartial = Boolean(mediaBlock) !== Boolean(dataBlock);
   let dark = null;
   let darkConsistent = false;
@@ -141,14 +143,9 @@ export function extractThemes(css) {
     const mediaProps = parseDeclarations(mediaBlock);
     const dataProps = parseDeclarations(dataBlock);
     // Comparación insensible al orden de declaraciones.
-    const sorted = (o) =>
-      Object.fromEntries(
-        Object.entries(o)
-          .map(([key, value]) => [key, value.replace(/\s+/g, ' ').trim()])
-          .sort(([a], [b]) => a.localeCompare(b))
-      );
-    darkConsistent = JSON.stringify(sorted(mediaProps)) === JSON.stringify(sorted(dataProps));
-    dark = { ...light, ...mediaProps };
+    const sorted = (o) => JSON.stringify(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+    darkConsistent = sorted(mediaProps) === sorted(dataProps);
+    dark = { ...light, ...dataProps };
   }
   return { light, dark, darkConsistent, darkPartial };
 }

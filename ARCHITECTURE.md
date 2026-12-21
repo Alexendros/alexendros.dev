@@ -10,7 +10,7 @@ Sitio profesional de conversión + contratación. Producción: [https://alexendr
 
 ## Stack
 
-Astro 7.4 con `output: 'static'` y rutas on-demand (`prerender = false`) + Tailwind 4 vía `@tailwindcss/vite` + TypeScript estricto + Zod. Sin islas React: formulario y CMP son componentes Astro con scripts vanilla. Fuentes Plus Jakarta Sans y Space Grotesk self-hosted (Fontsource); mono de sistema para cejas y metadatos. Tracking solo con consentimiento previo (CMP `necessary` + `analytics`; decisión 0035). Vercel Analytics y Speed Insights solo en builds de Vercel (`__IS_VERCEL__`) tras consentimiento de analítica.
+Astro 7.4 con `output: 'static'` y rutas on-demand (`prerender = false`) + Tailwind 4 vía `@tailwindcss/vite` + TypeScript estricto + Zod. Sin islas React: formulario y CMP son componentes Astro con scripts vanilla. Diseño: VisualManual vendido (`src/styles/vendor/visualmanual/`) con sus fuentes Geist self-hosted; extensión propia en `src/styles/extension.css` (decisión 0053). Tracking solo con consentimiento previo (CMP `necessary` + `analytics`; decisión 0035). Vercel Analytics y Speed Insights solo en builds de Vercel (`__IS_VERCEL__`) tras consentimiento de analítica.
 
 ## Runtime
 

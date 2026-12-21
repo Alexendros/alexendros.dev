@@ -5,8 +5,8 @@ import Icon from '../ui/Icon.astro';
 const icons = ['file', 'check', 'layers', 'flag'] as const;
 ---
 
-<div class="flow-card" data-flow>
-  <p class="eyebrow mb-5">cómo se trabaja</p>
+<div class="ds-card ds-card--fluid" data-flow>
+  <p class="eyebrow mb-4">cómo se trabaja</p>
   <ol class="flex flex-col">
     {
       processPage.steps.map((step, index) => (
@@ -16,14 +16,12 @@ const icons = ['file', 'check', 'layers', 'flag'] as const;
               <Icon name={icons[index] ?? 'file'} />
             </span>
             <div class="min-w-0">
-              <p class="font-display text-step--1 font-bold">{step.title}</p>
-              <p class="truncate text-step--1 text-muted">{step.receive}</p>
+              <p class="font-semibold">{step.title}</p>
+              <p class="truncate text-muted-foreground">{step.receive}</p>
             </div>
           </div>
           {index < processPage.steps.length - 1 ? (
-            <span class="flow-line" aria-hidden="true">
-              <span class="flow-pulse" />
-            </span>
+            <span class="flow-line" aria-hidden="true" />
           ) : null}
         </li>
       ))

@@ -8,27 +8,29 @@ import visualManual from '../styles/vendor/visualmanual/manifest.json';
 const vmTokens = visualManual.files.find((file) => file.path === 'tokens.css');
 
 const colorTokens = [
-  { name: 'bg', cls: 'bg-bg border border-border' },
-  { name: 'card', cls: 'bg-card border border-border' },
+  { name: 'background', cls: 'bg-background' },
+  { name: 'card', cls: 'bg-card' },
+  { name: 'secondary', cls: 'bg-secondary' },
+  { name: 'wash', cls: 'bg-wash' },
   { name: 'primary', cls: 'bg-primary' },
-  { name: 'primaryHover', cls: 'bg-primaryHover' },
-  { name: 'subtle', cls: 'bg-subtle border border-border' },
-  { name: 'brand-soft', cls: 'bg-brand-soft border border-border' },
-  { name: 'peach', cls: 'bg-peach' },
-  { name: 'danger', cls: 'bg-danger' },
-  { name: 'border-card', cls: 'bg-card border-2 border-border-card' }
+  { name: 'primary-hover', cls: 'bg-primary-hover' },
+  { name: 'success-soft', cls: 'bg-success-soft' },
+  { name: 'warning-soft', cls: 'bg-warning-soft' },
+  { name: 'danger-soft', cls: 'bg-danger-soft' },
+  { name: 'info-soft', cls: 'bg-info-soft' }
 ] as const;
 
 const typeSteps = [
-  { name: 'step-4', cls: 'text-step-4' },
-  { name: 'step-3', cls: 'text-step-3' },
-  { name: 'step-2', cls: 'text-step-2' },
-  { name: 'step-1', cls: 'text-step-1' },
-  { name: 'step-0', cls: 'text-step-0' },
-  { name: 'step--1', cls: 'text-step--1' }
+  { name: '3xl', cls: 'text-3xl' },
+  { name: '2xl', cls: 'text-2xl' },
+  { name: 'xl', cls: 'text-xl' },
+  { name: 'lg', cls: 'text-lg' },
+  { name: 'md', cls: 'text-md' },
+  { name: 'base', cls: 'text-base' },
+  { name: 'sm', cls: 'text-sm' }
 ] as const;
 
-const dsVariants = ['primary', 'secondary', 'ghost'] as const;
+const dsVariants = ['primary', 'secondary', 'outline', 'ghost'] as const;
 const dsSizes = ['sm', 'md', 'lg'] as const;
 ---
 
@@ -41,32 +43,36 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
     <PageHead
       kicker="design system"
       title="Vitrina del sistema"
-      description="Tokens semánticos y componentes reales (Button, Link, shells). Página noindex."
+      description="VisualManual es el sistema canónico del portal; aquí se ven sus piezas en uso y la extensión propia."
     />
 
     <section class="section-shell" aria-labelledby="ds-sistema-base">
-      <h2 id="ds-sistema-base" class="text-step-2 font-bold">Sistema base</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        VisualManual {visualManual.version} (copia vendida, licencia {visualManual.license}) aporta
-        los tokens <code class="font-mono">--ds-*</code>. La paleta, la tipografía y los componentes
-        son propios; los valores y su integridad se verifican en CI.
+      <h2 id="ds-sistema-base">Sistema base</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        VisualManual {visualManual.version} (copia vendida, licencia {visualManual.license}) es la
+        fuente de colores, tipografía, medidas y componentes. El portal solo añade <code
+          class="font-mono">extension.css</code
+        >, sin valores propios; la integridad se verifica en CI.
       </p>
-      <p class="mt-2 max-w-2xl font-mono text-step--1 text-muted break-all">
+      <p class="mt-2 max-w-2xl font-mono text-muted-foreground break-all">
         tokens.css · {vmTokens?.sri}
       </p>
     </section>
 
     <section class="section-shell" aria-labelledby="ds-tokens-color">
-      <h2 id="ds-tokens-color" class="text-step-2 font-bold">Tokens de color</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        Semánticos consumidos por componentes. Sin colores literales fuera de las capas autorizadas.
+      <h2 id="ds-tokens-color">Tokens de color</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        Utilidades con los nombres de VisualManual. No existen colores fuera de esta lista.
       </p>
       <ul class="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {
           colorTokens.map((t) => (
-            <li class="surface-inset p-4">
-              <div class:list={['h-12 radius-surface', t.cls]} aria-hidden="true" />
-              <p class="mt-3 font-mono text-step--1">{t.name}</p>
+            <li class="ds-card ds-card--fluid p-4">
+              <div
+                class:list={['h-12 rounded-ds border border-separator', t.cls]}
+                aria-hidden="true"
+              />
+              <p class="mt-3 font-mono">{t.name}</p>
             </li>
           ))
         }
@@ -74,36 +80,29 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
     </section>
 
     <section class="section-shell" aria-labelledby="ds-tokens-type">
-      <h2 id="ds-tokens-type" class="text-step-2 font-bold">Tipografía</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        Plus Jakarta Sans (texto), Space Grotesk (títulos) y mono de sistema (cejas). Escala <code
-          >--step-*</code
+      <h2 id="ds-tokens-type">Tipografía</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        Geist en todo el texto y Geist Mono solo para código y datos. Escala <code>--ds-text-*</code
         >.
       </p>
       <ul class="mt-6 space-y-3">
-        {typeSteps.map((t) => <li class:list={[t.cls, 'font-bold']}>{t.name} — Aa Bb Cc 123</li>)}
+        {typeSteps.map((t) => <li class={t.cls}>{t.name} — Aa Bb Cc 123</li>)}
       </ul>
-      <p class="mt-4 font-display text-step-2 font-bold">Space Grotesk en los títulos</p>
-      <p class="eyebrow mt-4">ceja de sección</p>
+      <p class="eyebrow mt-4">Antetítulo de sección</p>
     </section>
 
     <section class="section-shell" aria-labelledby="ds-tokens-space">
-      <h2 id="ds-tokens-space" class="text-step-2 font-bold">Espacio y shells</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
+      <h2 id="ds-tokens-space">Espacio y shells</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
         Esta página usa <code>.page-shell</code> y secciones <code>.section-shell</code>.
       </p>
-      <div class="mt-6 surface-raised radius-surface p-6">
-        <p class="text-step-0">
-          Bloque <code>.surface-raised</code> + <code>.radius-surface</code>.
-        </p>
-      </div>
     </section>
 
     <section class="section-shell" aria-labelledby="ds-button">
-      <h2 id="ds-button" class="text-step-2 font-bold">Button</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        Componente canónico. Variantes primary / secondary / ghost; tamaños sm / md / lg; disabled y
-        loading.
+      <h2 id="ds-button">Button</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        Componente canónico. Variantes primary / secondary / outline / ghost; tamaños sm / md / lg;
+        disabled y loading.
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
         <Button variant="primary" size="lg">Primary lg</Button>
@@ -123,18 +122,17 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
       </div>
     </section>
 
-    <section class="section-shell" aria-labelledby="ds-boton-migrado">
-      <h2 id="ds-boton-migrado" class="text-step-2 font-bold">Botón migrado (ds-*)</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        <code>Button.astro</code> emite <code>ds-button</code> (secondary como
-        <code>ds-button--outline</code>) y <code>data-size</code>. La paridad de aspecto vive en
-        <code>alexendros.css</code>, sin <code>!important</code>.
+    <section class="section-shell" aria-labelledby="ds-boton-matriz">
+      <h2 id="ds-boton-matriz">Matriz de botones</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        <code>Button.astro</code> emite las clases <code>ds-button--*</code> de la pieza. La única diferencia
+        es la altura mínima de 44 px, por accesibilidad.
       </p>
       <div class="mt-6 space-y-4" data-ds-button-matrix>
         {
           dsVariants.map((variant) => (
             <div class="flex flex-wrap items-center gap-3">
-              <span class="w-24 font-mono text-step--1 text-muted">{variant}</span>
+              <span class="w-24 font-mono text-sm text-muted-foreground">{variant}</span>
               {dsSizes.map((size) => (
                 <Button variant={variant} size={size}>
                   {`${variant} ${size}`}
@@ -146,77 +144,67 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
       </div>
     </section>
 
-    <section class="section-shell" aria-labelledby="ds-campos-migrados">
-      <h2 id="ds-campos-migrados" class="text-step-2 font-bold">Campos migrados (ds-*)</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        <code>ds-input</code> y <code>ds-textarea</code> conservan el borde
-        <code>--border-strong</code>, el radio de control de 10px, el fondo <code>--card</code> y la altura
-        mínima de 44px del input. El foco es un único outline de 2px con
-        <code>--focus-color</code>.
+    <section class="section-shell" aria-labelledby="ds-campos">
+      <h2 id="ds-campos">Campos</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        <code>ds-field</code>, <code>ds-input</code> y <code>ds-textarea</code>, sin ajustes de
+        aspecto.
       </p>
       <div class="mt-6 grid gap-4 md:grid-cols-2" data-ds-field-matrix>
-        <label class="grid gap-1 text-step--1">
-          <span class="font-medium">Nombre</span>
+        <label class="ds-field">
+          <span>Nombre</span>
           <input class="ds-input" type="text" placeholder="Nombre y apellidos" />
         </label>
-        <label class="grid gap-1 text-step--1">
-          <span class="font-medium">Correo electrónico</span>
+        <label class="ds-field">
+          <span>Correo electrónico</span>
           <input class="ds-input" type="email" placeholder="nombre@dominio.test" />
         </label>
-        <label class="grid gap-1 text-step--1 md:col-span-2">
-          <span class="font-medium">Mensaje</span>
+        <label class="ds-field md:col-span-2">
+          <span>Mensaje</span>
           <textarea class="ds-textarea" rows="4" placeholder="Qué se necesita y para cuándo."
           ></textarea>
         </label>
       </div>
     </section>
 
-    <section class="section-shell" aria-labelledby="ds-badges-migrados">
-      <h2 id="ds-badges-migrados" class="text-step-2 font-bold">Insignias migradas (ds-*)</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        <code>ds-badge</code> mantiene los modificadores de siempre (<code>badge-brand</code>,
-        <code>badge-ghost</code>, <code>badge-outline</code> y <code>badge-peach</code>) definidos
-        en la capa de paridad de <code>alexendros.css</code>. <code>badge-sm</code> y
-        <code>badge-xs</code> siguen sin reglas propias: nunca las tuvieron.
+    <section class="section-shell" aria-labelledby="ds-badges">
+      <h2 id="ds-badges">Insignias</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        <code>ds-badge</code> neutra para categorías y atributos; el color queda para estados.
       </p>
       <div class="mt-6 flex flex-wrap items-center gap-3" data-ds-badge-matrix>
-        <span class="ds-badge badge-brand">Categoría</span>
-        <span class="ds-badge badge-ghost badge-sm text-muted">Atributo</span>
-        <span class="ds-badge badge-outline badge-sm font-mono font-normal text-muted">
-          Tipología
-        </span>
-        <span class="ds-badge badge-peach">Melocotón</span>
+        <span class="ds-badge">Neutra</span><span class="ds-badge ds-badge--success">Éxito</span
+        ><span class="ds-badge ds-badge--warning">Aviso</span><span
+          class="ds-badge ds-badge--danger">Peligro</span
+        ><span class="ds-badge ds-badge--info">Información</span>
       </div>
     </section>
 
-    <section class="section-shell" aria-labelledby="ds-ficha-migrada">
-      <h2 id="ds-ficha-migrada" class="text-step-2 font-bold">Ficha migrada (ds-*)</h2>
-      <p class="mt-2 max-w-2xl text-step--1 text-muted">
-        <code>ds-card</code> reproduce <code>.surface-card</code>: borde
-        <code>--border-card</code>, fondo <code>--card</code> y sombra <code>--shadow-1</code>, con
-        <code>--shadow-2</code> al pasar el puntero. Las variantes <code>surface-raised</code>,
-        <code>surface-panel</code> y <code>surface-inset</code> no se migran.
+    <section class="section-shell" aria-labelledby="ds-ficha">
+      <h2 id="ds-ficha">Ficha</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        <code>ds-card ds-card--fluid</code> es la única superficie del portal.
       </p>
       <div class="mt-6 grid gap-4 sm:grid-cols-2" data-ds-card-matrix>
-        <article class="ds-card group relative flex h-full flex-col radius-surface p-6">
-          <h3 class="text-step-1 font-bold leading-tight">Ficha enlazable</h3>
-          <p class="mt-2 text-step--1 text-muted">
+        <article class="ds-card ds-card--fluid group relative flex h-full flex-col">
+          <h3>Ficha enlazable</h3>
+          <p class="mt-2 text-muted-foreground">
             El enlace del título se estira con <code>::after</code>; el CTA visual va oculto a
             lectores de pantalla.
           </p>
         </article>
-        <article class="ds-card group relative flex h-full flex-col radius-surface p-6">
-          <h3 class="text-step-1 font-bold leading-tight">Misma superficie</h3>
-          <p class="mt-2 text-step--1 text-muted">
-            Sin escala de imagen ni cambios de color: solo la sombra responde al puntero.
+        <article class="ds-card ds-card--fluid group relative flex h-full flex-col">
+          <h3>Misma superficie</h3>
+          <p class="mt-2 text-muted-foreground">
+            Al pasar el puntero solo se subraya el título: la sombra y el tamaño no cambian.
           </p>
         </article>
       </div>
     </section>
 
     <section class="section-shell" aria-labelledby="ds-link">
-      <h2 id="ds-link" class="text-step-2 font-bold">Link</h2>
-      <ul class="mt-6 space-y-3 text-step-0">
+      <h2 id="ds-link">Link</h2>
+      <ul class="mt-6 space-y-3 text-base">
         <li>
           <Link href="/servicios/" variant="inline">Inline (prosa)</Link>
         </li>

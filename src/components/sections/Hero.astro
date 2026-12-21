@@ -6,32 +6,29 @@ import FlowDiagram from './FlowDiagram.astro';
 ---
 
 <section id="top" class="relative scroll-mt-nav overflow-hidden">
-  <div class="glow -top-24 left-1/2 h-[28rem] w-[40rem] -translate-x-1/2" aria-hidden="true"></div>
   <div
-    class="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-20 md:grid-cols-[1.1fr_0.9fr] md:py-28"
+    class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-18 md:grid-cols-[1.1fr_0.9fr]"
   >
     <div class="flex min-w-0 flex-col items-start">
-      <p class="ds-badge badge-brand mb-5">Propuesta por escrito</p>
+      <p class="ds-badge mb-4">Propuesta por escrito</p>
       {
         /* Sin animación de entrada: con opacidad 0 inicial el LCP pasa al logo de
           la cabecera (issue #245). El titular debe pintarse en el primer frame. */
       }
-      <h1
-        class="text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
-      >
+      <h1 class="text-balance">
         {homeHero.title}
       </h1>
-      <p class="rise rise-3 mt-6 max-w-xl text-lg text-muted">{homeHero.lead}</p>
-      <div class="rise rise-4 mt-8 flex flex-col gap-4 sm:flex-row">
+      <p class="mt-6 max-w-xl text-md font-regular text-muted-foreground">{homeHero.lead}</p>
+      <div class="mt-8 flex flex-col gap-4 sm:flex-row">
         <Button href={homeHero.primaryCta.href} variant="primary" size="lg">
           {homeHero.primaryCta.label}
         </Button>
-        <Button href={homeHero.secondaryCta.href} variant="secondary" size="lg">
+        <Button href={homeHero.secondaryCta.href} variant="outline" size="lg">
           {homeHero.secondaryCta.label}
         </Button>
       </div>
       <ul
-        class="rise rise-4 mt-8 grid gap-2 text-step--1 text-muted sm:grid-cols-2"
+        class="mt-8 grid gap-2 text-muted-foreground sm:grid-cols-2"
         aria-label={homeTrust.label}
         data-trust-strip
       >

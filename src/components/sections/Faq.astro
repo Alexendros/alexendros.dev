@@ -1,6 +1,5 @@
 ---
 import { homeFaq } from '../../content/home';
-import styles from './Faq.module.css';
 
 interface Props {
   heading?: string;
@@ -12,22 +11,22 @@ const { heading = 'Preguntas frecuentes', id = 'faq' } = Astro.props;
 
 <section
   id={id}
-  class="section-shell scroll-mt-nav border-t border-border"
+  class="section-shell scroll-mt-nav border-t border-separator"
   aria-labelledby="faq-heading"
   data-track-section="faq"
 >
   <div class="mx-auto max-w-3xl text-center">
     <p class="eyebrow mb-3">preguntas</p>
-    <h2 id="faq-heading" class="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+    <h2 id="faq-heading">
       {heading}
     </h2>
   </div>
-  <div class="mx-auto mt-10 grid max-w-3xl gap-3">
+  <div class="mx-auto mt-12 grid max-w-3xl gap-3">
     {
       homeFaq.map((item) => (
-        <details class:list={['ds-details', styles.item]} name="faq">
-          <summary class="min-h-12 py-4 font-display font-bold">{item.q}</summary>
-          <p class="text-muted">{item.a}</p>
+        <details class="ds-details max-w-none" name="faq">
+          <summary>{item.q}</summary>
+          <p class="text-muted-foreground">{item.a}</p>
         </details>
       ))
     }
