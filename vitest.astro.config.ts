@@ -5,6 +5,8 @@ export default getViteConfig({
   test: {
     name: 'astro',
     include: ['src/**/*.astro.test.ts'],
-    environment: 'node'
+    environment: 'node',
+    // Layout.astro lee la paleta con `global.css?raw`: sin esto Vitest la vacía.
+    css: { include: [/global\.css/] }
   }
 });

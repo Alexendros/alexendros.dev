@@ -15,10 +15,7 @@ function setCookie(value: unknown) {
 }
 
 function clearCookies() {
-  for (const entry of document.cookie.split('; ')) {
-    const name = entry.split('=')[0];
-    if (name) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-  }
+  document.cookie = 'consent_v1=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
 }
 
 describe('consentimiento con cookie real (happy-dom)', () => {
