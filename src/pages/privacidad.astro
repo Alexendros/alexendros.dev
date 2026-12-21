@@ -80,7 +80,12 @@ const processors = privacyProcessors();
           ? 'El alojamiento está en una región de la UE de Amazon Web Services; su red de distribución y la medición de Vercel (solo en su despliegue) pueden implicar transferencias internacionales amparadas en el Marco de Privacidad de Datos UE-EE. UU. y, en su defecto, en cláusulas contractuales tipo.'
           : 'Vercel tiene sede en Estados Unidos; el alojamiento y la medición agregada pueden implicar transferencias internacionales amparadas en el Marco de Privacidad de Datos UE-EE. UU. y, en su defecto, en cláusulas contractuales tipo.'
       }{' '}
-      Umami guarda la medición en su región de la UE. Upstash opera el límite de abuso en Frankfurt (UE).
+      Umami guarda la medición en su región de la UE.{' '}
+      {
+        hostingTarget() === 'amplify'
+          ? 'El límite de abuso del formulario se guarda en la misma región de la UE de Amazon Web Services.'
+          : 'Upstash opera el límite de abuso en Frankfurt (UE).'
+      }{' '}
       Proton Mail opera desde Suiza.
     </p>
 
