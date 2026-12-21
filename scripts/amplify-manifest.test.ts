@@ -1,10 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   HTML_CACHE_CONTROL,
   HOST_DESIGNSYSTEM,
   aprendeRoutes,
   completeManifest,
+  copyLateStatics,
   globalHeaders,
   redirectRoutes,
   restoreTrailingSlash,
@@ -176,5 +179,21 @@ describe('aprendeRoutes en Amplify real', () => {
     expect(re.test('/aprende/index.html')).toBe(false);
     expect(re.test('/aprende/3-servicio/index.html')).toBe(false);
     expect(re.test('/contacto/')).toBe(true);
+  });
+});
+
+describe('copyLateStatics', () => {
+  it('copia a la salida de Amplify el sitemap que se escribe tras el adaptador', () => {
+    const base = mkdtempSync(join(tmpdir(), 'amplify-late-'));
+    const client = join(base, 'client');
+    const stat = join(base, 'static');
+    mkdirSync(join(client, 'sub'), { recursive: true });
+    mkdirSync(stat);
+    writeFileSync(join(client, 'sitemap-index.xml'), '<sitemapindex/>');
+    writeFileSync(join(client, 'robots.txt'), 'nuevo');
+    writeFileSync(join(stat, 'robots.txt'), 'original');
+    expect(copyLateStatics(client, stat)).toEqual(['sitemap-index.xml']);
+    expect(readFileSync(join(stat, 'sitemap-index.xml'), 'utf8')).toBe('<sitemapindex/>');
+    expect(readFileSync(join(stat, 'robots.txt'), 'utf8')).toBe('original');
   });
 });

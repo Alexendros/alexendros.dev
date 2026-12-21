@@ -15,7 +15,15 @@
  *
  * Uso (tras `astro build` con DEPLOY_TARGET=amplify): node scripts/amplify-manifest.mjs
  */
-import { existsSync, lstatSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HOST_APEX, HOST_APRENDE, paginasConstruidas } from './aprende-host-routes.mjs';
@@ -266,6 +274,26 @@ function stripSharp(computeRoot) {
   return removed;
 }
 
+/**
+ * @astrojs/sitemap escribe sitemap-index.xml y sitemap-N.xml en dist/client al final del
+ * build, cuando el adaptador de Amplify ya ha copiado los estáticos a .amplify/static.
+ * Sin esto el sitemap da 404 en producción. Copia solo ficheros sueltos de la raíz que
+ * falten; devuelve sus nombres.
+ */
+export function copyLateStatics(clientDir, staticDir) {
+  if (!existsSync(clientDir) || !existsSync(staticDir)) return [];
+  const copied = [];
+  for (const name of readdirSync(clientDir)) {
+    const from = join(clientDir, name);
+    const to = join(staticDir, name);
+    if (lstatSync(from).isFile() && !existsSync(to)) {
+      copyFileSync(from, to);
+      copied.push(name);
+    }
+  }
+  return copied;
+}
+
 async function main() {
   const root = '.amplify';
   const manifestPath = join(root, 'deployment-manifest.json');
@@ -277,7 +305,11 @@ async function main() {
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
-  const aprendeDir = join(root, manifest.staticAssets ?? 'static', 'aprende');
+  const staticRoot = join(root, manifest.staticAssets ?? 'static');
+  const tardios = copyLateStatics(join('dist', 'client'), staticRoot);
+  if (tardios.length)
+    console.log(`[amplify-manifest] estáticos tardíos copiados: ${tardios.join(', ')}`);
+  const aprendeDir = join(staticRoot, 'aprende');
   const { paginas, ficheros } = existsSync(aprendeDir)
     ? paginasConstruidas(aprendeDir)
     : { paginas: [], ficheros: [] };
