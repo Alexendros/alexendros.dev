@@ -1,0 +1,25 @@
+# Mantiene en uso el backend de Amplify (decisión 0052): el plan Basic lo pausa
+# tras 7 días sin peticiones y no se reanuda solo. Una llamada diaria a
+# /api/health basta. Sin la variable de repositorio AMPLIFY_SITE_URL no hace nada.
+name: amplify-keepalive
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: ${{ vars.AMPLIFY_SITE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar a /api/health
+        env:
+          SITE_URL: ${{ vars.AMPLIFY_SITE_URL }}
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 --retry-all-errors "${SITE_URL%/}/api/health/")
+          echo "HTTP $code"
+          test "$code" = "204"
