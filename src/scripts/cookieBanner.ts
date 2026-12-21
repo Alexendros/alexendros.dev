@@ -10,6 +10,13 @@ import {
   writeConsent,
   type ConsentCategory
 } from '../lib/tracking/consent';
+import { cmpAnalyticsLabel, hostingTarget } from '../content/processors';
+
+const analyticsLabel = cmpAnalyticsLabel();
+const analyticsWhere =
+  hostingTarget() === 'amplify'
+    ? ''
+    : ' Las herramientas de Vercel solo funcionan en su despliegue.';
 
 type CookieValue = { categories?: string[] };
 
@@ -88,7 +95,7 @@ export function initCookieBanner(): void {
               title: 'Valoramos tu privacidad',
               description:
                 'Un dato técnico recuerda tu elección.<br>' +
-                'Analítica (Vercel Analytics y Speed Insights): solo si la permites.<br>' +
+                `Analítica (${analyticsLabel}): solo si la permites. También recuerda durante la visita de dónde llegaste.<br>` +
                 '<strong>Aceptar todas</strong> activa la analítica. ' +
                 '<strong>Rechazar opcionales</strong> deja solo lo técnico. ' +
                 '<strong>Configurar</strong> abre el detalle.<br>' +
@@ -117,8 +124,7 @@ export function initCookieBanner(): void {
                 },
                 {
                   title: 'Analítica (opcionales)',
-                  description:
-                    'En claro: cuentan visitas y rendimiento de forma agregada (Vercel Analytics y Speed Insights), solo en el despliegue de Vercel, y recuerdan durante la visita de dónde llegaste. No sirve para mostrarte anuncios. Base: consentimiento.',
+                  description: `En claro: cuentan visitas y, si aplica, rendimiento de forma agregada (${analyticsLabel}), y recuerdan durante la visita de dónde llegaste.${analyticsWhere} No sirve para mostrarte anuncios. Base: consentimiento.`,
                   linkedCategory: 'analytics'
                 }
               ]

@@ -258,6 +258,9 @@ test('ROUTE-07: robots.txt permite indexación y apunta al sitemap apex', async 
   expect(body).toMatch(/Allow:\s*\//i);
   expect(body).toContain('Sitemap: https://alexendros.dev/sitemap-index.xml');
   expect(body, 'no debe bloquear todo el sitio').not.toMatch(/Disallow:\s*\/\s*$/m);
+  expect(body, 'el noindex de /sobre-mi/ y /design-system/ debe poder leerse').not.toMatch(
+    /Disallow:\s*\/(?:sobre-mi|design-system)/
+  );
 });
 
 /** Semilla S1 (#241): el tipo de Open Graph distingue portadas de contenidos. */

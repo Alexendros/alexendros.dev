@@ -59,7 +59,7 @@ const FIELD_ERROR_MESSAGES: Record<string, string> = {
   otraDetalle: 'Falta describir la otra necesidad.',
   phone: 'El teléfono no parece válido. Ejemplo: +34 600 000 000.',
   sitio: 'El sitio no parece válido. Ejemplo: empresa.es.',
-  consent: 'Hace falta aceptar el tratamiento de datos para poder responder.'
+  consent: 'Hace falta confirmar la lectura de la política de privacidad para poder responder.'
 };
 
 function setDescribedBy(field: string, control: HTMLElement, includeError: boolean): void {

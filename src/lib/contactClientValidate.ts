@@ -147,7 +147,7 @@ export function validateContactClient(
     : undefined;
 
   if (record.consent !== true && record.consent !== 'on') {
-    pushError(errors, 'consent', 'falta la aceptación del tratamiento');
+    pushError(errors, 'consent', 'falta confirmar la lectura de la política de privacidad');
   }
 
   if (errors.length > 0) return { success: false, errors };

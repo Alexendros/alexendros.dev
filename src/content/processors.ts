@@ -107,6 +107,27 @@ export function privacyProcessors(): readonly Processor[] {
 }
 
 /**
+ * Medición que este build puede activar tras el consentimiento.
+ * Umami va en todos; Vercel Analytics y Speed Insights solo en el build de Vercel.
+ */
+export function cmpAnalyticsProcessors(): readonly Processor[] {
+  return PROCESSORS.filter((processor) => {
+    if (processor.kind !== 'analytics') return false;
+    if (hostingTarget() === 'amplify') return processor.id === 'umami';
+    return true;
+  });
+}
+
+/** Nombres de esa medición, para el aviso de cookies. */
+export function cmpAnalyticsLabel(): string {
+  const names = cmpAnalyticsProcessors().map((processor) => processor.name);
+  if (names.length === 0) return 'la medición de visitas';
+  if (names.length === 1) return names[0]!;
+  if (names.length === 2) return `${names[0]} y ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+}
+
+/**
  * Orígenes únicos para una directiva CSP. Con `candidate`, sin los de encargados
  * marcados con `cspCandidateRemoval` (la política Report-Only que observa si sobran).
  */

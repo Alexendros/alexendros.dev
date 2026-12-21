@@ -230,7 +230,7 @@ export function formatContactFieldErrors(error: z.ZodError): FieldError[] {
     const label = fieldLabels[field] ?? field;
     let cause: string;
     if (field === 'consent') {
-      cause = 'falta la aceptación del tratamiento';
+      cause = 'falta confirmar la lectura de la política de privacidad';
     } else if (field === 'vias') {
       cause = 'marcar al menos una opción';
     } else if (field === 'otraDetalle') {

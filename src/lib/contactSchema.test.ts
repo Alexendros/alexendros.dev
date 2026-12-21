@@ -245,13 +245,17 @@ describe('formatContactFieldErrors', () => {
     expect(errors.some((e) => e.label === 'Mensaje' && e.cause === 'falta contenido')).toBe(true);
   });
 
-  it('relaciona el error de consent con la aceptación del tratamiento', () => {
+  it('relaciona el error de consent con la lectura de la política de privacidad', () => {
     const parsed = parseContactBody({ ...validCorreo, consent: false });
     expect(parsed.success).toBe(false);
     if (parsed.success) return;
     const errors = formatContactFieldErrors(parsed.error);
     expect(
-      errors.some((e) => e.field === 'consent' && e.cause === 'falta la aceptación del tratamiento')
+      errors.some(
+        (e) =>
+          e.field === 'consent' &&
+          e.cause === 'falta confirmar la lectura de la política de privacidad'
+      )
     ).toBe(true);
     expect(errors.some((e) => e.field === 'consent' && e.cause === 'falta contenido')).toBe(false);
   });
