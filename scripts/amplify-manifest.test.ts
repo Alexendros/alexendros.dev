@@ -166,3 +166,15 @@ describe('restoreTrailingSlash', () => {
     expect(restoreTrailingSlash('/robots.txt?x=1')).toBe('/robots.txt?x=1');
   });
 });
+
+describe('aprendeRoutes en Amplify real', () => {
+  it('la reescritura a /aprende/… no vuelve a caer en la redirección al apex (bucle)', () => {
+    const routes = aprendeRoutes(['', '3-servicio/'], ['robots.txt']);
+    const catchAll = routes.at(-1);
+    expect(catchAll?.target.kind).toBe('redirect');
+    const re = new RegExp(String(catchAll?.source));
+    expect(re.test('/aprende/index.html')).toBe(false);
+    expect(re.test('/aprende/3-servicio/index.html')).toBe(false);
+    expect(re.test('/contacto/')).toBe(true);
+  });
+});

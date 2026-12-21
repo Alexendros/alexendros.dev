@@ -153,8 +153,11 @@ export function aprendeRoutes(paginas, ficheros, { redirigirApex = false } = {})
       target: { kind: 'rewrite', targetUri: `/aprende/${f}` }
     });
   }
+  // En Amplify real una reescritura vuelve a pasar por las rutas con el mismo Host:
+  // sin excluir `aprende/`, `/` → `/aprende/index.html` caía en esta redirección al
+  // apex y de ahí volvía al subdominio (bucle). El emulador no lo reproduce.
   routes.push({
-    source: `^/(?!${COMPARTIDOS.map(esc).join('|')})(.*)$`,
+    source: `^/(?!${[...COMPARTIDOS, 'aprende/'].map(esc).join('|')})(.*)$`,
     condition,
     target: { kind: 'redirect', statusCode: 308, targetUri: `https://${HOST_APEX}/$1` }
   });
