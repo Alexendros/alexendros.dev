@@ -115,9 +115,9 @@ async function run() {
   }
 
   const redirects = [
-    ['/aviso-legal', 301, '/identidad'],
-    ['/aviso-legal/', 301, '/identidad'],
-    ['/metodo/', 308, '/metodologia'],
+    ['/aviso-legal', 301, '/identidad/'],
+    ['/aviso-legal/', 301, '/identidad/'],
+    ['/metodo/', 308, '/metodologia/'],
     ['/proyectos/zedazo/', 308, '/referencias/zedazo/'],
     ['/servicios/ciberseguridad', 301, '/servicios/'],
     ['/contacto', 308, '/contacto/']
