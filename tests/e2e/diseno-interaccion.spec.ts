@@ -295,7 +295,7 @@ test('C-6: confirmación de contacto como toast accesible', async ({ page }) => 
   await page.getByLabel(/Nombre completo/).fill('Test Cliente');
   await page.getByLabel(/^Correo electrónico/).fill('test@example.invalid');
   await page.getByLabel(/^Mensaje/).fill('Necesito información sobre el informe comercial.');
-  await page.getByLabel(/Acepto/).check();
+  await page.getByLabel(/He leído/).check();
   await page.getByRole('button', { name: 'Solicitar propuesta', exact: true }).click();
   const toast = page.locator('[data-contact-success]');
   await expect(toast).toBeVisible();

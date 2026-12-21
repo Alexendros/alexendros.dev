@@ -11,7 +11,7 @@ async function fillContactForm(
   await page.getByLabel(/^Mensaje/).fill(message);
   await page.getByLabel(/Nombre completo/).fill(name);
   await page.getByLabel(/^Correo electrónico/).fill(email);
-  await page.getByLabel(/Acepto/).check();
+  await page.getByLabel(/He leído/).check();
 }
 
 async function mockContact(
@@ -50,7 +50,7 @@ test('F04: contacto valida y envía', async ({ page }) => {
   await page.getByLabel(/^Mensaje/).fill('Necesito información sobre el informe comercial.');
   await page.getByLabel(/Nombre completo/).fill('A');
   await page.getByLabel(/^Correo electrónico/).fill('test@example.com');
-  await page.getByLabel(/Acepto/).check();
+  await page.getByLabel(/He leído/).check();
   await page.getByRole('button', { name: /Solicitar propuesta/ }).click();
   await expect(page.getByRole('alert')).toBeVisible();
 
@@ -74,7 +74,7 @@ test('F04: sin correo no se envía', async ({ page }) => {
   await page.locator('input[name="via"][value="revisar"]').check({ force: true });
   await page.getByLabel(/^Mensaje/).fill('Necesito información sobre el informe comercial.');
   await page.getByLabel(/Nombre completo/).fill('Test Cliente');
-  await page.getByLabel(/Acepto/).check();
+  await page.getByLabel(/He leído/).check();
   await page.getByRole('button', { name: /Solicitar propuesta/ }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   expect(posted).toBe(false);
