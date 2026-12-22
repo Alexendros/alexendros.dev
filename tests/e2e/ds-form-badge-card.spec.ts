@@ -17,18 +17,6 @@ async function tokenColor(page: Page, token: string): Promise<string> {
   }, token);
 }
 
-/** Sombra computada de un token. */
-async function tokenShadow(page: Page, token: string): Promise<string> {
-  return page.evaluate((name) => {
-    const probe = document.createElement('span');
-    probe.style.boxShadow = `var(${name})`;
-    document.body.append(probe);
-    const shadow = getComputedStyle(probe).boxShadow;
-    probe.remove();
-    return shadow;
-  }, token);
-}
-
 test('formulario: input y textarea usan borde, radio, fondo y altura del sistema', async ({
   page
 }) => {
@@ -52,7 +40,7 @@ test('formulario: input y textarea usan borde, radio, fondo y altura del sistema
     };
   });
   expect(estilosInput.border).toBe(borde);
-  expect(estilosInput.borderRadius).toBe('8px');
+  expect(estilosInput.borderRadius).toBe('0px');
   expect(estilosInput.background).toBe(fondo);
 
   const textarea = page.locator('#contact-message');
@@ -70,7 +58,7 @@ test('formulario: input y textarea usan borde, radio, fondo y altura del sistema
     };
   });
   expect(estilosTextarea.border).toBe(borde);
-  expect(estilosTextarea.borderRadius).toBe('8px');
+  expect(estilosTextarea.borderRadius).toBe('0px');
   expect(estilosTextarea.background).toBe(fondo);
 });
 
@@ -96,10 +84,10 @@ test('formulario: el foco dibuja un outline sólido de 2px', async ({ page }) =>
   expect(estilos.offset).toBe('2px');
 });
 
-test('portada: la insignia es neutra', async ({ page }) => {
-  await page.goto('/');
+test('vitrina: la insignia por defecto es neutra', async ({ page }) => {
+  await page.goto('/design-system/');
 
-  const badge = page.locator('#servicios article .ds-badge').first();
+  const badge = page.locator('[data-ds-badge-matrix] .ds-badge').first();
 
   const estilos = await badge.evaluate((element) => {
     const computed = getComputedStyle(element);
@@ -109,7 +97,7 @@ test('portada: la insignia es neutra', async ({ page }) => {
   expect(estilos.color).toBe(await tokenColor(page, '--ds-secondary-foreground'));
 });
 
-test('referencias: la ficha usa borde y sombra del sistema, sin elevarse al pasar el puntero', async ({
+test('referencias: la ficha es plana, con borde del sistema, sin elevarse al pasar el puntero', async ({
   page
 }) => {
   await page.goto('/referencias/');
@@ -122,7 +110,7 @@ test('referencias: la ficha usa borde y sombra del sistema, sin elevarse al pasa
     return { border: computed.borderTopColor, shadow: computed.boxShadow };
   });
   expect(estilos.border).toBe(await tokenColor(page, '--ds-border'));
-  expect(estilos.shadow).toBe(await tokenShadow(page, '--ds-shadow'));
+  expect(estilos.shadow).toBe('none');
 
   await card.hover();
   await page.waitForTimeout(250);

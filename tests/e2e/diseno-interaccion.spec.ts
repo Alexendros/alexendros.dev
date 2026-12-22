@@ -86,8 +86,10 @@ async function expectVisibleFocus(page: Page) {
   const state = await page.evaluate(() => {
     const element = document.activeElement;
     if (!(element instanceof HTMLElement)) return { visible: false, obscured: true };
-    const style = getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
+    // En las opciones y tarjetas enlazadas el anillo rodea la pieza entera.
+    const target = element.closest('.ds-option, .ds-card--link') ?? element;
+    const style = getComputedStyle(target);
+    const rect = target.getBoundingClientRect();
     return {
       visible:
         (style.outlineStyle !== 'none' && style.outlineWidth !== '0px') ||
@@ -230,9 +232,9 @@ test('pie: foco visible alcanzable con teclado', async ({ page }) => {
   throw new Error('El foco no alcanzó el pie después de 100 tabulaciones');
 });
 
-test('C-1: botón principal con el radio de control', async ({ page }) => {
+test('C-1: botón principal de canto recto', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main .ds-button').first()).toHaveCSS('border-radius', '8px');
+  await expect(page.locator('main .ds-button').first()).toHaveCSS('border-radius', '0px');
 });
 
 test('C-2: campo con trazo de foco visible', async ({ page }) => {
@@ -258,13 +260,15 @@ test('C-3: plazo, entrega y garantía presentados como lista de datos', async ({
   ]);
 });
 
-test('C-4: sombra de tarjeta sin desenfoque', async ({ page }) => {
+test('C-4: tarjeta plana, separada por el borde', async ({ page }) => {
   await page.goto('/');
   const card = page.locator('.ds-card').first();
-  const shadow = await card.evaluate((element) => getComputedStyle(element).boxShadow);
-  expect(shadow).not.toBe('none');
-  expect(shadow).not.toContain('24px');
-  expect(shadow).not.toContain('40px');
+  const styles = await card.evaluate((element) => {
+    const { boxShadow, borderTopWidth } = getComputedStyle(element);
+    return { boxShadow, borderTopWidth };
+  });
+  expect(styles.boxShadow).toBe('none');
+  expect(Number.parseFloat(styles.borderTopWidth)).toBeGreaterThan(0);
 });
 
 test('C-5: foco único en cabecera y formulario', async ({ page }) => {

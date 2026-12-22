@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ClosingBand from '../../components/ClosingBand.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import PageHead from '../../components/PageHead.astro';
 import { projectFilters, projects } from '../../content/projects';
@@ -16,14 +17,13 @@ const seo = seoForPath('/referencias/');
   ogImageAlt="Trabajo publicado, para quien quiera comprobarlo"
   jsonLd={breadcrumbFromHome({ name: 'Referencias', path: '/referencias/' })}
 >
+  <PageHead>
+    Trabajo publicado,{' '}
+    para quien quiera comprobarlo.
+  </PageHead>
   <div class="page-shell">
-    <PageHead wide>
-      Trabajo publicado,{' '}
-      para quien quiera comprobarlo.
-    </PageHead>
-
     <div
-      class="mt-8 flex flex-wrap gap-2"
+      class="flex flex-wrap gap-2"
       role="group"
       aria-label="Filtrar referencias por tipo"
       data-ref-filters
@@ -44,7 +44,7 @@ const seo = seoForPath('/referencias/');
     <p class="sr-only" aria-live="polite" data-ref-live></p>
     <p class="mt-8 text-muted-foreground" hidden data-ref-empty>No hay referencias de este tipo.</p>
 
-    <div class="mt-8 grid gap-6 md:grid-cols-2" data-ref-grid>
+    <div class="open-grid open-grid-2 mt-8" data-ref-grid>
       {
         projects.map((project, index) => (
           <div class="h-full" data-kind={project.workKind === 'encargo' ? 'encargo' : 'propio'}>
@@ -54,6 +54,12 @@ const seo = seoForPath('/referencias/');
       }
     </div>
   </div>
+  <ClosingBand
+    id="referencias-cierre"
+    title="Un encargo parecido"
+    lead="Se cuenta qué hace falta y la propuesta llega por escrito en un día laborable."
+    href="/contacto/?origen=referencias&motivo=propuestaComercial"
+  />
 </Layout>
 
 <script>

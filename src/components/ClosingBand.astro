@@ -1,0 +1,28 @@
+---
+// Cierre comercial de una página: banda ámbar con titular, una línea y una acción.
+// Una por página, siempre al final.
+import Button from './Button.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  lead?: string;
+  href: string;
+  cta?: string;
+}
+
+const { id, title, lead, href, cta = 'Solicitar propuesta' } = Astro.props;
+---
+
+<section class="ds-band ds-band--brand" aria-labelledby={id} data-closing>
+  <div class="shell closing">
+    <div class="min-w-0">
+      <h2 id={id}>{title}</h2>
+      {lead ? <p class="page-head-text">{lead}</p> : null}
+      <slot />
+    </div>
+    <div>
+      <Button href={href} variant="primary" size="lg">{cta}</Button>
+    </div>
+  </div>
+</section>

@@ -1,28 +1,28 @@
 ---
 import { projects } from '../../content/projects';
 import { homeReferenciasIntro } from '../../content/home';
+import ArrowLink from '../ArrowLink.astro';
 import ProjectCard from '../ProjectCard.astro';
-import Icon from '../ui/Icon.astro';
 import SectionHeader from '../SectionHeader.astro';
 
 const featured = projects.filter((project) => project.featured).slice(0, 2);
 ---
 
-<section id="referencias" class="section-shell scroll-mt-nav" aria-labelledby="referencias-heading">
-  <SectionHeader
-    id="referencias-heading"
-    eyebrow={homeReferenciasIntro.eyebrow}
-    title={homeReferenciasIntro.title}
-  />
+<section
+  id="referencias"
+  class="ds-band ds-band--muted scroll-mt-nav"
+  aria-labelledby="referencias-heading"
+>
+  <div class="shell">
+    <SectionHeader id="referencias-heading" title={homeReferenciasIntro.title} />
 
-  <div class="cards mt-8 grid gap-6 sm:grid-cols-2">
-    {featured.map((project) => <ProjectCard project={project} headingLevel="h3" />)}
+    <div class="cards open-grid open-grid-2">
+      {featured.map((project) => <ProjectCard project={project} headingLevel="h3" />)}
+    </div>
+
+    <p class="mt-8">
+      <ArrowLink href="/referencias/" class="section-more-link">Ver todas las referencias</ArrowLink
+      >
+    </p>
   </div>
-
-  <p class="mt-8">
-    <a class="ds-button ds-button--outline section-more-link" href="/referencias/">
-      Ver todas las referencias
-      <Icon name="arrow-right" size={16} />
-    </a>
-  </p>
 </section>

@@ -31,7 +31,6 @@ export const homeTrust = {
 
 /** Problema y resultado: lo que suele frenar a un negocio y cómo se resuelve. */
 export const homeProblema = {
-  eyebrow: 'punto de partida',
   title: 'Lo que suele frenar a un negocio en internet',
   items: [
     {
@@ -92,13 +91,11 @@ export const homeVias = [
 ] as const;
 
 export const homeServiciosIntro = {
-  eyebrow: '// 01',
   title: 'Tres maneras de empezar un encargo',
   lead: 'La situación actual decide por dónde empezar. El detalle de cada vía está en el catálogo de servicios.'
 } as const;
 
 export const homeReferenciasIntro = {
-  eyebrow: '// 02',
   title: 'Proyectos realizados'
 } as const;
 
@@ -134,8 +131,6 @@ export const homeFaq = [
 ] as const;
 
 export const homeContactoIntro = {
-  eyebrow: '// 04',
-  title: 'Contacto',
-  lead: 'Se indica por dónde empezar y qué necesita el proyecto. La propuesta, con precio, plazo y alcance, llega por escrito en un día laborable.',
-  badges: ['Valencia', 'Remoto', 'Propuesta por escrito']
+  title: `Propuesta por escrito en ${commitments.responseTime}`,
+  lead: 'Se indica por dónde empezar y qué necesita el proyecto. La respuesta llega con precio, plazo y alcance.'
 } as const;

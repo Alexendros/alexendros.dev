@@ -15,7 +15,8 @@ for (const width of [390, 1280]) {
     const fontSize = await page
       .locator('main h1')
       .evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-    const expected = width >= 1024 ? 48.8 : width >= 640 ? 39.1 : 31.25;
+    // Titular fluido: entre los peldaños xl y 4xl de la escala.
+    const expected = Math.min(61.04, Math.max(31.25, 19.2 + width * 0.034));
     expect(fontSize).toBeCloseTo(expected, 0);
   });
 }

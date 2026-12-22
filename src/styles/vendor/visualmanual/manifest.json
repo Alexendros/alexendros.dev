@@ -1,22 +1,22 @@
 {
   "name": "VisualManual",
-  "version": "2.3.0",
-  "source": "https://visualmanual.alexendros.dev/v2.3.0/",
+  "version": "3.0.0",
+  "source": "https://visualmanual.alexendros.dev/v3.0.0/",
   "license": "MIT",
   "files": [
     {
       "path": "tokens.css",
-      "sha256": "527745891b1499cfa9ae8ae66202f01d87e091b55faf4adac4cac923fc43c12e",
-      "sri": "sha384-P4uaoPCVPHBtGKP0wQK0rHv+sDvJHI+FOaebc+y4fL/mPalks2jeO4W2HABZfpMQ"
+      "sha256": "4b42994f905bbf42a2c5235293f39f8f35b077ac7098ba0156f67aedd9dd611a",
+      "sri": "sha384-ylJkoin2OpDulawoeMT3geti9JumKyrzZywWGs3YVdv4oIh44vsoBiga4st3xl1U"
     },
     {
       "path": "components.css",
-      "sha256": "2512813e8d24bbb60271c5b4e326c292654b5098e331ef9aecf6e7fec24a6b48",
-      "sri": "sha384-OiwluNOL76v9Hd1TDfkzlUnzigCqvK3v8du1YPUm3sCOGCmQtx70W6xFlbZUJQcm"
+      "sha256": "b97febb3d5e885f703909f9d636bf8298ce950e80ae370263a3261da6b168d08",
+      "sri": "sha384-DxRgkCRCKfs56LHIEsF1MsrMeqtUVEghJ83g9WxccMXhZuqbX63EOK5KxARwPPMs"
     },
     {
-      "path": "fonts/Geist-Variable.woff2",
-      "sha256": "28258d0621216948416a859d32487ab6ad1c9effa0d08795698e70be3c917630"
+      "path": "fonts/Archivo-Variable.woff2",
+      "sha256": "6e450751119ffc264468199cc07eb2d74b5f9baf11d3600b11f9708e8aa7f448"
     },
     {
       "path": "fonts/GeistMono-Variable.woff2",

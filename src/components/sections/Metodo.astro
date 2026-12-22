@@ -1,27 +1,24 @@
 ---
 import { processPage } from '../../content/process';
-import Icon from '../ui/Icon.astro';
+import ArrowLink from '../ArrowLink.astro';
 import SectionHeader from '../SectionHeader.astro';
 ---
 
 <section id="metodo" class="section-shell scroll-mt-nav" aria-labelledby="metodo-heading">
-  <SectionHeader id="metodo-heading" eyebrow={processPage.eyebrow} title={processPage.title} />
-  <ul class="steps ds-card ds-card--fluid mt-12" id="steps">
+  <SectionHeader id="metodo-heading" title={processPage.title} />
+  <ol class="ds-steps ds-steps--row" id="steps">
     {
-      processPage.steps.map((step, i) => (
-        <li class="step" data-content={String(i + 1)}>
-          <div class="py-2 text-left lg:px-2">
+      processPage.steps.map((step) => (
+        <li class="step">
+          <div>
             <h3>{step.title}</h3>
             <p class="text-muted-foreground">{step.description}</p>
           </div>
         </li>
       ))
     }
-  </ul>
+  </ol>
   <p class="mt-8">
-    <a class="ds-button ds-button--outline section-more-link" href="/metodologia/">
-      Ver el método completo
-      <Icon name="arrow-right" size={16} />
-    </a>
+    <ArrowLink href="/metodologia/" class="section-more-link">Ver el método completo</ArrowLink>
   </p>
 </section>

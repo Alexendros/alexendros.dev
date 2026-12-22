@@ -35,13 +35,13 @@ const jsonLd = [
 ---
 
 <AprendeLayout pagina="glosario/" migas={[['Glosario', 'glosario/']]} jsonLd={jsonLd}>
+  <PageHead
+    kicker="Referencia · todos los temas"
+    title="Glosario"
+    tone="plain"
+    description="Los términos explicados en la ruta, en orden alfabético, con un ejemplo cuando ayuda y la fuente donde ampliar cada uno."
+  />
   <div class="page-shell glosario" data-glosario>
-    <PageHead
-      kicker="Referencia · todos los temas"
-      title="Glosario"
-      centered={false}
-      description="Los términos explicados en la ruta, en orden alfabético, con un ejemplo cuando ayuda y la fuente donde ampliar cada uno."
-    />
     <div class="glosario-herramientas">
       <label class="ds-field glosario-buscar js-only">
         <span>Buscar un término</span>
@@ -95,7 +95,7 @@ const jsonLd = [
                     </p>
                   )}
                   <p class="glosario-fuente">
-                    <a class="link" href={e.fuente} target="_blank" rel="noopener noreferrer">
+                    <a class="ds-link" href={e.fuente} target="_blank" rel="noopener noreferrer">
                       {nombreFuente(e.fuente)}
                       <span class="sr-only">
                         {' '}

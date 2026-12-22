@@ -40,6 +40,11 @@
   --color-danger-soft: var(--ds-danger-soft);
   --color-info: var(--ds-info);
   --color-info-soft: var(--ds-info-soft);
+  --color-brand: var(--ds-brand);
+  --color-brand-raised: var(--ds-brand-raised);
+  --color-brand-foreground: var(--ds-brand-foreground);
+  --color-brand-muted: var(--ds-brand-muted);
+  --color-brand-line: var(--ds-brand-line);
   --font-*: initial;
   --font-sans: var(--ds-font-sans);
   --font-mono: var(--ds-font-mono);
@@ -50,23 +55,25 @@
   --text-base--line-height: var(--ds-leading-body);
   --text-md: var(--ds-text-md);
   --text-md--line-height: var(--ds-leading-heading);
-  --text-md--font-weight: var(--ds-weight-semibold);
+  --text-md--font-weight: var(--ds-weight-bold);
   --text-lg: var(--ds-text-lg);
   --text-lg--line-height: var(--ds-leading-heading);
-  --text-lg--font-weight: var(--ds-weight-semibold);
+  --text-lg--font-weight: var(--ds-weight-bold);
   --text-xl: var(--ds-text-xl);
   --text-xl--line-height: var(--ds-leading-heading);
-  --text-xl--font-weight: var(--ds-weight-semibold);
+  --text-xl--font-weight: var(--ds-weight-bold);
   --text-2xl: var(--ds-text-2xl);
   --text-2xl--line-height: var(--ds-leading-heading);
-  --text-2xl--font-weight: var(--ds-weight-semibold);
+  --text-2xl--font-weight: var(--ds-weight-bold);
   --text-3xl: var(--ds-text-3xl);
   --text-3xl--line-height: var(--ds-leading-heading);
-  --text-3xl--font-weight: var(--ds-weight-semibold);
+  --text-3xl--font-weight: var(--ds-weight-bold);
   --font-weight-*: initial;
   --font-weight-regular: var(--ds-weight-regular);
   --font-weight-medium: var(--ds-weight-medium);
   --font-weight-semibold: var(--ds-weight-semibold);
+  --font-weight-bold: var(--ds-weight-bold);
+  --font-weight-heavy: var(--ds-weight-heavy);
   --radius-*: initial;
   --radius-ds: var(--ds-radius);
   --radius-sm: var(--ds-radius-sm);
@@ -99,40 +106,27 @@
   h1,
   h2,
   h3 {
-    font-weight: var(--ds-weight-semibold);
+    font-weight: var(--ds-weight-bold);
     line-height: var(--ds-leading-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ds-tracking-heading);
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
 
+  /* Titulares fluidos: los topes son peldaños de la escala. */
   h1 {
-    font-size: var(--ds-text-xl);
+    font-size: clamp(var(--ds-text-xl), 1.2rem + 3.4vw, var(--ds-text-4xl));
+    font-stretch: var(--ds-stretch-narrow);
+    line-height: 1.04;
   }
 
   h2 {
-    font-size: var(--ds-text-lg);
+    font-size: clamp(var(--ds-text-lg), 1.25rem + 1.6vw, var(--ds-text-2xl));
+    font-stretch: var(--ds-stretch-narrow);
   }
 
   h3 {
     font-size: var(--ds-text-md);
-  }
-
-  /* La escala es fija; en pantallas estrechas el titular baja de peldaño. */
-  @media (width >= 40rem) {
-    h1 {
-      font-size: var(--ds-text-2xl);
-    }
-
-    h2 {
-      font-size: var(--ds-text-xl);
-    }
-  }
-
-  @media (width >= 64rem) {
-    h1 {
-      font-size: var(--ds-text-3xl);
-    }
   }
 
   strong,
@@ -150,6 +144,11 @@
   main li,
   main dd {
     max-inline-size: var(--ds-measure);
+  }
+
+  ::selection {
+    background: var(--ds-brand);
+    color: var(--ds-brand-foreground);
   }
 
   :focus-visible {

@@ -1,6 +1,6 @@
 ---
-import geistFontUrl from '../styles/vendor/visualmanual/fonts/Geist-Variable.woff2?url';
-// VisualManual 2.3.0 (copia vendida, MIT) es el sistema canónico: tokens --ds-* y
+import textFontUrl from '../styles/vendor/visualmanual/fonts/Archivo-Variable.woff2?url';
+// VisualManual 3.0.0 (copia vendida, MIT) es el sistema canónico: tokens --ds-* y
 // piezas ds-* en la capa vendor. global.css los expone como utilidades y
 // extension.css añade lo que el sistema no tiene; va la última.
 import '../styles/vendor/visualmanual/tokens.css';
@@ -101,7 +101,7 @@ const graph = {
       utilidades dejan de ganar a las piezas.
     -->
     <Fragment set:html={`<style>${LAYER_ORDER_STYLE}</style>`} />
-    <link rel="preload" href={geistFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFontUrl} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}

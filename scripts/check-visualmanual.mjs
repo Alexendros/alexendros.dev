@@ -4,7 +4,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const VENDOR_DIR = 'src/styles/vendor/visualmanual';
-const EXPECTED_VERSION = '2.3.0';
+const EXPECTED_VERSION = '3.0.0';
 const EXPECTED_LICENSE = 'MIT';
 const SRI_FILES = ['tokens.css', 'components.css'];
 

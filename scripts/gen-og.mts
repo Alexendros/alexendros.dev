@@ -1,5 +1,5 @@
 // Genera las imágenes sociales y el icono táctil con los tokens y la fuente
-// Geist de la copia vendida de VisualManual. Uso: pnpm gen:og.
+// Archivo de la copia vendida de VisualManual. Uso: pnpm gen:og.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'og');
 const vendor = join(root, 'src/styles/vendor/visualmanual');
 const tokens = readFileSync(join(vendor, 'tokens.css'), 'utf8');
-const geist = readFileSync(join(vendor, 'fonts/Geist-Variable.woff2')).toString('base64');
+const archivo = readFileSync(join(vendor, 'fonts/Archivo-Variable.woff2')).toString('base64');
 
 function escapeHtml(s: string): string {
   return s
@@ -23,17 +23,17 @@ function escapeHtml(s: string): string {
 }
 
 function ogHtml(kicker: string, title: string, subtitle: string): string {
-  return `<!doctype html><html lang="es" data-theme="dark"><meta charset="utf-8"><style>
+  return `<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><style>
 ${tokens}
-@font-face { font-family: 'OG'; src: url(data:font/woff2;base64,${geist}) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'OG'; src: url(data:font/woff2;base64,${archivo}) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
 * { box-sizing: border-box; margin: 0; }
 body { display: flex; flex-direction: column; width: 1200px; height: 630px; padding: 80px;
-  background: var(--ds-background); color: var(--ds-foreground); font-family: 'OG'; }
-.k { font-size: 28px; font-weight: 500; color: var(--ds-muted-foreground); }
-h1 { margin-top: 32px; font-size: 76px; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  background: var(--ds-brand); color: var(--ds-brand-foreground); font-family: 'OG'; }
+.k { font-size: 28px; font-weight: 600; }
+h1 { margin-top: 32px; font-size: 96px; font-weight: 700; font-stretch: var(--ds-stretch-narrow); line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .s { display: -webkit-box; overflow: hidden; max-width: 960px; margin-top: 28px; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  font-size: 32px; line-height: 1.4; color: var(--ds-muted-foreground); }
-.d { margin-top: auto; padding-top: 28px; border-top: 2px solid var(--ds-separator); font-size: 28px; font-weight: 500; }
+  font-size: 32px; line-height: 1.4; }
+.d { margin-top: auto; padding-top: 28px; border-top: 3px solid var(--ds-brand-foreground); font-size: 32px; font-weight: 800; font-stretch: var(--ds-stretch-narrow); }
 </style><p class="k">${escapeHtml(kicker)}</p><h1>${escapeHtml(title)}</h1><p class="s">${escapeHtml(subtitle)}</p><p class="d">alexendros.dev</p></html>`;
 }
 
@@ -95,8 +95,8 @@ for (const p of projects) {
   await writeOg(`proyectos/${p.slug}.png`, 'Referencia', p.title, p.short);
 }
 
-// Icono táctil: iOS recorta las esquinas, así que el fondo va a sangre.
-const favicon = readFileSync(join(root, 'public/favicon.svg'), 'utf8').replace(' rx="8"', '');
+// Icono táctil: el mismo dibujo; iOS recorta las esquinas.
+const favicon = readFileSync(join(root, 'public/favicon.svg'), 'utf8');
 await sharp(Buffer.from(favicon), { density: 72 * (180 / 32) })
   .resize(180, 180)
   .png()

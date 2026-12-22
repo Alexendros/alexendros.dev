@@ -1,5 +1,5 @@
 /**
- * Integración con VisualManual 2.3.0: la copia vendida es la fijada, cada clase
+ * Integración con VisualManual 3.0.0: la copia vendida es la fijada, cada clase
  * `ds-*` que usa el portal existe en ella y /aprende emplea las piezas que nacieron
  * de su ruta formativa. La taxonomía de contenido (términos, glosario, orden de
  * páginas) se comprueba aquí con los datos reales.
@@ -49,11 +49,11 @@ function clasesUsadas(): Map<string, string[]> {
   return usos;
 }
 
-describe('VisualManual 2.3.0 · copia vendida', () => {
-  it('coincide byte a byte con el manifiesto (SHA-256 y SRI) y fija 2.3.0', () => {
+describe('VisualManual 3.0.0 · copia vendida', () => {
+  it('coincide byte a byte con el manifiesto (SHA-256 y SRI) y fija 3.0.0', () => {
     const resultado = verifyVisualManual(RAIZ);
     expect(resultado.failures).toEqual([]);
-    expect(resultado.version).toBe('2.3.0');
+    expect(resultado.version).toBe('3.0.0');
   });
 
   it('incluye las piezas formativas que /aprende consume', () => {
@@ -75,7 +75,7 @@ describe('VisualManual 2.3.0 · copia vendida', () => {
   });
 });
 
-describe('VisualManual 2.3.0 · clases usadas por el portal', () => {
+describe('VisualManual 3.0.0 · clases usadas por el portal', () => {
   const usos = clasesUsadas();
 
   it('toda clase ds-* del marcado existe en la hoja vendida', () => {

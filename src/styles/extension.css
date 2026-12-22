@@ -26,25 +26,44 @@ html {
 
 @layer components {
   /* ---------- Carcasa ---------- */
+
+  /* Un solo ancho y un solo margen para cabecera, bandas, páginas y pie. */
+  .shell,
   .page-shell,
   .section-shell {
     width: 100%;
     max-width: var(--shell-max);
     margin-inline: auto;
-    padding: var(--ds-space-10) var(--ds-space-4);
+    padding-inline: var(--ds-space-4);
   }
 
-  .page-shell-narrow {
+  @media (width >= 48rem) {
+    .shell,
+    .page-shell,
+    .section-shell {
+      padding-inline: var(--ds-space-6);
+    }
+  }
+
+  .page-shell,
+  .section-shell {
+    padding-block: var(--ds-space-8);
+  }
+
+  @media (width >= 48rem) {
+    .page-shell,
+    .section-shell {
+      padding-block: var(--ds-space-10);
+    }
+  }
+
+  /* Columna de lectura: estrecha, pero alineada con el margen de la carcasa. */
+  .page-shell-narrow > * {
     max-width: 48rem;
   }
 
   .scroll-mt-nav {
     scroll-margin-top: calc(var(--header-h) + env(safe-area-inset-top, 0));
-  }
-
-  #site-header {
-    width: 100%;
-    background: var(--ds-background);
   }
 
   #site-header .header-bar {
@@ -53,54 +72,64 @@ html {
     align-items: center;
     justify-content: space-between;
     gap: var(--ds-space-2);
-    width: 100%;
-    max-width: var(--shell-max);
-    min-width: 0;
     min-height: var(--header-h);
-    margin-inline: auto;
-    padding-inline: var(--ds-space-4);
   }
 
+  .hero-grid > *,
+  .split > *,
   #site-header .header-bar > * {
     min-width: 0;
   }
 
-  footer > .footer-inner {
-    width: 100%;
-    max-width: var(--shell-max);
-    margin-inline: auto;
-    padding-inline: var(--ds-space-4);
-  }
-
-  footer nav a.link {
-    display: flex;
+  .wordmark {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-content: center;
     align-items: center;
     min-width: 0;
-    min-block-size: 1.5rem;
+    min-height: var(--ds-target-min);
+    font-size: var(--ds-text-md);
+    font-stretch: var(--ds-stretch-narrow);
+    font-weight: var(--ds-weight-heavy);
+    letter-spacing: var(--ds-tracking-heading);
     overflow-wrap: anywhere;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--ds-space-6) var(--ds-space-5);
+  }
+
+  .footer-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 48rem) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, auto);
+      column-gap: var(--ds-space-8);
+    }
+
+    .footer-grid > :first-child {
+      grid-column: auto;
+    }
+  }
+
+  .footer-title {
+    margin-bottom: var(--ds-space-2);
     font-size: var(--ds-text-sm);
+    font-weight: var(--ds-weight-semibold);
     color: var(--ds-muted-foreground);
-    text-decoration-line: none;
   }
 
-  footer nav a.link:hover {
-    color: var(--ds-foreground);
-    text-decoration-line: underline;
-  }
-
-  /* A11Y-04: área de 44×44 sin inflar el ritmo denso del pie. */
-  footer nav a.link.footer-social {
-    position: relative;
-  }
-
-  footer nav a.link.footer-social::before {
-    content: '';
-    position: absolute;
-    inset-block: 50%;
-    inset-inline-start: 0;
-    block-size: var(--ds-target-min);
-    inline-size: max(100%, var(--ds-target-min));
-    translate: 0 -50%;
+  .footer-wordmark {
+    font-size: clamp(var(--ds-text-xl), 1rem + 3vw, var(--ds-text-3xl));
+    font-stretch: var(--ds-stretch-narrow);
+    font-weight: var(--ds-weight-heavy);
+    letter-spacing: var(--ds-tracking-heading);
+    line-height: var(--ds-leading-display);
+    overflow-wrap: anywhere;
   }
 
   .skip-link:not(:focus-visible) {
@@ -149,23 +178,7 @@ html {
     text-align: center;
   }
 
-  /* Filtro activo: VisualManual no tiene botón conmutable. */
-  .ds-button[aria-pressed='true'] {
-    border-color: transparent;
-    background: var(--ds-primary);
-    color: var(--ds-primary-foreground);
-  }
-
   /* ---------- Patrones ---------- */
-  .link {
-    color: inherit;
-    text-decoration-line: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .link:hover {
-    text-decoration-thickness: 2px;
-  }
 
   /* Antetítulo: rol «Label» de VisualManual. */
   .eyebrow {
@@ -179,57 +192,197 @@ html {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Secuencia numerada (home y /metodologia/). */
-  .steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-5);
-    list-style: none;
-  }
-
-  .step {
-    display: flex;
-    min-width: 0;
-    gap: var(--ds-space-3);
-    align-items: flex-start;
-  }
-
-  .step::before,
-  .icon-tile {
+  /* Bloques sin caja: los separa la regla superior y el blanco, no un marco. */
+  .open-grid {
     display: grid;
-    flex: none;
-    place-items: center;
-    border-radius: var(--ds-radius);
+    gap: var(--ds-space-6) var(--ds-space-8);
   }
 
-  .step::before {
-    content: attr(data-content);
-    width: 2rem;
-    height: 2rem;
-    background: var(--ds-primary);
-    color: var(--ds-primary-foreground);
-    font-weight: var(--ds-weight-semibold);
-  }
-
-  @media (width >= 80rem) {
-    .steps:not(.steps-column) {
-      flex-direction: row;
+  @media (width >= 40rem) {
+    .open-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .icon-tile {
-    width: 2.75rem;
-    height: 2.75rem;
-    background: var(--ds-secondary);
-    color: var(--ds-secondary-foreground);
+  @media (width >= 48rem) {
+    .open-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
-  .flow-line {
-    display: block;
-    width: 1px;
-    height: var(--ds-space-6);
-    margin-inline-start: 1.375rem;
-    background: var(--ds-separator);
+  /* Paquetes: las mismas filas en los tres, para comparar en horizontal. */
+  @media (width >= 60rem) {
+    .offer-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 0;
+    }
+
+    .offer-grid > .ds-offer {
+      grid-row: span 7;
+      grid-template-rows: subgrid;
+      row-gap: var(--ds-space-4);
+    }
+  }
+
+  .section-head {
+    display: grid;
+    gap: var(--ds-space-3);
+    margin-bottom: var(--ds-space-6);
+  }
+
+  .section-head h2 {
+    max-width: 22ch;
+  }
+
+  .section-head p {
+    max-width: 52ch;
+    font-size: var(--ds-text-md);
+    line-height: var(--ds-leading-body);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Portada: titular a un lado y precio de cartel al otro. */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-8);
+  }
+
+  .hero-lead {
+    max-width: 46ch;
+    font-size: var(--ds-text-md);
+    line-height: var(--ds-leading-body);
+  }
+
+  .hero-offers {
+    border-top: 2px solid var(--ds-foreground);
+  }
+
+  .hero-offers li {
+    max-inline-size: none;
+  }
+
+  .hero-offers a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--ds-space-4);
+    padding-block: var(--ds-space-3);
+    border-bottom: 1px solid var(--ds-separator);
+    font-weight: var(--ds-weight-semibold);
+  }
+
+  .hero-offers a:hover .hero-offer-name {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .hero-offer-price {
+    font-size: var(--ds-text-lg);
+    font-stretch: var(--ds-stretch-narrow);
+    font-weight: var(--ds-weight-heavy);
+    white-space: nowrap;
+  }
+
+  .hero-trust {
+    grid-column: 1 / -1;
+    padding-top: var(--ds-space-5);
+    border-top: 1px solid var(--ds-separator);
+  }
+
+  @media (width >= 40rem) {
+    .hero-trust {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--ds-space-6);
+    }
+  }
+
+  @media (width >= 60rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: end;
+    }
+
+    .hero-trust {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Cabecera de página. */
+  .page-head {
+    padding-block: var(--ds-space-8);
+  }
+
+  .page-head h1 {
+    max-width: 24ch;
+  }
+
+  .page-head-text {
+    max-width: 60ch;
+    margin-top: var(--ds-space-4);
+    font-size: var(--ds-text-md);
+    line-height: var(--ds-leading-body);
+    color: var(--ds-muted-foreground);
+  }
+
+  .page-head-plain {
+    padding-bottom: 0;
+  }
+
+  /* Preguntas: titular a la izquierda y lista a la derecha. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-6) var(--ds-space-8);
+  }
+
+  @media (width >= 60rem) {
+    .split {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+
+    .split-even {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .split-aside {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+    }
+  }
+
+  /* La acción va antes en el documento (y en móvil), y a la derecha en ancho. */
+  @media (width >= 60rem) {
+    .split-aside > aside:first-child {
+      grid-area: 1 / 2;
+    }
+  }
+
+  /* Columna lateral que acompaña a la lectura; se suelta si no cabe entera. */
+  @media (width >= 60rem) and (height >= 44rem) {
+    .aside-sticky {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--ds-space-5));
+      align-self: start;
+    }
+  }
+
+  /* Cierre comercial: texto a un lado y acción al otro. */
+  .closing {
+    display: grid;
+    gap: var(--ds-space-6);
+    align-items: end;
+  }
+
+  .closing h2 {
+    font-size: clamp(var(--ds-text-xl), 1.2rem + 3vw, var(--ds-text-3xl));
+  }
+
+  @media (width >= 60rem) {
+    .closing {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
   }
 
   /* ---------- Prosa legal ---------- */
@@ -275,19 +428,20 @@ html {
     align-items: center;
     min-block-size: var(--ds-target-min);
     padding-inline: var(--ds-space-3);
-    border-radius: var(--ds-radius-sm);
+    font-weight: var(--ds-weight-medium);
   }
 
   #mobile-nav a:hover {
-    background: var(--ds-wash);
+    background: var(--ds-brand);
+    color: var(--ds-brand-foreground);
+  }
+
+  #mobile-nav a[aria-current] {
+    font-weight: var(--ds-weight-semibold);
+    background: var(--ds-secondary);
   }
 
   #site-header .header-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--ds-target-min);
-    padding-inline: var(--ds-space-3);
-
     /* A zoom 200 % puede partir para no forzar overflow-x. */
     overflow-wrap: anywhere;
   }

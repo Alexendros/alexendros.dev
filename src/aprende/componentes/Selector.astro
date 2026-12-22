@@ -21,11 +21,11 @@ import { PREGUNTAS_SELECTOR } from '../contenido/selector';
         <p class="selector-ayuda text-muted-foreground">{p.ayuda}</p>
         <div class="selector-opciones">
           {p.opciones.map((o) => (
-            <label class="ds-radio selector-opcion">
+            <label class="ds-option">
               <input type="radio" name={p.id} value={o.id} />
               <span>
                 <strong>{o.texto}</strong>
-                <span class="text-muted-foreground">{o.detalle}</span>
+                <small>{o.detalle}</small>
               </span>
             </label>
           ))}

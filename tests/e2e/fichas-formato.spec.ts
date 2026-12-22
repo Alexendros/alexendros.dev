@@ -133,17 +133,9 @@ for (const service of remainingServices) {
               return { left: rect.left, top: rect.top, bottom: rect.bottom };
             })
           );
-          if (viewport.width === 1280) {
-            expect(
-              Math.max(...pairBoxes.map((box) => box.top)) -
-                Math.min(...pairBoxes.map((box) => box.top))
-            ).toBeLessThanOrEqual(1);
-            expect(pairBoxes[0]!.left).toBeLessThan(pairBoxes[1]!.left);
-            expect(pairBoxes[1]!.left).toBeLessThan(pairBoxes[2]!.left);
-          } else {
-            expect(pairBoxes[1]!.top).toBeGreaterThanOrEqual(pairBoxes[0]!.bottom - 1);
-            expect(pairBoxes[2]!.top).toBeGreaterThanOrEqual(pairBoxes[1]!.bottom - 1);
-          }
+          // Los datos van en la columna lateral: apilados en todos los anchos.
+          expect(pairBoxes[1]!.top).toBeGreaterThanOrEqual(pairBoxes[0]!.bottom - 1);
+          expect(pairBoxes[2]!.top).toBeGreaterThanOrEqual(pairBoxes[1]!.bottom - 1);
 
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth

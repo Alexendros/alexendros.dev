@@ -19,7 +19,6 @@ export const processPage = {
     h1Lead: 'Un método claro, ',
     h1Accent: 'desde la propuesta hasta la entrega.'
   },
-  eyebrow: '// 03',
   title: 'Cómo se trabaja, paso a paso',
   steps: [
     {

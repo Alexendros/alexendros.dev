@@ -60,11 +60,11 @@ const jsonLd = [
 ---
 
 <AprendeLayout pagina={pagina} migas={[[entrada.titulo, pagina]]} jsonLd={jsonLd}>
-  <article class="page-shell tema" data-tema={num}>
+  <article class="tema" data-tema={num}>
     <PageHead
       kicker={`Tema ${num} de ${TEMAS.length} · ${ETIQUETA_CAPA[entrada.capa]}`}
       title={tema.h1}
-      centered={false}
+      tone="plain"
     >
       <div slot="description" class="tema-intro">
         <p class="tema-lead"><Rich t={tema.lead} glosario={glosario} /></p>
@@ -73,124 +73,125 @@ const jsonLd = [
         </p>
       </div>
     </PageHead>
-
-    <div class="tema-apertura">
-      <div class="pregunta-guia">
-        <p class="eyebrow">Pregunta guía</p>
-        <p class="pregunta-guia-texto">{entrada.pregunta}</p>
+    <div class="page-shell tema-cuerpo">
+      <div class="tema-apertura">
+        <div class="pregunta-guia">
+          <p class="eyebrow">Pregunta guía</p>
+          <p class="pregunta-guia-texto">{entrada.pregunta}</p>
+        </div>
+        <section class="objetivos" aria-labelledby="objetivos-titulo">
+          <h2 id="objetivos-titulo" class="aprende-h2-s">Al terminar este tema sabrás</h2>
+          <ul>
+            {
+              tema.obj.map((o) => (
+                <li>
+                  <Rich t={o} glosario={glosario} />
+                </li>
+              ))
+            }
+          </ul>
+        </section>
       </div>
-      <section class="objetivos" aria-labelledby="objetivos-titulo">
-        <h2 id="objetivos-titulo" class="aprende-h2-s">Al terminar este tema sabrás</h2>
-        <ul>
+
+      <nav class="ds-section-nav subnav" aria-label="Secciones del tema" data-subnav>
+        <ol>
           {
-            tema.obj.map((o) => (
+            tema.secs.map((s, n) => (
               <li>
-                <Rich t={o} glosario={glosario} />
+                <a href={`#${s.id}`}>
+                  <span class="tnum">{String(n + 1).padStart(2, '0')}</span> {s.nav}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href="#repaso">Repaso</a></li>
+        </ol>
+      </nav>
+
+      {
+        tema.secs.map((s, n) => (
+          <section id={s.id} class="seccion scroll-mt-nav" aria-labelledby={`h-${s.id}`}>
+            <h2 id={`h-${s.id}`} class="seccion-titulo">
+              <span class="seccion-num tnum" aria-hidden="true">
+                {String(n + 1).padStart(2, '0')}
+              </span>
+              {s.t}
+            </h2>
+            <p class="seccion-intro text-muted-foreground">
+              <Rich t={s.s} glosario={glosario} />
+            </p>
+            {s.b.map((b) => (
+              <Bloque b={b} glosario={glosario} />
+            ))}
+            {s.regla && (
+              <p class="ds-alert aviso">
+                <strong>Regla práctica:</strong> <Rich t={s.regla} glosario={glosario} />
+              </p>
+            )}
+          </section>
+        ))
+      }
+
+      <section id="resumen" class="seccion scroll-mt-nav" aria-labelledby="h-resumen">
+        <h2 id="h-resumen" class="seccion-titulo">En resumen</h2>
+        <ul class="resumen">
+          {
+            tema.res.map((r) => (
+              <li>
+                <Rich t={r} glosario={glosario} />
               </li>
             ))
           }
         </ul>
       </section>
-    </div>
 
-    <nav class="ds-section-nav subnav" aria-label="Secciones del tema" data-subnav>
-      <ol>
-        {
-          tema.secs.map((s, n) => (
-            <li>
-              <a href={`#${s.id}`}>
-                <span class="tnum">{String(n + 1).padStart(2, '0')}</span> {s.nav}
-              </a>
-            </li>
-          ))
-        }
-        <li><a href="#repaso">Repaso</a></li>
-      </ol>
-    </nav>
+      <section id="repaso" class="seccion scroll-mt-nav" aria-labelledby="h-repaso">
+        <h2 id="h-repaso" class="seccion-titulo">Comprueba lo aprendido</h2>
+        <Repaso num={num} preguntas={preguntas} glosario={glosario} />
+      </section>
 
-    {
-      tema.secs.map((s, n) => (
-        <section id={s.id} class="seccion scroll-mt-nav" aria-labelledby={`h-${s.id}`}>
-          <h2 id={`h-${s.id}`} class="seccion-titulo">
-            <span class="seccion-num tnum" aria-hidden="true">
-              {String(n + 1).padStart(2, '0')}
-            </span>
-            {s.t}
-          </h2>
-          <p class="seccion-intro text-muted-foreground">
-            <Rich t={s.s} glosario={glosario} />
-          </p>
-          {s.b.map((b) => (
-            <Bloque b={b} glosario={glosario} />
-          ))}
-          {s.regla && (
-            <p class="ds-alert aviso">
-              <strong>Regla práctica:</strong> <Rich t={s.regla} glosario={glosario} />
+      {
+        reto && (
+          <section id="reto" class="seccion scroll-mt-nav" aria-labelledby="h-reto">
+            <h2 id="h-reto" class="seccion-titulo">
+              Ponlo en práctica
+            </h2>
+            <p class="ds-card ds-card--fluid reto">
+              <Rich t={reto} glosario={glosario} />
             </p>
-          )}
-        </section>
-      ))
-    }
+          </section>
+        )
+      }
 
-    <section id="resumen" class="seccion scroll-mt-nav" aria-labelledby="h-resumen">
-      <h2 id="h-resumen" class="seccion-titulo">En resumen</h2>
-      <ul class="resumen">
+      <nav class="ds-prevnext prevnext" aria-label="Temas anterior y siguiente">
         {
-          tema.res.map((r) => (
-            <li>
-              <Rich t={r} glosario={glosario} />
-            </li>
-          ))
+          anterior ? (
+            <a href={rel(pagina, `${anterior.slug}/`)} rel="prev">
+              <span>Anterior · tema {anterior.num}</span>
+              <strong>{anterior.titulo}</strong>
+            </a>
+          ) : (
+            <a href={rel(pagina, '')}>
+              <span>Volver a</span>
+              <strong>La ruta de aprendizaje</strong>
+            </a>
+          )
         }
-      </ul>
-    </section>
-
-    <section id="repaso" class="seccion scroll-mt-nav" aria-labelledby="h-repaso">
-      <h2 id="h-repaso" class="seccion-titulo">Comprueba lo aprendido</h2>
-      <Repaso num={num} preguntas={preguntas} glosario={glosario} />
-    </section>
-
-    {
-      reto && (
-        <section id="reto" class="seccion scroll-mt-nav" aria-labelledby="h-reto">
-          <h2 id="h-reto" class="seccion-titulo">
-            Ponlo en práctica
-          </h2>
-          <p class="ds-card ds-card--fluid reto">
-            <Rich t={reto} glosario={glosario} />
-          </p>
-        </section>
-      )
-    }
-
-    <nav class="ds-prevnext prevnext" aria-label="Temas anterior y siguiente">
-      {
-        anterior ? (
-          <a href={rel(pagina, `${anterior.slug}/`)} rel="prev">
-            <span>Anterior · tema {anterior.num}</span>
-            <strong>{anterior.titulo}</strong>
-          </a>
-        ) : (
-          <a href={rel(pagina, '')}>
-            <span>Volver a</span>
-            <strong>La ruta de aprendizaje</strong>
-          </a>
-        )
-      }
-      {
-        siguiente ? (
-          <a href={rel(pagina, `${siguiente.slug}/`)} rel="next">
-            <span>Siguiente · tema {siguiente.num}</span>
-            <strong>{siguiente.titulo}</strong>
-          </a>
-        ) : (
-          <a href={glosario}>
-            <span>Para repasar</span>
-            <strong>El glosario completo</strong>
-          </a>
-        )
-      }
-    </nav>
-    <Definiciones terminos={terminos} tokens={tokens} />
+        {
+          siguiente ? (
+            <a href={rel(pagina, `${siguiente.slug}/`)} rel="next">
+              <span>Siguiente · tema {siguiente.num}</span>
+              <strong>{siguiente.titulo}</strong>
+            </a>
+          ) : (
+            <a href={glosario}>
+              <span>Para repasar</span>
+              <strong>El glosario completo</strong>
+            </a>
+          )
+        }
+      </nav>
+      <Definiciones terminos={terminos} tokens={tokens} />
+    </div>
   </article>
 </AprendeLayout>

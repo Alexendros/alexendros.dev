@@ -357,7 +357,7 @@ test.describe('servicios — catálogo, ficha, CTA', () => {
 });
 
 test.describe('contacto — vías, validación, contador', () => {
-  test('seleccionar ≥2 vías con icono y marca; validación vacía; contador', async ({ page }) => {
+  test('seleccionar ≥2 vías con su casilla; validación vacía; contador', async ({ page }) => {
     await page.setViewportSize(VIEWPORT_DESKTOP);
     await gotoReady(page, '/contacto/');
     const ways = page.locator('#contact-ways');
@@ -369,8 +369,8 @@ test.describe('contacto — vías, validación, contador', () => {
 
     for (let i = 0; i < 2; i += 1) {
       const label = labels.nth(i);
-      await expect(label.locator('[data-via-mark] svg').first()).toBeVisible();
       const checkbox = label.locator('input[type="checkbox"]');
+      await expect(checkbox).toBeVisible();
       await label.click();
       await expect(checkbox).toBeChecked();
     }

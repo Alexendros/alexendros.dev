@@ -1,5 +1,6 @@
 ---
 import { homeProblema } from '../../content/home';
+import SectionHeader from '../SectionHeader.astro';
 ---
 
 <section
@@ -8,18 +9,16 @@ import { homeProblema } from '../../content/home';
   aria-labelledby="problema-heading"
   data-track-section="problema"
 >
-  <div class="mx-auto max-w-3xl text-center">
-    <p class="eyebrow mb-3">{homeProblema.eyebrow}</p>
-    <h2 id="problema-heading">
-      {homeProblema.title}
-    </h2>
-  </div>
-  <ul class="mt-12 grid gap-6 md:grid-cols-3">
+  <SectionHeader id="problema-heading" title={homeProblema.title} />
+  <ul class="open-grid open-grid-3">
     {
       homeProblema.items.map((item) => (
-        <li class="ds-card ds-card--fluid flex min-w-0 flex-col gap-3" data-problema={item.id}>
+        <li
+          class="ds-card ds-card--fluid ds-card--open flex min-w-0 flex-col gap-3"
+          data-problema={item.id}
+        >
           <p class="text-muted-foreground">{item.problema}</p>
-          <p class="font-semibold">{item.resultado}</p>
+          <p class="text-md font-semibold">{item.resultado}</p>
         </li>
       ))
     }

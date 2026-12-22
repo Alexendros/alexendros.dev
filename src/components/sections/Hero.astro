@@ -1,25 +1,30 @@
 ---
 import { homeHero, homeTrust } from '../../content/home';
+import {
+  IMPUESTOS,
+  importeTexto,
+  paqueteContactoHref,
+  paquetesVisibles,
+  plazoTexto
+} from '../../content/paquetes';
 import { projects } from '../../content/projects';
 import Button from '../Button.astro';
-import FlowDiagram from './FlowDiagram.astro';
+
+const [principal, ...otros] = paquetesVisibles();
 ---
 
-<section id="top" class="relative scroll-mt-nav overflow-hidden">
-  <div
-    class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-18 md:grid-cols-[1.1fr_0.9fr]"
-  >
-    <div class="flex min-w-0 flex-col items-start">
-      <p class="ds-badge mb-4">Propuesta por escrito</p>
+<section id="top" class="ds-band ds-band--brand scroll-mt-nav" data-hero>
+  <div class="shell hero-grid">
+    <div class="flex flex-col items-start">
       {
         /* Sin animación de entrada: con opacidad 0 inicial el LCP pasa al logo de
           la cabecera (issue #245). El titular debe pintarse en el primer frame. */
       }
-      <h1 class="text-balance">
+      <h1>
         {homeHero.title}
       </h1>
-      <p class="mt-6 max-w-xl text-md font-regular text-muted-foreground">{homeHero.lead}</p>
-      <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+      <p class="hero-lead mt-6">{homeHero.lead}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
         <Button href={homeHero.primaryCta.href} variant="primary" size="lg">
           {homeHero.primaryCta.label}
         </Button>
@@ -27,38 +32,55 @@ import FlowDiagram from './FlowDiagram.astro';
           {homeHero.secondaryCta.label}
         </Button>
       </div>
-      <ul
-        class="mt-8 grid gap-2 text-muted-foreground sm:grid-cols-2"
-        aria-label={homeTrust.label}
-        data-trust-strip
-      >
-        {
-          homeTrust.items.map((item) => {
-            const text = item.id === 'proyectos' ? `${projects.length} ${item.text}` : item.text;
-            const external = 'href' in item && item.href.startsWith('http');
-            return (
-              <li class="flex min-w-0 items-start gap-2">
-                <span class="text-success" aria-hidden="true">
-                  ✓
-                </span>
-                {'href' in item ? (
-                  <a
-                    class="link"
-                    href={item.href}
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  >
-                    {text}
-                    {external && <span class="sr-only"> (abre en otra pestaña)</span>}
-                  </a>
-                ) : (
-                  <span>{text}</span>
-                )}
-              </li>
-            );
-          })
-        }
-      </ul>
     </div>
-    <FlowDiagram />
+    {
+      principal && (
+        <div data-hero-price>
+          <p class="ds-price ds-price--display">
+            <span class="text-md font-semibold text-foreground">{principal.nombre}, desde</span>
+            <strong data-paquete-precio>{importeTexto(principal)}</strong>
+            <span data-paquete-precio>
+              {`${IMPUESTOS}. Entrega ${plazoTexto(principal)}, con ${principal.mantenimiento}.`}
+            </span>
+          </p>
+          <ul class="hero-offers mt-6" aria-label="Otros paquetes">
+            {otros.map((p) => (
+              <li>
+                <a href={paqueteContactoHref(p)}>
+                  <span class="hero-offer-name">{p.nombre}</span>
+                  <span class="hero-offer-price" data-paquete-precio>
+                    {importeTexto(p)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    <ul class="ds-checklist hero-trust" aria-label={homeTrust.label} data-trust-strip>
+      {
+        homeTrust.items.map((item) => {
+          const text = item.id === 'proyectos' ? `${projects.length} ${item.text}` : item.text;
+          const external = 'href' in item && item.href.startsWith('http');
+          return (
+            <li>
+              {'href' in item ? (
+                <a
+                  class="ds-link"
+                  href={item.href}
+                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  {text}
+                  {external && <span class="sr-only"> (abre en otra pestaña)</span>}
+                </a>
+              ) : (
+                <span>{text}</span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
   </div>
 </section>

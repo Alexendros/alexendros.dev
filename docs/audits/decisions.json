@@ -796,6 +796,21 @@
       "context": "La copia vendida de VisualManual convivía con una capa de paridad que la reescribía para conservar el aspecto anterior: dos paletas, dos juegos de fuentes y dos nombres por pieza. La persona pidió encajar VisualManual en alexendros.dev suprimiendo o desplazando todo lo no canónico y, preguntada por la paleta y las fuentes, respondió «Sustituye todo».",
       "decision": "tokens.css y components.css vendidos son la única fuente de valores. Se eliminan alexendros.css, la paleta propia, las clases btn, badge y surface, los resplandores, gradientes, vidrio y animaciones de entrada. Lo que VisualManual no tiene vive en src/styles/extension.css solo con tokens --ds-*. Única reasignación permitida: control-height, control-height-sm y target-min a 2.75rem, por accesibilidad. data-theme pasa a light y dark; los valores guardados con el nombre anterior se traducen.",
       "consequences": "check:visualmanual falla ante tokens reasignados o inexistentes, colores literales y fuentes propias; check:contrast valida los pares de la copia vendida; check:classes prohíbe las clases anteriores. La cabecera con vidrio de 0031 deja de aplicarse; sus contenedores siguen vigentes. /aprende conserva su aspecto, que ya era el de VisualManual, y prescinde de su paleta aparte (0043)."
+    },
+    {
+      "id": "0054",
+      "sequence": 54,
+      "timestamp": "2026-12-22T00:00:00Z",
+      "active": true,
+      "title": "Ámbar: marca y rediseño global sobre VisualManual 3.0.0",
+      "summary": "El portal pasa de la paleta neutra a la marca ámbar con tinta, la tipografía Archivo y el canto recto de VisualManual 3.0.0, y recompone todas las páginas con sus piezas nuevas.",
+      "recordType": "decision",
+      "status": "aceptada",
+      "supersedes": [],
+      "supersededBy": null,
+      "context": "Tras adoptar VisualManual (0053), la persona pidió variantes más profesionales y comerciales que salieran del blanco y negro sin perder sobriedad. De siete propuestas eligió Ámbar: «Aplica ámbar e incluye mejoras en toda la interfaz, efectos, transiciones, resaltes, componentes.. haz un trabajo global de rediseño basado en visualmanual».",
+      "decision": "La marca, los efectos y las piezas nuevas (banda, oferta, precio, lista, pasos, opción, cabecera, pie, enlace) nacen en VisualManual 3.0.0 y el portal los consume desde la copia vendida. La portada abre con una banda ámbar y el precio de partida en grande; las páginas que presentan o venden llevan cabecera ámbar y un único cierre. El ámbar es relleno, nunca color de texto sobre el lienzo. Los H1 de página se alinean a la izquierda.",
+      "consequences": "Cambia el color, la fuente y el radio fijados en 0053; se mantienen sus reglas: copia vendida sin editar, una sola excepción de valor (44 px) y sin valores propios en extension.css. Se retiran los antetítulos de sección, el diagrama de flujo de la portada y el icono de cada vía del formulario. Las pruebas de aspecto comprueban ahora los tokens de marca."
     }
   ]
 }

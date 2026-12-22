@@ -30,82 +30,38 @@ test('proceso: la página conserva el orden de headings', async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
-test('proceso: columnas verticales, ritmo y cierre centrado', async ({ page }) => {
+test('proceso: pasos y compromisos en paralelo, y cierre de marca a todo el ancho', async ({
+  page
+}) => {
   await page.goto('/metodologia/');
 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const layout = await page.evaluate(() => {
-      const shell = document.querySelector('main > .page-shell');
-      const process = document.getElementById('proceso');
-      if (!shell || !process || shell.children.length !== 2) return null;
-
-      const [lead, close] = [...shell.children];
-      const [hero, columns] = [...lead.children];
-      const commitments = columns?.children[1];
-      // hero = raíz de PageHead; debe incluir el H1 de la página.
-      if (!hero?.querySelector('h1') || !commitments) return null;
-      const tokenSize = (name: string): number => {
-        const probe = document.createElement('div');
-        probe.style.position = 'absolute';
-        probe.style.visibility = 'hidden';
-        probe.style.height = `var(${name})`;
-        document.body.append(probe);
-        const size = Number.parseFloat(getComputedStyle(probe).height);
-        probe.remove();
-        return size;
-      };
-      const shellRect = shell.getBoundingClientRect();
-      const heroRect = hero.getBoundingClientRect();
-      const columnsRect = columns.getBoundingClientRect();
-      const leadRect = lead.getBoundingClientRect();
-      const processRect = process.getBoundingClientRect();
-      const commitmentsRect = commitments.getBoundingClientRect();
-      const closeRect = close.getBoundingClientRect();
-      const stepsList = process.querySelector('ol.steps.steps-column');
-      const commitmentsList = commitments.querySelector('ul');
-      if (!stepsList || !commitmentsList) return null;
-      const stepsCs = getComputedStyle(stepsList);
-      const commitmentsCs = getComputedStyle(commitmentsList);
-
+      const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+      const process = rect('#proceso');
+      const commitments = rect('section[aria-labelledby="compromisos-heading"]');
+      const close = rect('[data-closing]');
+      const steps = [...document.querySelectorAll('#proceso .ds-steps > li')].map(
+        (step) => step.getBoundingClientRect().left
+      );
+      if (!process || !commitments || !close) return null;
       return {
-        sectionSpace: tokenSize('--ds-space-10'),
-        blockSpace: tokenSize('--ds-space-8'),
-        gridSpace: tokenSize('--ds-space-5'),
-        heroToColumns: columnsRect.top - heroRect.bottom,
-        leadToClose: closeRect.top - leadRect.bottom,
-        stepsDirection: stepsCs.flexDirection,
-        stepsGap: Number.parseFloat(stepsCs.rowGap || stepsCs.gap),
-        commitmentsDirection: commitmentsCs.flexDirection,
-        commitmentsGap: Number.parseFloat(commitmentsCs.rowGap || commitmentsCs.gap),
-        sideBySide: processRect.left < commitmentsRect.left - 20,
-        closeLeftInset: closeRect.left - shellRect.left,
-        closeRightInset: shellRect.right - closeRect.right
+        steps,
+        sideBySide: process.right <= commitments.left,
+        stacked: process.bottom <= commitments.top,
+        closeInsets: [close.left, document.documentElement.clientWidth - close.right],
+        closeAfter: close.top >= Math.max(process.bottom, commitments.bottom)
       };
     });
 
     expect(layout, `estructura medible a ${width}px`).not.toBeNull();
-    expect(layout!.heroToColumns, `hero→columnas a ${width}px`).toBeCloseTo(layout!.blockSpace, 0);
-    expect(layout!.leadToClose, `columnas→cierre a ${width}px`).toBeCloseTo(
-      layout!.sectionSpace,
-      0
-    );
-    expect(layout!.stepsDirection, `pasos en columna a ${width}px`).toBe('column');
-    expect(layout!.stepsGap).toBeCloseTo(layout!.gridSpace, 0);
-    expect(layout!.commitmentsDirection, `compromisos en columna a ${width}px`).toBe('column');
-    expect(layout!.commitmentsGap, `gap de compromisos a ${width}px`).toBeCloseTo(
-      layout!.gridSpace,
-      0
-    );
-    if (width >= 1024) {
-      expect(layout!.sideBySide, `compromisos a la derecha a ${width}px`).toBe(true);
-    } else {
-      expect(layout!.sideBySide, `apilado en móvil a ${width}px`).toBe(false);
-    }
-    expect(
-      Math.abs(layout!.closeLeftInset - layout!.closeRightInset),
-      `cierre centrado a ${width}px`
-    ).toBeLessThanOrEqual(1);
+    expect(layout!.steps).toHaveLength(processPage.steps.length);
+    expect(new Set(layout!.steps).size, `pasos en columna a ${width}px`).toBe(1);
+    expect(layout!.sideBySide, `en paralelo a ${width}px`).toBe(width >= 960);
+    expect(layout!.stacked, `apilado a ${width}px`).toBe(width < 960);
+    expect(layout!.closeInsets, `cierre a sangre a ${width}px`).toEqual([0, 0]);
+    expect(layout!.closeAfter).toBe(true);
   }
 });
 
