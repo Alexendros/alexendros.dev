@@ -4,39 +4,32 @@ interface Props {
   title?: string;
   description?: string;
   titleId?: string;
-  /** Amplía el max-width del H1 (p. ej. catálogo de servicios). */
-  wide?: boolean;
   /**
-   * Centra H1, regla y descripción (mismo ritmo que Metodología).
-   * Desactivar en páginas con descripción estructurada (p. ej. contacto).
+   * `brand`: banda ámbar a todo el ancho, para las páginas que presentan o venden.
+   * `plain`: la misma composición sobre el lienzo.
    */
-  centered?: boolean;
+  tone?: 'brand' | 'plain';
 }
-const { kicker, title, description, titleId, wide = false, centered = true } = Astro.props;
+const { kicker, title, description, titleId, tone = 'brand' } = Astro.props;
 ---
 
-<div class:list={[centered && 'text-center']}>
-  {kicker ? <p class="eyebrow">{kicker}</p> : null}
-  <h1
-    id={titleId}
-    tabindex={titleId ? -1 : undefined}
-    class:list={[
-      wide ? 'max-w-5xl' : 'max-w-3xl',
-      kicker && 'mt-2',
-      titleId && 'focus:outline-none',
-      centered && 'mx-auto'
-    ]}
-  >
-    <slot>{title}</slot>
-  </h1>
-  <hr class="mt-4 border-separator" />
-  <slot name="description">
-    {
-      description && (
-        <p class:list={['mt-3 max-w-2xl text-muted-foreground', centered && 'mx-auto']}>
-          {description}
-        </p>
-      )
-    }
-  </slot>
+<div
+  class:list={['page-head ds-band', tone === 'brand' ? 'ds-band--brand' : 'page-head-plain']}
+  data-page-head
+>
+  <div class="shell">
+    <slot name="before" />
+    {kicker ? <p class="eyebrow mb-2">{kicker}</p> : null}
+    <h1
+      id={titleId}
+      tabindex={titleId ? -1 : undefined}
+      class:list={[titleId && 'focus:outline-none']}
+    >
+      <slot>{title}</slot>
+    </h1>
+    <slot name="description">
+      {description && <p class="page-head-text">{description}</p>}
+    </slot>
+    <slot name="after" />
+  </div>
 </div>

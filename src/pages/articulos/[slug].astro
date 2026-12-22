@@ -25,14 +25,16 @@ const seo = seoForArticle(article.slug);
   publishedTime={article.published}
   jsonLd={breadcrumbFromHome({ name: article.title, path: `/articulos/${article.slug}/` })}
 >
-  <div class="page-shell page-shell-narrow">
+  <div class="shell pt-8">
     <p class="text-muted-foreground">
       <Link href="/" variant="nav">Inicio</Link> /{' '}
       <Link href="/articulos/" variant="nav">Artículos</Link> / {article.title}
     </p>
-    <PageHead title={article.title} description={article.description} />
-    <p class="mt-2 text-sm text-muted-foreground">{article.published}</p>
-    <div class="mt-12 space-y-6 text-base text-muted-foreground max-w-2xl">
+  </div>
+  <PageHead title={article.title} description={article.description} tone="plain" />
+  <div class="shell page-shell-narrow pt-4 pb-18">
+    <p class="text-sm text-muted-foreground">{article.published}</p>
+    <div class="mt-12 space-y-6 max-w-2xl">
       {article.body.map((paragraph) => <p>{paragraph}</p>)}
     </div>
     <div class="mt-12 flex flex-wrap items-center gap-4">

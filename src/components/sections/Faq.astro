@@ -11,24 +11,23 @@ const { heading = 'Preguntas frecuentes', id = 'faq' } = Astro.props;
 
 <section
   id={id}
-  class="section-shell scroll-mt-nav border-t border-separator"
+  class="section-shell scroll-mt-nav"
   aria-labelledby="faq-heading"
   data-track-section="faq"
 >
-  <div class="mx-auto max-w-3xl text-center">
-    <p class="eyebrow mb-3">preguntas</p>
+  <div class="split">
     <h2 id="faq-heading">
       {heading}
     </h2>
-  </div>
-  <div class="mx-auto mt-12 grid max-w-3xl gap-3">
-    {
-      homeFaq.map((item) => (
-        <details class="ds-details max-w-none" name="faq">
-          <summary>{item.q}</summary>
-          <p class="text-muted-foreground">{item.a}</p>
-        </details>
-      ))
-    }
+    <div>
+      {
+        homeFaq.map((item) => (
+          <details class="ds-details ds-details--flat max-w-none" name="faq">
+            <summary>{item.q}</summary>
+            <p class="text-muted-foreground">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
   </div>
 </section>

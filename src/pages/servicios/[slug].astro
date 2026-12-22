@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Button from '../../components/Button.astro';
 import ServiceBadges from '../../components/ServiceBadges.astro';
 import Link from '../../components/Link.astro';
+import PageHead from '../../components/PageHead.astro';
 import { services } from '../../content/services';
 import { site } from '../../content/site';
 import { seoForService } from '../../content/seo';
@@ -50,12 +51,9 @@ const jsonLd = [
   ogType="article"
   jsonLd={jsonLd}
 >
-  <div class="page-shell page-shell-narrow">
-    <article data-product-detail={service.slug}>
-      <nav
-        class="min-w-0 max-w-full text-sm text-muted-foreground break-words"
-        aria-label="Miga de pan"
-      >
+  <article data-product-detail={service.slug}>
+    <PageHead title={service.title} description={service.short}>
+      <nav slot="before" class="min-w-0 max-w-full text-sm break-words" aria-label="Miga de pan">
         <Link
           href="/servicios/"
           variant="nav"
@@ -64,58 +62,58 @@ const jsonLd = [
         <span aria-hidden="true"> / </span>
         <span class="break-words">{service.title}</span>
       </nav>
-      <h1 class="mt-2 break-words max-w-3xl text-balance">{service.title}</h1>
-      <p class="mt-3 text-muted-foreground max-w-2xl">{service.short}</p>
-      <p class="mt-4 text-muted-foreground max-w-2xl">{service.description}</p>
+    </PageHead>
 
-      <p class="mt-4 text-muted-foreground max-w-2xl" data-product-proposal-note>
-        El alcance y las condiciones económicas se detallan en la propuesta individual.
-      </p>
+    <div class="shell section-shell split split-aside">
+      <aside class="aside-sticky">
+        <section
+          class="ds-card ds-card--open ds-card--fluid"
+          data-product-section="next-step"
+          data-next-step
+        >
+          <h2 class="text-lg">Siguiente paso</h2>
+          <p class="mt-2 text-muted-foreground">
+            La solicitud se envía desde el formulario con el contexto de este servicio. La respuesta
+            llega por el canal indicado.
+          </p>
+          <div class="mt-4">
+            <Button
+              href={service.action.href}
+              target={service.action.newTab ? '_blank' : undefined}
+              rel={service.action.newTab ? 'noopener noreferrer' : undefined}
+              size="lg"
+              data-product-action="primary"
+            >
+              {service.action.label}
+            </Button>
+          </div>
+          <ServiceBadges
+            timeline={service.commercial.timeline}
+            delivery={service.commercial.delivery}
+            guarantee={service.commercial.guarantee}
+          />
+        </section>
+      </aside>
 
-      <section class="mt-8" data-product-section="next-step" data-next-step>
-        <h2>Siguiente paso</h2>
-        <p class="mt-2 text-muted-foreground max-w-2xl">
-          La solicitud se envía desde el formulario con el contexto de este servicio. La respuesta
-          llega por el canal indicado.
-        </p>
-        <div class="mt-4">
-          {
-            service.action.newTab ? (
-              <Button
-                href={service.action.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-product-action="primary"
-              >
-                {service.action.label}
-              </Button>
-            ) : (
-              <Button href={service.action.href} data-product-action="primary">
-                {service.action.label}
-              </Button>
-            )
-          }
+      <div class="space-y-12">
+        <div class="space-y-4">
+          <p>{service.description}</p>
+          <p class="text-muted-foreground" data-product-proposal-note>
+            El alcance y las condiciones económicas se detallan en la propuesta individual.
+          </p>
         </div>
-        <ServiceBadges
-          timeline={service.commercial.timeline}
-          delivery={service.commercial.delivery}
-          guarantee={service.commercial.guarantee}
-        />
-      </section>
 
-      <div class="mt-12 space-y-8">
         <section data-product-section="audience">
           <h2>{isSoftware ? 'Para quién' : 'Para quién es'}</h2>
-          <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
+          <ul class="mt-4 list-disc space-y-2 ps-6 text-muted-foreground">
             {service.audience.map((item) => <li>{item}</li>)}
           </ul>
         </section>
-
         {
           !isSoftware && (
             <section data-product-section="problems">
               <h2>Qué problema aborda</h2>
-              <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
+              <ul class="mt-4 list-disc space-y-2 ps-6 text-muted-foreground">
                 {service.problems.map((item) => (
                   <li>{item}</li>
                 ))}
@@ -123,12 +121,11 @@ const jsonLd = [
             </section>
           )
         }
-
         {
           !isSoftware && (
             <section data-product-section="scope">
               <h2>Qué incluye</h2>
-              <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
+              <ul class="ds-checklist mt-4">
                 {service.scope.map((item) => (
                   <li>{item}</li>
                 ))}
@@ -136,63 +133,67 @@ const jsonLd = [
             </section>
           )
         }
-
         {
           isSoftware ? (
             <>
-              <section data-product-section="process">
-                <h2>Cómo se hace</h2>
-                <ol class="mt-2 list-decimal space-y-1 ps-6 text-muted-foreground">
-                  {service.process.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ol>
-              </section>
-              <section data-product-section="deliverables">
-                <h2>Qué se entrega</h2>
-                <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
-                  {service.deliverables.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </section>
+              <>
+                <section data-product-section="process">
+                  <h2>Cómo se hace</h2>
+                  <ol class="ds-steps mt-4">
+                    {service.process.map((item) => (
+                      <li>
+                        <p>{item}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <section data-product-section="deliverables">
+                  <h2>Qué se entrega</h2>
+                  <ul class="ds-checklist mt-4">
+                    {service.deliverables.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              </>
             </>
           ) : (
             <>
-              <section data-product-section="deliverables">
-                <h2>Qué se entrega</h2>
-                <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
-                  {service.deliverables.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </section>
-              <section data-product-section="process">
-                <h2>Cómo se desarrolla</h2>
-                <ol class="mt-2 list-decimal space-y-1 ps-6 text-muted-foreground">
-                  {service.process.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ol>
-              </section>
+              <>
+                <section data-product-section="deliverables">
+                  <h2>Qué se entrega</h2>
+                  <ul class="ds-checklist mt-4">
+                    {service.deliverables.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+                <section data-product-section="process">
+                  <h2>Cómo se desarrolla</h2>
+                  <ol class="ds-steps mt-4">
+                    {service.process.map((item) => (
+                      <li>
+                        <p>{item}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              </>
             </>
           )
         }
-
         <section data-product-section="exclusions">
           <h2>Qué no incluye</h2>
-          <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
+          <ul class="mt-4 list-disc space-y-2 ps-6 text-muted-foreground">
             {service.commercial.exclusions.map((item) => <li>{item}</li>)}
           </ul>
         </section>
-
         <section data-product-section="requirements">
           <h2>Requisitos del cliente</h2>
-          <ul class="mt-2 list-disc space-y-1 ps-6 text-muted-foreground">
+          <ul class="mt-4 list-disc space-y-2 ps-6 text-muted-foreground">
             {service.requirements.map((item) => <li>{item}</li>)}
           </ul>
         </section>
-
         {
           relatedCase && (
             <p>
@@ -202,16 +203,15 @@ const jsonLd = [
             </p>
           )
         }
-
         <section data-product-section="technical">
-          <details class="ds-card ds-card--fluid">
-            <summary class="cursor-pointer font-semibold">Detalles técnicos</summary>
-            <div class="mt-3 space-y-2 text-muted-foreground">
+          <details class="ds-details">
+            <summary>Detalles técnicos</summary>
+            <div class="space-y-2 text-muted-foreground">
               {service.technicalDetails.map((t) => <p>{t}</p>)}
             </div>
           </details>
         </section>
       </div>
-    </article>
-  </div>
+    </div>
+  </article>
 </Layout>

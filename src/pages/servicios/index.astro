@@ -1,8 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ClosingBand from '../../components/ClosingBand.astro';
 import Catalogo from '../../components/Catalogo.astro';
 import Link from '../../components/Link.astro';
 import Paquetes from '../../components/Paquetes.astro';
+import Button from '../../components/Button.astro';
 import PageHead from '../../components/PageHead.astro';
 import { articles } from '../../content/articles';
 import { catalogoPromocional } from '../../content/catalogo';
@@ -40,63 +42,68 @@ const jsonLd = [
   ogImageAlt="Servicios profesionales de Alexendros.dev"
   jsonLd={jsonLd}
 >
+  <PageHead>
+    Soluciones tecnológicas de calidad{' '}
+    en respuesta a necesidades empresariales.
+    <p slot="description" class="page-head-text" data-services-proposal-note>
+      Colaboración por fases: se define el alcance de cada encargo y se entrega un trabajo acotado,
+      con sus límites por escrito. El alcance, el calendario y las condiciones económicas se
+      detallan en cada propuesta.
+    </p>
+    <div slot="after" class="mt-6">
+      <Button href="/contacto/?motivo=propuestaComercial" size="lg">Solicitar propuesta</Button>
+    </div>
+  </PageHead>
   <div class="page-shell">
-    <PageHead wide>
-      Soluciones tecnológicas de calidad{' '}
-      en respuesta a necesidades empresariales.
-      <p
-        slot="description"
-        class="mx-auto mt-3 max-w-5xl text-muted-foreground"
-        data-services-proposal-note
-      >
-        Colaboración por fases: se define el alcance de cada encargo y se entrega un trabajo
-        acotado, con sus límites por escrito. El alcance, el calendario y las condiciones económicas
-        se detallan en cada propuesta.
-      </p>
-    </PageHead>
-    <Catalogo items={catalogoPromocional} headingLevel="h2" />
-    {
-      serviceProducts.length > 0 && (
-        <section class="mt-12" aria-labelledby="fichas-servicio-heading">
-          <h2 id="fichas-servicio-heading">Fichas de servicio</h2>
-          <ul class="mt-6 grid gap-6 md:grid-cols-2">
-            {serviceProducts.map((product) => (
-              <li class="ds-card ds-card--fluid">
-                <h3>{product.title}</h3>
-                <Link
-                  href={product.href}
-                  variant="arrow"
-                  aria-label={`Conocer más sobre ${product.title}`}
-                  class="mt-4 inline-flex min-h-11 items-center gap-1"
-                >
-                  {SERVICE_PRODUCT_CTA}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-    {
-      articles.length > 0 && (
-        <section class="mt-12" aria-labelledby="articulos-heading">
-          <h2 id="articulos-heading">Artículos</h2>
-          <ul class="mt-6 grid gap-4 md:grid-cols-2">
-            {articles.map((article) => (
-              <li class="ds-card ds-card--fluid">
-                <Link
-                  href={`/articulos/${article.slug}/`}
-                  variant="arrow"
-                  class="inline-flex min-h-11 items-center gap-1 font-semibold"
-                >
-                  {article.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
     {paquetesPublicados && <Paquetes headingLevel="h2" />}
+    <Catalogo items={catalogoPromocional} headingLevel="h2" />
   </div>
+  {
+    (serviceProducts.length > 0 || articles.length > 0) && (
+      <div class="ds-band ds-band--muted">
+        <div class="shell split split-even">
+          {serviceProducts.length > 0 && (
+            <section aria-labelledby="fichas-servicio-heading">
+              <h2 id="fichas-servicio-heading">Fichas de servicio</h2>
+              <ul class="mt-6 grid gap-6">
+                {serviceProducts.map((product) => (
+                  <li class="ds-card ds-card--fluid ds-card--open">
+                    <h3>{product.title}</h3>
+                    <Link
+                      href={product.href}
+                      variant="arrow"
+                      aria-label={`Conocer más sobre ${product.title}`}
+                      class="mt-2"
+                    >
+                      {SERVICE_PRODUCT_CTA}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {articles.length > 0 && (
+            <section aria-labelledby="articulos-heading">
+              <h2 id="articulos-heading">Artículos</h2>
+              <ul class="mt-6 grid gap-6">
+                {articles.map((article) => (
+                  <li class="ds-card ds-card--fluid ds-card--open">
+                    <Link href={`/articulos/${article.slug}/`} variant="arrow">
+                      {article.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    )
+  }
+  <ClosingBand
+    id="servicios-cierre"
+    title="Propuesta por escrito, antes de empezar"
+    lead="Alcance, plazo y condiciones quedan acordados en un documento."
+    href="/contacto/?origen=servicios&motivo=propuestaComercial"
+  />
 </Layout>

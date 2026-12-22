@@ -2,7 +2,7 @@
 // Enlace con variantes del design system:
 // - inline: subrayado (cuerpo de texto, notas legales).
 // - nav: subrayado al pasar el puntero (cabecera, pie).
-// - arrow: nav + flecha decorativa (aria-hidden).
+// - arrow: ds-link--arrow, con flecha decorativa (aria-hidden) que avanza un paso.
 // `current` marca el enlace activo con aria-current="page". Admite los
 // atributos nativos de <a> (target, rel, data-*, aria-*...).
 import type { HTMLAttributes } from 'astro/types';
@@ -15,9 +15,9 @@ interface Props extends HTMLAttributes<'a'> {
 }
 const { href, variant = 'inline', current = false, class: className = '', ...attrs } = Astro.props;
 const variants = {
-  inline: 'link',
+  inline: 'ds-link',
   nav: 'hover:underline',
-  arrow: 'hover:underline'
+  arrow: 'ds-link ds-link--arrow'
 };
 ---
 
@@ -30,8 +30,8 @@ const variants = {
   <slot />
   {
     variant === 'arrow' && (
-      <span class="link-arrow inline-flex items-center gap-1" aria-hidden="true">
-        <Icon name="arrow-right" size={16} />
+      <span class="link-arrow inline-flex items-center" aria-hidden="true">
+        <Icon name="arrow-right" size={18} class="ds-icon ds-icon--arrow" />
       </span>
     )
   }

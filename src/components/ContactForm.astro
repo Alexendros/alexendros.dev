@@ -3,21 +3,7 @@ import { homeVias } from '../content/home';
 import { paquetesPublicados, paquetesVisibles } from '../content/paquetes';
 import { portalModuleDisplayNames, type ContactInput } from '../lib/contactSchema';
 import { site } from '../content/site';
-import Icon from './ui/Icon.astro';
 import styles from './ContactForm.module.css';
-
-type ViaIcon = 'file' | 'layers' | 'flag' | 'check';
-
-const VIA_ICONS: Record<string, ViaIcon> = {
-  revisar: 'file',
-  crear: 'layers',
-  colaborar: 'flag',
-  otra: 'check',
-  web: 'layers',
-  tienda: 'layers',
-  asistente: 'flag',
-  automatizacion: 'flag'
-};
 
 interface Props {
   successMessage: string;
@@ -95,32 +81,23 @@ const vias = [
     data-contact-ways
     aria-label="Opciones para empezar"
   >
-    <div class="grid grid-cols-1 gap-2">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {
         vias.map((via) => (
-          <label
-            class:list={[
-              'relative flex min-w-0 min-h-11 cursor-pointer items-start gap-3 rounded-ds border border-border p-3 hover:border-foreground has-checked:border-foreground has-checked:bg-wash',
-              styles['via-option']
-            ]}
-          >
+          <label class="ds-option">
             <input
               type="checkbox"
               name="via"
               value={via.id}
               id={via.id === 'otra' ? 'contact-via-otra' : `contact-via-${via.id}`}
-              class={styles['via-input']}
               data-via={via.id}
               checked={initialVia === via.id || undefined}
               aria-controls={via.id === 'otra' ? 'contact-otra-wrap' : undefined}
               aria-expanded={via.id === 'otra' ? 'false' : undefined}
             />
-            <span class={styles['via-mark']} data-via-mark aria-hidden="true">
-              <Icon name={VIA_ICONS[via.id] ?? 'check'} size={22} />
-            </span>
             <span class="min-w-0">
-              <span class="block min-w-0 font-medium">{via.label}</span>
-              <span class="mt-0.5 block text-sm text-muted-foreground">{via.hint}</span>
+              <span class="block min-w-0 font-semibold">{via.label}</span>
+              <small>{via.hint}</small>
             </span>
           </label>
         ))
@@ -250,7 +227,7 @@ const vias = [
     />
     <span class="min-w-0">
       He leído la{' '}
-      <a href="/privacidad/" class="link underline underline-offset-2">política de privacidad</a>
+      <a href="/privacidad/" class="ds-link">política de privacidad</a>
       {' '}y confirmo que se usen estos datos para responder a esta solicitud.
     </span>
   </label>
@@ -263,15 +240,15 @@ const vias = [
 
   <p role="alert" class="ds-error" data-contact-status="error" hidden>
     {errorMessage} Alternativa:{' '}
-    <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
+    <a href="mailto:contratacion@alexendros.dev" class="ds-link">contratacion@alexendros.dev</a>.
   </p>
   <p role="alert" class="ds-error" data-contact-status="rate_limited" hidden>
     Demasiados intentos. Esperar un minuto antes de reintentar, o escribir a{' '}
-    <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
+    <a href="mailto:contratacion@alexendros.dev" class="ds-link">contratacion@alexendros.dev</a>.
   </p>
   <p role="alert" class="ds-error" data-contact-status="unavailable" hidden>
     Servicio temporalmente no disponible. Contacto:{' '}
-    <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
+    <a href="mailto:contratacion@alexendros.dev" class="ds-link">contratacion@alexendros.dev</a>.
   </p>
   <p role="status" class="text-muted-foreground" data-contact-status="processing" hidden>
     La petición se está procesando. Esperar unos segundos antes de reintentar; no se confirma aún la
@@ -279,18 +256,18 @@ const vias = [
   </p>
   <p role="alert" class="ds-error" data-contact-status="conflict" hidden>
     Esta petición no coincide con un envío anterior. Comprobar los datos o escribir a{' '}
-    <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
+    <a href="mailto:contratacion@alexendros.dev" class="ds-link">contratacion@alexendros.dev</a>.
   </p>
   <p role="alert" class="ds-error" data-contact-status="unknown" hidden>
     No se puede confirmar si el mensaje llegó. Evitar reenvío inmediato; esperar un momento o
-    escribe a <a href="mailto:contratacion@alexendros.dev" class="link"
+    escribe a <a href="mailto:contratacion@alexendros.dev" class="ds-link"
       >contratacion@alexendros.dev</a
     >.
   </p>
   <p role="alert" class="ds-error" data-contact-status="timeout" hidden>
     La respuesta tarda más de lo esperado. No sabemos si el mensaje llegó: espera un momento antes
     de reintentar o escribe a{' '}
-    <a href="mailto:contratacion@alexendros.dev" class="link">contratacion@alexendros.dev</a>.
+    <a href="mailto:contratacion@alexendros.dev" class="ds-link">contratacion@alexendros.dev</a>.
   </p>
   <p role="status" class="text-muted-foreground" data-contact-status="loading" hidden>
     Enviando la solicitud…
@@ -304,14 +281,14 @@ const vias = [
 <noscript>
   <p data-contact-nojs class="mt-6 ds-card ds-card--fluid p-4">
     El formulario interactivo necesita JavaScript. Mientras tanto también se puede escribir a{' '}
-    <a href={site.social.email} class="link">contratacion@alexendros.dev</a>.
+    <a href={site.social.email} class="ds-link">contratacion@alexendros.dev</a>.
   </p>
 </noscript>
 
 <p data-contact-fallback hidden class="mt-6 ds-card ds-card--fluid p-4">
   El formulario interactivo necesita JavaScript y no se ha cargado. Mientras tanto también se puede
   escribir a{' '}
-  <a href={site.social.email} class="link">contratacion@alexendros.dev</a>.
+  <a href={site.social.email} class="ds-link">contratacion@alexendros.dev</a>.
 </p>
 
 <script>

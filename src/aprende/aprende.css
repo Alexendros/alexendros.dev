@@ -6,8 +6,6 @@
   --aprende-subnav-h: 3.25rem;
 
   padding-block-end: var(--ds-space-10);
-  max-width: var(--shell-max);
-  margin-inline: auto;
 }
 
 .aprende :where(h2, h3) {
@@ -97,6 +95,7 @@
 .tema-lead,
 .ruta-lead {
   margin-block-start: 1rem;
+  max-width: 60ch;
   color: var(--ds-muted-foreground);
   font-size: var(--ds-text-md);
 }
@@ -110,9 +109,8 @@
 .tema-apertura {
   display: grid;
   gap: var(--ds-space-5);
-  margin-block-start: var(--ds-space-8);
   padding-block-start: var(--ds-space-5);
-  border-block-start: 1px solid var(--ds-separator);
+  border-block-start: var(--ds-rule-width) solid var(--ds-foreground);
 }
 
 @media (width >= 48rem) {
@@ -135,7 +133,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1.5rem;
-  padding: 0.75rem var(--ds-space-4);
+  padding-block: 0.25rem;
   border-block-end: 1px solid var(--ds-separator);
   font-size: var(--ds-text-sm);
 }
@@ -184,7 +182,6 @@
 
 .ruta-temas {
   max-width: 56rem;
-  margin-block-start: var(--ds-space-10);
   scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 
@@ -201,7 +198,7 @@
 .ruta-lista {
   margin-block-start: 0.5rem;
   list-style: none;
-  border-block-start: 1px solid var(--ds-separator);
+  border-block-start: var(--ds-rule-width) solid var(--ds-foreground);
 }
 
 .ruta-tema {
@@ -209,21 +206,19 @@
   max-width: none;
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 1rem;
   padding-block: 1rem;
   border-block-end: 1px solid var(--ds-separator);
 }
 
-.ruta-tema:hover {
-  background: var(--ds-secondary);
-}
-
 .ruta-tema-num {
-  color: var(--ds-muted-foreground);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-sm);
-  line-height: 1.9;
-  text-align: end;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--ds-brand);
+  color: var(--ds-brand-foreground);
+  font-weight: var(--ds-weight-bold);
 }
 
 .ruta-tema-titulo {
@@ -233,6 +228,7 @@
 }
 
 .ruta-tema-titulo a {
+  background: linear-gradient(var(--ds-brand), var(--ds-brand)) 0 100% / 0 100% no-repeat;
   color: inherit;
   text-decoration: none;
 }
@@ -244,13 +240,19 @@
   inset: 0;
 }
 
-.ruta-tema-titulo a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (prefers-reduced-motion: no-preference) {
+  .ruta-tema-titulo a {
+    transition: background-size var(--ds-duration-base) var(--ds-ease-out);
+  }
 }
 
 .ruta-tema-titulo a:focus-visible {
   outline: none;
+}
+
+.ruta-tema:hover .ruta-tema-titulo a {
+  background-size: 100% 100%;
+  color: var(--ds-brand-foreground);
 }
 
 .ruta-tema:has(a:focus-visible) {
@@ -312,9 +314,12 @@
 
 /* ---------- Secciones ---------- */
 
+/* La sección abre con la misma regla que el resto del portal. */
 .tema .seccion {
   margin-block-start: var(--ds-space-10);
   scroll-margin-top: calc(var(--header-h) + var(--aprende-subnav-h) + 1rem);
+  padding-block-start: var(--ds-space-5);
+  border-block-start: var(--ds-rule-width) solid var(--ds-foreground);
 }
 
 .seccion > * + * {
@@ -472,30 +477,10 @@
   }
 }
 
-.selector-opcion {
-  align-items: flex-start;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius);
-  background: var(--ds-card);
-}
-
-.selector-opcion:has(input:checked) {
-  border-color: var(--ds-foreground);
-  background: var(--ds-wash);
-}
-
-.selector-opcion > span {
-  display: grid;
-  gap: 0.125rem;
-  font-size: var(--ds-text-sm);
-}
-
 .selector-resultado {
   padding: 1rem 1.25rem;
-  border: 1px solid var(--ds-foreground);
-  border-radius: var(--ds-radius);
-  background: var(--ds-wash);
+  border-block-start: var(--ds-rule-width) solid var(--ds-brand);
+  background: var(--ds-secondary);
 }
 
 .selector-resultado dl {
@@ -528,8 +513,7 @@
 
 .resumen > li {
   padding-inline-start: 1.5rem;
-  background: linear-gradient(var(--ds-foreground), var(--ds-foreground)) 0 0.6em / 0.5rem 0.5rem
-    no-repeat;
+  background: linear-gradient(var(--ds-brand), var(--ds-brand)) 0 0.45em / 0.75rem 0.75rem no-repeat;
 }
 
 .repaso-lista {
@@ -594,12 +578,12 @@
 
 .reto {
   max-width: var(--ds-measure);
-  border-inline-start: 4px solid var(--ds-foreground);
+  border-inline-start: 0.5rem solid var(--ds-brand);
 }
 
 /* ---------- Anterior y siguiente ---------- */
 
-/* La pieza es ds-prevnext (VisualManual 2.3.0); aquí solo el hueco de sección. */
+/* La pieza es ds-prevnext (VisualManual 3.0.0); aquí solo el hueco de sección. */
 .prevnext {
   margin-block-start: var(--ds-space-10);
 }
@@ -712,18 +696,17 @@
   }
 }
 
-/* PageHead: antetítulo alineado con el título. */
-.aprende .page-shell > div:first-child > .eyebrow {
-  margin-inline: 0;
-  text-align: start;
-}
-
 .aprende :where(.aprende-h2, .aprende-h2-s, .seccion-titulo, .pregunta-guia-texto) {
-  font-weight: var(--ds-weight-semibold);
+  font-weight: var(--ds-weight-bold);
 }
 
 .aprende :where(.tema-intro) {
   margin-inline: 0;
   max-width: var(--ds-measure);
   text-align: start;
+}
+
+/* Cada fila ocupa el bloque entero; la medida de lectura es de cada columna. */
+.aprende .ds-annotated > li {
+  max-inline-size: none;
 }

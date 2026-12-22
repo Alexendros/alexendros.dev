@@ -14,7 +14,7 @@ describe('extractThemes', () => {
     expect(darkConsistent).toBe(true);
     expect(light).toMatchObject({ 'ds-background': 'oklch(1 0 0)' });
     expect(dark).toMatchObject({
-      'ds-background': 'oklch(0.141 0 0)',
+      'ds-background': 'oklch(0.17 0.006 85)',
       'ds-ring': 'var(--ds-foreground)'
     });
   });

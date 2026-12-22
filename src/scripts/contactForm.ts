@@ -318,7 +318,7 @@ function initContactForm(form: HTMLFormElement): void {
         const item = document.createElement('li');
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'link';
+        button.className = 'ds-link';
         button.textContent = `${error.label}: ${error.cause}`;
         button.addEventListener('click', () => focusField(error.field));
         item.appendChild(button);

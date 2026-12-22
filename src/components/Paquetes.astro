@@ -1,8 +1,9 @@
 ---
 import {
   FUERA_DE_ALCANCE,
+  IMPUESTOS,
+  importeTexto,
   paquetesVisibles,
-  precioTexto,
   plazoTexto,
   paqueteContactoHref
 } from '../content/paquetes';
@@ -17,36 +18,36 @@ const visibles = paquetesVisibles();
 
 {
   visibles.length > 0 ? (
-    <div class="mt-12 grid gap-6 md:grid-cols-3" data-paquetes>
-      {visibles.map((p) => (
-        <article
-          class="ds-card ds-card--fluid flex h-full min-w-0 flex-col gap-4 wrap-break-word"
-          data-paquete={p.id}
-        >
-          <Heading class="text-md">{p.nombre}</Heading>
-          <p class="text-muted-foreground">{p.paraQuien}</p>
-          <ul class="list-disc space-y-1 ps-6">
-            {p.incluye.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-          <p class="text-muted-foreground">{FUERA_DE_ALCANCE}</p>
-          <p class="text-md font-semibold" data-paquete-precio>
-            {precioTexto(p)}
-          </p>
-          <p class="font-semibold">
-            {plazoTexto(p)} · {p.mantenimiento}
-          </p>
-          <p class="text-muted-foreground" data-paquete-letra>
-            {p.letraPequena}
-          </p>
-          <div class="mt-auto">
-            <a class="ds-button w-full" href={paqueteContactoHref(p)} data-pick-via={p.id}>
+    <div data-paquetes>
+      <div class="open-grid offer-grid">
+        {visibles.map((p) => (
+          <article class="ds-offer min-w-0 wrap-break-word" data-paquete={p.id}>
+            <Heading class="text-lg">{p.nombre}</Heading>
+            <p class="text-muted-foreground">{p.paraQuien}</p>
+            <p class="ds-price" data-paquete-cifra>
+              <span>Desde</span> <strong data-paquete-precio>{importeTexto(p)}</strong>{' '}
+              <span data-paquete-precio>{IMPUESTOS}</span>
+            </p>
+            <p class="font-semibold">
+              Entrega {plazoTexto(p)} · {p.mantenimiento}
+            </p>
+            <a class="ds-button ds-button--lg" href={paqueteContactoHref(p)} data-pick-via={p.id}>
               Pedir el paquete<span class="sr-only"> {p.nombre}</span>
             </a>
-          </div>
-        </article>
-      ))}
+            <ul class="ds-checklist">
+              {p.incluye.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <p class="text-sm text-muted-foreground" data-paquete-letra>
+              {p.letraPequena}
+            </p>
+          </article>
+        ))}
+      </div>
+      <p class="mt-6 text-muted-foreground" data-paquetes-alcance>
+        {FUERA_DE_ALCANCE}
+      </p>
     </div>
   ) : null
 }

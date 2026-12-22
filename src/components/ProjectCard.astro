@@ -14,43 +14,43 @@ const { project, headingLevel = 'h2', priority = false } = Astro.props;
 const Heading = headingLevel;
 ---
 
-<article class="ds-card ds-card--fluid group p-0 relative flex h-full flex-col">
-  <div class="overflow-hidden rounded-t-[inherit]">
+<article class="ds-card ds-card--fluid ds-card--link flex h-full flex-col p-0" data-project-card>
+  <div class="overflow-hidden border-b border-border">
     <Image
       src={project.cover}
       alt={project.coverAlt}
-      widths={[400, 800]}
-      sizes="(max-width: 768px) 100vw, 400px"
-      class="card-img aspect-[16/10] w-full border-b border-separator object-cover"
+      widths={[400, 800, 1200]}
+      sizes="(max-width: 640px) 100vw, 560px"
+      class="card-img aspect-[16/10] w-full object-cover object-top"
       loading={priority ? 'eager' : 'lazy'}
       fetchpriority={priority ? 'high' : 'auto'}
       decoding="async"
     />
   </div>
   <div class="flex flex-1 flex-col p-6">
-    <Heading class="text-md font-semibold group-hover:underline">
-      <a href={`/referencias/${project.slug}/`} class="after:absolute after:inset-0">
+    <p class="text-sm font-medium text-muted-foreground" data-project-type>
+      {productTypeLabels[project.productType]}
+    </p>
+    <Heading class="mt-2 text-lg">
+      <a href={`/referencias/${project.slug}/`}>
         {project.title}
       </a>
     </Heading>
-    <span class="ds-badge mt-3 self-start" data-project-type>
-      {productTypeLabels[project.productType]}
-    </span>
-    <p class="mt-2 text-muted-foreground">{project.short}</p>
+    <p class="mt-3 text-muted-foreground">{project.short}</p>
     {
       project.metrics && project.metrics.length > 0 && (
-        <p class="mt-2 font-medium">
+        <p class="mt-3 font-semibold">
           {project.metrics[0].value} · {project.metrics[0].label}
         </p>
       )
     }
-    <div
-      class="mt-auto flex items-center gap-1 pt-4 font-medium"
+    <p
+      class="mt-auto flex items-center gap-2 pt-5 font-semibold"
       aria-hidden="true"
       data-project-card-cta
     >
       Conocer más
-      <Icon name="arrow-right" size={16} />
-    </div>
+      <Icon name="arrow-right" size={18} class="ds-icon ds-icon--arrow" />
+    </p>
   </div>
 </article>

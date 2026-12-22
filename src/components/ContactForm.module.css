@@ -1,39 +1,5 @@
-/* Selector de vías: tarjeta seleccionable con icono. VisualManual no tiene esta
-   pieza (candidata a propuesta); solo tokens --ds-*. */
+/* Estados del formulario sin equivalente en VisualManual; solo tokens --ds-*. */
 @layer utilities {
-  /* Casilla nativa oculta: el área táctil es la etiqueta entera. */
-  .via-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .via-mark {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--ds-target-min);
-    height: var(--ds-target-min);
-    border: 1px solid var(--ds-separator);
-    border-radius: var(--ds-radius);
-    background: var(--ds-card);
-  }
-
-  .via-option:has(.via-input:checked) .via-mark {
-    border-color: transparent;
-    background: var(--ds-primary);
-    color: var(--ds-primary-foreground);
-  }
-
-  .via-option:has(.via-input:focus-visible) {
-    outline: var(--ds-focus-width) solid var(--ds-ring);
-    outline-offset: var(--ds-focus-offset);
-  }
-
   /* La casilla no tiene estado inválido en VisualManual. */
   .consent-check:user-invalid {
     outline: var(--ds-focus-width) solid var(--ds-danger);

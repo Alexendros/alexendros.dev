@@ -140,7 +140,8 @@ describe('Paquetes.astro', () => {
     expect(tarjetas.map((t) => t.dataset.paquete)).toEqual(visibles.map((p) => p.id));
     for (const p of visibles) {
       const t = doc.querySelector(`[data-paquete="${p.id}"]`)!;
-      expect(t.querySelector('[data-paquete-precio]')!.textContent!.trim()).toBe(precioTexto(p));
+      const cifra = t.querySelector('[data-paquete-cifra]')!.textContent!;
+      expect(cifra.replace(/\s+/g, ' ').trim()).toBe(precioTexto(p).replace(/\s+/g, ' '));
       const a = t.querySelector<HTMLAnchorElement>('a[data-pick-via]')!;
       expect(a.getAttribute('href')).toBe(paqueteContactoHref(p));
       expect(a.textContent).toContain(p.nombre);

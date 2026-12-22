@@ -40,38 +40,14 @@ const directChannels = contact.channels.filter((c) => c.id === 'telegram' || c.i
   ogImageAlt="Formulario de contacto de Alexendros.dev"
   jsonLd={breadcrumbFromHome({ name: 'Contacto', path: '/contacto/' })}
 >
-  <div class="page-shell page-shell-narrow">
-    <PageHead title="Formulario de contacto" titleId="contact-page-heading" centered={false}>
-      <p slot="description" class="mt-2 max-w-2xl text-muted-foreground">
-        Para solicitar una propuesta o consultar sobre un servicio. Puedes seleccionar más de una
-        opción.
-      </p>
-    </PageHead>
-    <p class="mt-4 text-muted-foreground wrap-anywhere">
-      También se puede escribir directamente por{' '}
-      {
-        directChannels.map((channel, index) => (
-          <>
-            {index > 0 && ' o por correo a '}
-            <a
-              class="link"
-              href={channel.href}
-              {...(channel.href.startsWith('http')
-                ? { target: '_blank', rel: 'noopener noreferrer' }
-                : {})}
-            >
-              {channel.label}
-              {channel.href.startsWith('http') && (
-                <span class="sr-only"> (abre en otra pestaña)</span>
-              )}
-            </a>
-          </>
-        ))
-      }
-      . Respuesta en un día laborable.
+  <PageHead title="Formulario de contacto" titleId="contact-page-heading">
+    <p slot="description" class="page-head-text">
+      Para solicitar una propuesta o consultar sobre un servicio. Puedes seleccionar más de una
+      opción.
     </p>
-
-    <div class="mt-12">
+  </PageHead>
+  <div class="page-shell split split-aside">
+    <div>
       <ContactForm
         successMessage={contact.messages.success}
         errorMessage={contact.messages.error}
@@ -83,6 +59,30 @@ const directChannels = contact.channels.filter((c) => c.id === 'telegram' || c.i
         initialVia={initialVia}
       />
     </div>
+    <aside class="ds-card ds-card--fluid ds-card--open self-start" aria-label="Contacto directo">
+      <h2 class="text-lg">También se puede escribir directamente</h2>
+      <ul class="mt-4">
+        {
+          directChannels.map((channel) => (
+            <li>
+              <a
+                class="ds-link ds-link--arrow wrap-anywhere"
+                href={channel.href}
+                {...(channel.href.startsWith('http')
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {})}
+              >
+                {channel.label}
+                {channel.href.startsWith('http') && (
+                  <span class="sr-only"> (abre en otra pestaña)</span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4 text-muted-foreground">Respuesta en un día laborable.</p>
+    </aside>
   </div>
 </Layout>
 

@@ -3,11 +3,13 @@ import Layout from '../layouts/Layout.astro';
 import Button from '../components/Button.astro';
 import Link from '../components/Link.astro';
 import PageHead from '../components/PageHead.astro';
+import { importeTexto, paquetes } from '../content/paquetes';
 import visualManual from '../styles/vendor/visualmanual/manifest.json';
 
 const vmTokens = visualManual.files.find((file) => file.path === 'tokens.css');
 
 const colorTokens = [
+  { name: 'brand', cls: 'bg-brand' },
   { name: 'background', cls: 'bg-background' },
   { name: 'card', cls: 'bg-card' },
   { name: 'secondary', cls: 'bg-secondary' },
@@ -39,13 +41,12 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
   description="Vitrina de tokens y componentes del design system de alexendros.dev."
   robots="noindex, follow"
 >
-  <div class="page-shell" data-ds-vitrina>
-    <PageHead
-      kicker="design system"
-      title="Vitrina del sistema"
-      description="VisualManual es el sistema canónico del portal; aquí se ven sus piezas en uso y la extensión propia."
-    />
-
+  <PageHead
+    kicker="Design system"
+    title="Vitrina del sistema"
+    description="VisualManual es el sistema canónico del portal; aquí se ven sus piezas en uso y la extensión propia."
+  />
+  <div data-ds-vitrina>
     <section class="section-shell" aria-labelledby="ds-sistema-base">
       <h2 id="ds-sistema-base">Sistema base</h2>
       <p class="mt-2 max-w-2xl text-muted-foreground">
@@ -82,8 +83,8 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
     <section class="section-shell" aria-labelledby="ds-tokens-type">
       <h2 id="ds-tokens-type">Tipografía</h2>
       <p class="mt-2 max-w-2xl text-muted-foreground">
-        Geist en todo el texto y Geist Mono solo para código y datos. Escala <code>--ds-text-*</code
-        >.
+        Archivo en todo el texto, estrechada en los titulares, y Geist Mono solo para código y
+        datos. Escala <code>--ds-text-*</code>.
       </p>
       <ul class="mt-6 space-y-3">
         {typeSteps.map((t) => <li class={t.cls}>{t.name} — Aa Bb Cc 123</li>)}
@@ -94,7 +95,9 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
     <section class="section-shell" aria-labelledby="ds-tokens-space">
       <h2 id="ds-tokens-space">Espacio y shells</h2>
       <p class="mt-2 max-w-2xl text-muted-foreground">
-        Esta página usa <code>.page-shell</code> y secciones <code>.section-shell</code>.
+        Todas las páginas comparten el margen de <code>.shell</code>; las secciones se separan con <code
+          >.section-shell</code
+        >.
       </p>
     </section>
 
@@ -176,14 +179,17 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
         <span class="ds-badge">Neutra</span><span class="ds-badge ds-badge--success">Éxito</span
         ><span class="ds-badge ds-badge--warning">Aviso</span><span
           class="ds-badge ds-badge--danger">Peligro</span
-        ><span class="ds-badge ds-badge--info">Información</span>
+        ><span class="ds-badge ds-badge--info">Información</span><span
+          class="ds-badge ds-badge--brand">Marca</span
+        >
       </div>
     </section>
 
     <section class="section-shell" aria-labelledby="ds-ficha">
       <h2 id="ds-ficha">Ficha</h2>
       <p class="mt-2 max-w-2xl text-muted-foreground">
-        <code>ds-card ds-card--fluid</code> es la única superficie del portal.
+        <code>ds-card ds-card--fluid</code> lleva marco; con <code>ds-card--open</code> solo queda la
+        regla superior.
       </p>
       <div class="mt-6 grid gap-4 sm:grid-cols-2" data-ds-card-matrix>
         <article class="ds-card ds-card--fluid group relative flex h-full flex-col">
@@ -196,9 +202,31 @@ const dsSizes = ['sm', 'md', 'lg'] as const;
         <article class="ds-card ds-card--fluid group relative flex h-full flex-col">
           <h3>Misma superficie</h3>
           <p class="mt-2 text-muted-foreground">
-            Al pasar el puntero solo se subraya el título: la sombra y el tamaño no cambian.
+            Al pasar el puntero el marco se marca y se subraya el título; el tamaño no cambia.
           </p>
         </article>
+      </div>
+    </section>
+
+    <section class="section-shell" aria-labelledby="ds-oferta">
+      <h2 id="ds-oferta">Precio, lista y pasos</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">
+        <code>ds-price</code>, <code>ds-checklist</code> y <code>ds-steps</code>: las piezas con las
+        que se presenta un encargo. Los importes salen de <code>paquetes.ts</code>.
+      </p>
+      <div class="split split-even mt-6">
+        <div>
+          <p class="ds-price">
+            <small>Desde</small><strong data-paquete-precio>{importeTexto(paquetes[0])}</strong>
+          </p>
+          <ul class="ds-checklist mt-6">
+            {paquetes[0].incluye.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <ol class="ds-steps">
+          <li><p>Propuesta por escrito</p></li>
+          <li><p>Acuerdo de alcance y plazo</p></li>
+        </ol>
       </div>
     </section>
 

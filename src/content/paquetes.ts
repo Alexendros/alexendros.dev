@@ -105,8 +105,15 @@ export function paquetesVisibles(
   return publicados ? lista.filter((p) => p.publicado) : [];
 }
 
+/** Condición fiscal que acompaña siempre a la cifra. */
+export const IMPUESTOS = '+ IVA';
+
+export function importeTexto(p: Paquete): string {
+  return `${p.precioDesde.toLocaleString('es-ES')}\u00a0€`;
+}
+
 export function precioTexto(p: Paquete): string {
-  return `Desde ${p.precioDesde.toLocaleString('es-ES')} € + IVA`;
+  return `Desde ${importeTexto(p)} ${IMPUESTOS}`;
 }
 
 export function plazoTexto(p: Paquete): string {

@@ -45,8 +45,9 @@ test('portada: el CTA principal usa la tinta de VisualManual y mide 44px', async
     const computed = getComputedStyle(element);
     return { background: computed.backgroundColor, color: computed.color };
   });
-  expect(styles.background).toBe(await tokenColor(page, '--ds-primary'));
-  expect(styles.color).toBe(await tokenColor(page, '--ds-primary-foreground'));
+  // Sobre la banda ámbar el botón invierte la marca: fondo de tinta, texto ámbar.
+  expect(styles.background).toBe(await tokenColor(page, '--ds-brand-foreground'));
+  expect(styles.color).toBe(await tokenColor(page, '--ds-brand'));
 });
 
 test('vitrina: cuatro variantes y tres tamaños, todos de al menos 44px', async ({ page }) => {

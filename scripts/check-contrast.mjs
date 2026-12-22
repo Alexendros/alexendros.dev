@@ -22,6 +22,10 @@ const PAIRS = [
   ['secondary-foreground', 'secondary', 4.5],
   ['primary-foreground', 'primary', 4.5],
   ['primary-foreground', 'primary-hover', 4.5],
+  ['brand-foreground', 'brand', 4.5],
+  ['brand-foreground', 'brand-raised', 4.5],
+  ['brand-muted', 'brand', 4.5],
+  ['brand', 'brand-foreground', 4.5],
   ['destructive-foreground', 'destructive', 4.5],
   ['destructive-foreground', 'destructive-hover', 4.5],
   ...['success', 'warning', 'danger', 'info'].flatMap((state) => [

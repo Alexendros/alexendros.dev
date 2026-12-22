@@ -46,18 +46,13 @@ const jsonLd = [
 ---
 
 <AprendeLayout pagina="" jsonLd={jsonLd}>
+  <PageHead kicker="Ruta de aprendizaje" title="Fundamentos de informática digital">
+    <div slot="description">
+      <p class="ruta-lead"><Rich t={lead} glosario={glosario} /></p>
+      <p class="ruta-cifras text-muted-foreground tnum">{cifras}</p>
+    </div>
+  </PageHead>
   <div class="page-shell ruta">
-    <PageHead
-      kicker="Ruta de aprendizaje"
-      title="Fundamentos de informática digital"
-      centered={false}
-    >
-      <div slot="description">
-        <p class="ruta-lead"><Rich t={lead} glosario={glosario} /></p>
-        <p class="ruta-cifras text-muted-foreground tnum">{cifras}</p>
-      </div>
-    </PageHead>
-
     <section id="temas" class="ruta-temas" aria-labelledby="temas-titulo">
       <h2 id="temas-titulo" class="aprende-h2">Temas</h2>
       {
@@ -106,7 +101,9 @@ const jsonLd = [
           }
         </ul>
         <p class="ruta-glosario">
-          <a class="link" href={glosario}>Ver el glosario completo ({GLOSARIO.length} términos)</a>
+          <a class="ds-link" href={glosario}
+            >Ver el glosario completo ({GLOSARIO.length} términos)</a
+          >
         </p>
         <label class="ds-checkbox progreso-opcion js-only">
           <input type="checkbox" data-guardar-progreso />

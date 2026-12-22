@@ -11,7 +11,7 @@ const tokens = readFileSync(
 describe('theme-color derivado de VisualManual', () => {
   it('lee el fondo de cada tema de la copia vendida', () => {
     expect(themeBackground(tokens, 'light')).toBe('oklch(1 0 0)');
-    expect(themeBackground(tokens, 'dark')).toBe('oklch(0.141 0 0)');
+    expect(themeBackground(tokens, 'dark')).toBe('oklch(0.17 0.006 85)');
   });
 
   it('falla si el tema no declara fondo', () => {

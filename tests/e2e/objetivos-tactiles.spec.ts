@@ -18,7 +18,7 @@ test('A11Y-04: las vías y el consentimiento tienen objetivo mínimo de 44×44 p
   page
 }) => {
   await page.goto('/contacto/');
-  await expect44(page.locator('[data-via-mark]'));
+  await expect44(page.locator('#contact-ways label.ds-option'));
   await expect44(page.locator('label[for="contact-consent"]'));
 });
 
@@ -44,12 +44,9 @@ test('A11Y-04: GitHub, LinkedIn y Correo tienen hit-area de al menos 44×44 px',
   const links = page.getByRole('navigation', { name: 'Enlaces', exact: true });
   for (const name of [/GitHub/, /LinkedIn/, /^Correo$/] as const) {
     const box = await links.getByRole('link', { name }).evaluate((node) => {
-      const before = getComputedStyle(node, '::before');
-      const height = parseFloat(before.height) || 0;
-      const width = Math.max(parseFloat(before.width) || 0, node.getBoundingClientRect().width);
-      return { width, height, hasPseudo: before.content !== 'none' && before.content !== '' };
+      const { width, height } = node.getBoundingClientRect();
+      return { width, height };
     });
-    expect(box.hasPseudo, `${name} ::before`).toBe(true);
     expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
     expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
   }

@@ -22,9 +22,9 @@ const {
 <div class:list={['w-full', className]}>
   {
     layout === 'column' ? (
-      <div class="ds-card ds-card--fluid mt-12">
+      <div>
         {showHeading ? (
-          <h2 id={headingId} class="mb-6">
+          <h2 id={headingId} class="mb-8">
             {heading}
           </h2>
         ) : (
@@ -32,11 +32,11 @@ const {
             {heading}
           </h2>
         )}
-        <ul class="m-0 flex list-none flex-col gap-6 p-0">
+        <ul class="grid gap-6">
           {commitments.items.map((item) => (
-            <li class="commitment-item">
-              <div class="min-w-0 text-left">
-                <p class="text-md">{item.title}</p>
+            <li class="commitment-item ds-card ds-card--fluid ds-card--open">
+              <div class="min-w-0">
+                <p class="text-md font-semibold">{item.title}</p>
                 <p class="mt-2 text-muted-foreground">{item.detail}</p>
               </div>
             </li>
@@ -54,9 +54,9 @@ const {
             {heading}
           </h2>
         )}
-        <ul class="grid list-none gap-6 p-0 sm:grid-cols-3">
+        <ul class="open-grid open-grid-3">
           {commitments.items.map((item) => (
-            <li class="commitment-item ds-card ds-card--fluid">
+            <li class="commitment-item ds-card ds-card--fluid ds-card--open">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="mt-1 text-muted-foreground">{item.detail}</p>
             </li>

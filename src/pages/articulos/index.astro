@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Link from '../../components/Link.astro';
 import PageHead from '../../components/PageHead.astro';
 import { articles } from '../../content/articles';
 import { seoForPath } from '../../content/seo';
@@ -19,28 +18,21 @@ const fechaLarga = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZon
   ogImageAlt="Artículos de Alexendros"
   jsonLd={breadcrumbFromHome({ name: 'Artículos', path: '/articulos/' })}
 >
+  <PageHead>
+    Notas sobre presupuesto y alcance,{' '}
+    escritas antes de firmar.
+    <p slot="description" class="page-head-text">
+      Dos lecturas breves para ordenar la conversación previa a un encargo: qué debe contener un
+      presupuesto y cuándo conviene una página web o una herramienta a medida.
+    </p>
+  </PageHead>
   <div class="page-shell">
-    <PageHead>
-      Notas sobre presupuesto y alcance,{' '}
-      escritas antes de firmar.
-      <p slot="description" class="mx-auto mt-3 max-w-3xl text-muted-foreground">
-        Dos lecturas breves para ordenar la conversación previa a un encargo: qué debe contener un
-        presupuesto y cuándo conviene una página web o una herramienta a medida.
-      </p>
-    </PageHead>
-
-    <ul class="mt-12 grid gap-6 md:grid-cols-2">
+    <ul class="open-grid open-grid-2">
       {
         articles.map((article) => (
-          <li class="ds-card ds-card--fluid">
-            <h2 class="text-md">
-              <Link
-                href={`/articulos/${article.slug}/`}
-                variant="arrow"
-                class="inline-flex min-h-11 items-center gap-1"
-              >
-                {article.title}
-              </Link>
+          <li class="ds-card ds-card--fluid ds-card--open ds-card--link">
+            <h2 class="text-lg">
+              <a href={`/articulos/${article.slug}/`}>{article.title}</a>
             </h2>
             <p class="mt-3 text-muted-foreground">{article.description}</p>
             <p class="mt-3 text-muted-foreground">

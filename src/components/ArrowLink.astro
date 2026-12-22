@@ -1,0 +1,15 @@
+---
+// Enlace que cierra un bloque: subrayado, marcador ámbar y flecha que avanza un paso.
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './ui/Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+}
+const { href, class: className, ...attrs } = Astro.props;
+---
+
+<a {...attrs} href={href} class:list={['ds-link ds-link--arrow', className]}>
+  <slot />
+  <Icon name="arrow-right" size={18} class="ds-icon ds-icon--arrow" />
+</a>

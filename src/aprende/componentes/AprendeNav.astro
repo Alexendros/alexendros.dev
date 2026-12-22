@@ -17,7 +17,7 @@ const enlaces = [
 ];
 ---
 
-<nav class="aprende-nav" aria-label="Aprende">
+<nav class="aprende-nav shell" aria-label="Aprende">
   <a
     class="aprende-nav-marca"
     href={rel(pagina, '')}
@@ -38,7 +38,7 @@ const enlaces = [
       enlaces.map((e) => (
         <li>
           <a
-            class="link"
+            class="ds-link"
             href={`${rel(pagina, e.destino)}${e.hash}`}
             aria-current={e.destino === pagina && !e.hash ? 'page' : undefined}
           >

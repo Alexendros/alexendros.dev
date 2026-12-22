@@ -1,32 +1,21 @@
 ---
 import { homeContactoIntro } from '../../content/home';
 import Button from '../Button.astro';
-import SectionHeader from '../SectionHeader.astro';
 ---
 
 <section
   id="contacto"
-  class="section-shell scroll-mt-nav"
+  class="ds-band ds-band--brand scroll-mt-nav"
   aria-labelledby="contacto-heading"
   data-track-section="cta_final"
+  data-contact-panel
 >
-  <div class="ds-card ds-card--fluid sm:p-12" data-contact-panel>
-    <SectionHeader
-      id="contacto-heading"
-      eyebrow={homeContactoIntro.eyebrow}
-      title={homeContactoIntro.title}
-      description={homeContactoIntro.lead}
-    />
-    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Condiciones">
-      {
-        homeContactoIntro.badges.map((badge) => (
-          <li>
-            <span class="ds-badge text-muted-foreground">{badge}</span>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="mt-8">
+  <div class="shell closing">
+    <div class="min-w-0">
+      <h2 id="contacto-heading">{homeContactoIntro.title}</h2>
+      <p class="page-head-text">{homeContactoIntro.lead}</p>
+    </div>
+    <div>
       <Button href="/contacto/?origen=home&motivo=propuestaComercial" variant="primary" size="lg">
         Solicitar propuesta
       </Button>

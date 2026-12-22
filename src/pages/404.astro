@@ -6,12 +6,12 @@ import Link from '../components/Link.astro';
 ---
 
 <Layout title="Página no encontrada — Alexendros" description="Esta página no existe.">
-  <div class="page-shell page-shell-narrow">
-    <PageHead
-      title="Esta página no existe"
-      description="La página que buscas se ha movido o ya no existe. Estas son las páginas disponibles."
-    />
-    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+  <PageHead
+    title="Esta página no existe"
+    description="La página que buscas se ha movido o ya no existe. Estas son las páginas disponibles."
+  />
+  <div class="page-shell">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <Button href="/">Volver al inicio</Button>
       <Link
         href="/contacto/?origen=404&motivo=propuestaComercial"

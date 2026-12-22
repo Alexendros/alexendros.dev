@@ -1,6 +1,5 @@
 .group {
   display: grid;
-  gap: var(--ds-space-4);
   margin-top: var(--ds-space-5);
 }
 
@@ -24,16 +23,4 @@
 .pair dd {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-@media (width >= 640px) {
-  .group {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .pair + .pair {
-    border-top: none;
-    border-left: 1px solid var(--ds-separator);
-    padding-inline-start: var(--ds-space-4);
-  }
 }

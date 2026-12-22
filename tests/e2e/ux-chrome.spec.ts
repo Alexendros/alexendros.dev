@@ -65,7 +65,7 @@ test('toggle de tema cambia data-theme y el fondo de forma visible', async ({ pa
   expect(darkBg).not.toBe(systemBg);
 });
 
-test('vías del formulario: icono-marca y caja completa seleccionable', async ({ page }) => {
+test('vías del formulario: casilla visible y caja completa seleccionable', async ({ page }) => {
   await page.goto('/contacto/');
   await dismissConsentIfPresent(page);
   await expect(
@@ -74,12 +74,11 @@ test('vías del formulario: icono-marca y caja completa seleccionable', async ({
   await expect(page.getByText(/Puedes seleccionar más de una opción/i)).toBeVisible();
   const ways = page.locator('#contact-ways');
   const first = ways.locator('label').first();
-  const mark = first.locator('[data-via-mark]');
-  await expect(mark.locator('svg').first()).toBeVisible();
-  const markBox = await mark.boundingBox();
-  expect(markBox?.width ?? 0).toBeGreaterThanOrEqual(44);
-  expect(markBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const box = await first.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   const checkbox = first.locator('input[type="checkbox"]');
+  await expect(checkbox).toBeVisible();
   await first.click();
   await expect(checkbox).toBeChecked();
   await expect(first).toHaveCSS('border-color', /.+/);

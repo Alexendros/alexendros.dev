@@ -20,3 +20,10 @@ paths = [
 ]
 regexTarget = "line"
 regexes = ['''STORAGE_KEY\s*=\s*['"][^'"]+['"]''']
+
+[[rules.allowlists]]
+description = "Huella de integridad (SRI) pública de tokens.css de VisualManual 3.0.0, no es una clave"
+condition = "AND"
+paths = ['''^src/styles/vendor/visualmanual/sri\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"tokens\.css"\s*:\s*"sha384-ylJkoin2OpDulawoeMT3geti9JumKyrzZywWGs3YVdv4oIh44vsoBiga4st3xl1U",?\s*$''']

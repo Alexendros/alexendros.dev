@@ -12,8 +12,8 @@ function isCurrent(href: string): boolean {
 }
 ---
 
-<header id="site-header" class="sticky top-0 z-50 border-b border-separator">
-  <div class="header-bar">
+<header id="site-header" class="ds-header z-50 w-full">
+  <div class="shell header-bar">
     <div class="flex min-w-0 items-center sm:gap-2">
       <div class="relative lg:hidden">
         <button
@@ -35,11 +35,7 @@ function isCurrent(href: string): boolean {
             {
               site.nav.map((item) => (
                 <li>
-                  <a
-                    class:list={[isCurrent(item.href) && 'font-semibold']}
-                    href={item.href}
-                    aria-current={isCurrent(item.href) ? 'page' : undefined}
-                  >
+                  <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                     {item.label}
                   </a>
                 </li>
@@ -48,28 +44,22 @@ function isCurrent(href: string): boolean {
           </ul>
         </nav>
       </div>
-      <a
-        class="inline-flex min-h-11 min-w-0 flex-wrap content-center items-center text-base font-semibold wrap-anywhere sm:text-md"
-        href="/#top"
-      >
+      <a class="wordmark" href="/#top">
         Alexendros<span class="text-muted-foreground">.dev</span>
       </a>
     </div>
-    <nav class="header-nav hidden lg:flex" aria-label="Principal">
-      {
-        site.nav.map((item) => (
-          <a
-            class:list={[
-              'hover:text-foreground',
-              isCurrent(item.href) ? 'font-semibold text-foreground' : 'text-muted-foreground'
-            ]}
-            href={item.href}
-            aria-current={isCurrent(item.href) ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))
-      }
+    <nav class="header-nav ds-nav hidden lg:block" aria-label="Principal">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
     <div class="flex items-center gap-1">
       <input

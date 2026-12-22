@@ -215,15 +215,16 @@ test.describe('CP-09 reflow 320 y zoom 200%', () => {
 });
 
 test.describe('CP-09 foco visible — enlaces que cubren tarjeta', () => {
-  // El anillo debe dibujarlo el propio enlace del título (`.focus-ring`), no el
-  // contenedor: un único patrón de foco en todo el sistema (issue #231).
+  // Si el enlace del título cubre la tarjeta (`ds-card--link`), el anillo rodea la
+  // tarjeta, que es el objetivo real; en los demás casos lo dibuja el enlace.
+  // Nunca los dos a la vez (issue #231).
   const cards = [
     { path: '/', card: '[data-via]', label: 'home · vías' },
     { path: '/referencias/', card: '[data-ref-grid] article', label: 'referencias · ficha' }
   ] as const;
 
   for (const { path, card, label } of cards) {
-    test(`${label}: outline 2px solid en el enlace del título`, async ({ page }) => {
+    test(`${label}: outline 2px solid en el objetivo real`, async ({ page }) => {
       await page.goto(path);
       // El CMP atrapa el foco mientras sigue abierto.
       const banner = page.locator('#cc-main .cm');
@@ -243,8 +244,10 @@ test.describe('CP-09 foco visible — enlaces que cubren tarjeta', () => {
       await expect(link).toBeFocused();
 
       const ring = await link.evaluate((el) => {
-        const styles = getComputedStyle(el);
+        const card = el.closest('.ds-card--link');
+        const styles = getComputedStyle(card ?? el);
         return {
+          doble: card !== null && getComputedStyle(el).outlineStyle !== 'none',
           width: styles.outlineWidth,
           style: styles.outlineStyle,
           offset: styles.outlineOffset,
@@ -252,6 +255,7 @@ test.describe('CP-09 foco visible — enlaces que cubren tarjeta', () => {
         };
       });
       expect(ring.matchesFocusVisible).toBe(true);
+      expect(ring.doble).toBe(false);
       expect(ring.style).toBe('solid');
       expect(ring.width).toBe('2px');
       expect(ring.offset).toBe('2px');
