@@ -356,3 +356,23 @@ test('ROUTE-10: /articulos/ lista los artículos y /servicios/ enlaza a ambos', 
     'el sitemap debe incluir /articulos/'
   ).toContain('/articulos/');
 });
+
+test('ROUTE-08: el sitemap publica lastmod cuando hay fecha de contenido', async ({ request }) => {
+  const index = await request.get('/sitemap-index.xml');
+  expect(index.status()).toBe(200);
+  const sitemaps = [...(await index.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) => match[1]
+  );
+  const xml = (
+    await Promise.all(
+      sitemaps.map(async (sitemapUrl) => (await request.get(new URL(sitemapUrl!).pathname)).text())
+    )
+  ).join('\n');
+  expect(xml).toMatch(
+    /<loc>https:\/\/alexendros\.dev\/articulos\/presupuesto-web\/<\/loc>\s*<lastmod>2026-10-18(?:T[^<]*)?<\/lastmod>/
+  );
+  expect(xml).toMatch(
+    /<loc>https:\/\/alexendros\.dev\/cookies\/<\/loc>\s*<lastmod>2026-12-21(?:T[^<]*)?<\/lastmod>/
+  );
+  expect(xml).not.toMatch(/<loc>https:\/\/alexendros\.dev\/<\/loc>\s*<lastmod>/);
+});

@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import amplify from '@aws-amplifygen3/adapter-astro';
 import { deployTarget } from './scripts/lib/deploy-target.mjs';
+import { lastmodForSitemapUrl } from './src/lib/sitemapLastmod.ts';
 
 // Migración Vercel → AWS Amplify: `DEPLOY_TARGET=amplify` construye para Amplify;
 // sin la variable el build sigue siendo el de Vercel (producción actual).
@@ -17,8 +18,13 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !page.includes('/design-system') &&
+        !page.includes('/designsystem') &&
         !page.includes('/sobre-mi') &&
-        !page.includes('/aprende/')
+        !page.includes('/aprende/'),
+      serialize(item) {
+        const lastmod = lastmodForSitemapUrl(item.url);
+        return lastmod ? { ...item, lastmod } : item;
+      }
     })
   ],
   // Sitio estático (Astro 7): prerender por defecto; API con prerender = false.

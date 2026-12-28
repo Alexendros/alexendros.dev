@@ -61,7 +61,7 @@ export const paquetes: readonly Paquete[] = [
   },
   {
     id: 'tienda',
-    nombre: 'Tienda online',
+    nombre: 'Tienda en internet',
     paraQuien: 'Negocios que quieren vender sus productos por internet y cobrar con tarjeta.',
     incluye: [
       'Catálogo de hasta 30 productos con fotos y precios',
@@ -79,7 +79,7 @@ export const paquetes: readonly Paquete[] = [
   },
   {
     id: 'asistente',
-    nombre: 'Asistente IA para tu negocio',
+    nombre: 'Asistente de Inteligencia Artificial',
     paraQuien: 'Negocios que pierden horas en correos, documentos, presupuestos y agenda.',
     incluye: [
       'Asistente con Grok Bot configurado para el negocio',

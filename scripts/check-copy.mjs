@@ -4,6 +4,8 @@
  * 1. Tipografía: coma/punto y coma pegados a una letra minúscula en la misma línea.
  * 2. D3: términos prohibidos fuera de «Ficha técnica» (email, binario, trackers, Git, CWV, link building).
  * 3. Segunda persona en copy comercial (debe ser tercera persona/impersonal).
+ * 4. Jerga de AGENTS.md en copy comercial (online, landing, e-commerce, stack, SEO, software, framework, hosting).
+ * 5. «IA» suelta: el copy comercial escribe «Inteligencia Artificial».
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -13,7 +15,13 @@ const TARGETS = ['src/content', 'src/components', 'src/scripts', 'src/pages'];
 // Alcance del gate D3 + segunda persona: copy comercial visible. Las páginas
 // legales de src/pages (cookies, privacidad, accesibilidad) sí pueden usar
 // 2.ª persona, y src/scripts es código de cliente.
-const COPY_TARGETS = ['src/content', 'src/components'];
+const COPY_TARGETS = ['src/content', 'src/components', 'src/pages', 'src/layouts'];
+const COPY_SKIP = [
+  /\/pages\/(?:cookies|privacidad|accesibilidad|identidad)\.astro$/,
+  /\/pages\/api\//,
+  /\/pages\/aprende\//,
+  /\.test\.(?:ts|tsx)$/
+];
 const EXT = /\.(astro|tsx|ts)$/;
 const BAD_LINE = /[,;][a-záéíóúñü]/;
 
@@ -29,6 +37,21 @@ const D3_TERMS = [
 
 // Segunda persona (el copy comercial se redacta en tercera persona/impersonal).
 const SECOND_PERSON_RE = /\b(puedes|puedas|tienes|tu|tus|te|contigo|tú)\b/i;
+
+// Jerga vetada en copy comercial visible (AGENTS.md).
+const JARGON_TERMS = [
+  { label: 'online', re: /\bonline\b/i },
+  { label: 'landing', re: /\blanding\b/i },
+  { label: 'e-commerce', re: /\be-?commerce\b/i },
+  { label: 'stack', re: /\bstack\b/i },
+  { label: 'SEO', re: /\bSEO\b/ },
+  { label: 'software', re: /\bsoftware\b/i },
+  { label: 'framework', re: /\bframework\b/i },
+  { label: 'hosting', re: /\bhosting\b/i }
+];
+
+/** «IA» como palabra; no marca «Inteligencia Artificial». */
+const IA_RE = /\bIA\b/;
 
 // Usos técnicos legítimos del término fuera de copy (claves, ids). Solo se
 // exime el término indicado en el archivo indicado.
@@ -126,10 +149,7 @@ function pushCopyHit(file, rule, text, hits) {
 }
 
 /** Nombres comerciales / UI de formulario: literal exacto, solo en su archivo. */
-const SECOND_PERSON_EXCEPTIONS = new Map([
-  ['src/content/paquetes.ts', new Set(['Asistente IA para tu negocio'])],
-  ['src/pages/contacto.astro', new Set(['Puedes seleccionar más de una opción.'])]
-]);
+const SECOND_PERSON_EXCEPTIONS = new Map();
 
 /** Gate D3 + segunda persona sobre literales de contenido (.ts, no test). */
 function checkTsPolicy(file, source, hits) {
@@ -148,6 +168,15 @@ function checkTsPolicy(file, source, hits) {
     }
     if (SECOND_PERSON_RE.test(lit) && !SECOND_PERSON_EXCEPTIONS.get(rel)?.has(lit))
       pushCopyHit(file, '2ª persona', lit, hits);
+    if (/\s/.test(lit)) {
+      for (const { label, re } of JARGON_TERMS) {
+        if (re.test(lit)) {
+          pushCopyHit(file, `jerga: ${label}`, lit, hits);
+          break;
+        }
+      }
+      if (IA_RE.test(lit)) pushCopyHit(file, 'jerga: IA', lit, hits);
+    }
   }
 }
 
@@ -164,6 +193,13 @@ function checkMarkupPolicy(file, source, hits) {
     }
     if (SECOND_PERSON_RE.test(text) && !allowedSecond.has(text))
       pushCopyHit(file, '2ª persona', text, hits);
+    for (const { label, re } of JARGON_TERMS) {
+      if (re.test(text)) {
+        pushCopyHit(file, `jerga: ${label}`, text, hits);
+        break;
+      }
+    }
+    if (IA_RE.test(text)) pushCopyHit(file, 'jerga: IA', text, hits);
   }
 }
 
@@ -177,6 +213,8 @@ for (const file of collectFiles(TARGETS)) {
 }
 
 for (const file of collectFiles(COPY_TARGETS)) {
+  const rel = relative(ROOT, file).replaceAll('\\', '/');
+  if (COPY_SKIP.some((re) => re.test(`/${rel}`))) continue;
   const src = readFileSync(file, 'utf8');
   if (/\.(astro|tsx)$/.test(file)) checkMarkupPolicy(file, src, hits);
   else checkTsPolicy(file, src, hits);
